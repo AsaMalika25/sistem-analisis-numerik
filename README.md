@@ -1,10 +1,21 @@
 # Sistem Analisis Tangki Air
 
-Aplikasi komputasi numerik untuk mengolah data waktu dan debit air. Pengguna dapat memasukkan data sendiri, membandingkan tujuh metode numerik, melihat grafik animasi, dan mengekspor hasil perhitungan ke CSV atau PDF melalui browser.
+Aplikasi komputasi numerik dengan dua cara penggunaan: **menu terminal untuk berbagai studi kasus berbasis data x/y** dan **antarmuka browser khusus tangki air**. Pengguna dapat memasukkan data serta parameter sendiri, memilih tujuh metode numerik, melihat grafik, dan mengekspor hasil sesuai kasus aktif.
 
 Fitur input dinamis dan grafik animasi sudah tersedia pada cabang `main`. Gunakan **Code → Download ZIP** dari cabang tersebut untuk mengambil versi terbaru.
 
 ## Fitur
+
+### Studi kasus umum di terminal
+
+- Input nama kasus, nama variabel, satuan, dan 3–30 pasangan x/y melalui `main.py`.
+- Mendukung nilai negatif untuk kasus seperti suhu dan waktu relatif.
+- Pilihan tujuh metode individual atau menjalankan semuanya sekaligus.
+- Model polinomial kalibrasi derajat 0–5, dengan parameter akar, interpolasi, regresi, dan integrasi yang dapat diubah.
+- Muat ulang `studi.json`, batalkan input, atau ganti studi aktif dari menu.
+- Hasil CSV/JSON serta grafik PNG/galeri HTML disimpan pada folder terpisah setiap eksekusi.
+
+### Analisis tangki air di browser
 
 - Input 3–30 pengamatan melalui tabel atau impor CSV.
 - Parameter target debit, waktu evaluasi, interval akar, tebakan awal, toleransi, batas iterasi, jumlah pias, dan derajat regresi dapat diubah.
@@ -14,6 +25,33 @@ Fitur input dinamis dan grafik animasi sudah tersedia pada cabang `main`. Gunaka
 - Tampilan menggunakan judul **Hasil dan Analisis Numerik** tanpa label atau nomor bab.
 - CSV tersedia untuk data input, hasil metode, pemeriksaan data, eksperimen toleransi, eksperimen iterasi, variasi pias, dan semua tabel.
 - Cetak / Simpan PDF menampilkan kurva lengkap.
+
+## Memilih cara menjalankan
+
+| Kebutuhan | Opsi `main.py` |
+| --- | --- |
+| Langsung mengisi studi kasus sendiri lewat terminal | `--studi-baru` |
+| Mengisi kasus lalu menghitung tujuh metode sekaligus | `--studi-baru --semua` |
+| Membuka menu tangki bawaan; pilih 10 untuk kasus baru | Tanpa opsi |
+| Memuat studi umum dari JSON | `--studi LOKASI/studi.json` |
+| Menjalankan seluruh metode pada studi JSON | `--studi LOKASI/studi.json --semua` |
+| Membuka form tangki air dengan grafik animasi | `--web` |
+| Membuat hasil dan analisis dari data tangki bawaan | `--semua` |
+
+Contoh Linux: `.venv/bin/python main.py --studi-baru`. Contoh Windows: `.\.venv\Scripts\python.exe main.py --studi-baru`.
+
+**Terdapat tujuh metode numerik.** `hitung_galat()` menghitung selisih hasil terhadap pembanding; fungsi tersebut dan fungsi grafik merupakan pendukung.
+
+## Memperbarui proyek
+
+Jika proyek diperoleh dengan Git, jalankan dari folder repositori:
+
+```bash
+git switch main
+git pull --ff-only origin main
+```
+
+Jika muncul pesan perubahan lokal atau konflik, simpan pekerjaan lokal terlebih dahulu sebelum melanjutkan pembaruan. Jika folder berasal dari **Download ZIP**, unduh ulang dari cabang `main` dan ekstrak ke folder baru; folder ZIP tidak mendukung `git pull`. Jangan menyalin `.venv` antarperangkat atau antara Windows dan Linux; buat lingkungan virtual pada perangkat yang digunakan.
 
 ## Persyaratan
 
@@ -34,12 +72,12 @@ sudo apt update
 sudo apt install python3-venv
 ```
 
-Buat lingkungan virtual, pasang dependensi, lalu jalankan antarmuka:
+Buat lingkungan virtual, pasang dependensi, lalu mulai input studi kasus:
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python main.py --web
+.venv/bin/python main.py --studi-baru
 ```
 
 Perintah di atas langsung memakai Python milik `.venv`, sehingga aktivasi `source` tidak diperlukan.
@@ -51,12 +89,115 @@ Dari CMD atau PowerShell pada folder proyek:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe main.py --web
+.\.venv\Scripts\python.exe main.py --studi-baru
 ```
 
 Pemanggilan interpreter langsung ini tidak memerlukan `Activate.ps1`.
 
-## Membuka antarmuka
+## Memasukkan berbagai studi kasus melalui main.py
+
+Dari menu `python main.py`, pilih **10. Masukkan studi kasus baru**. Untuk langsung memasukkan kasus tanpa memuat data contoh tangki, jalankan:
+
+```bash
+# Linux
+.venv/bin/python main.py --studi-baru
+
+# Windows (CMD/PowerShell)
+.\.venv\Scripts\python.exe main.py --studi-baru
+```
+
+Isi nama kasus, nama/satuan variabel x dan y, satuan integral, 3–30 pasangan pengamatan, derajat model, titik kalibrasi, target y, x evaluasi, interval Bisection, tebakan Newton, toleransi, batas iterasi, jumlah pias, dan derajat regresi. Angka memakai titik desimal; pasangan x/y dipisahkan spasi. x dan y boleh negatif. Ketik `batal` untuk kembali; data aktif tidak diganti jika input baru dibatalkan atau tidak valid.
+
+Setelah input, pilih metode **1–7**, **8. Jalankan semua metode**, **9. Lihat data/parameter**, **10. Masukkan studi baru**, atau **11. Muat studi JSON**. Pilih **0** untuk kembali/keluar. Mode lama tangki tetap tersedia pada menu awal.
+
+Studi umum memakai **data x/y dan model polinomial kalibrasi**, dengan derajat 0–5. Ini mendukung kasus suhu, pertumbuhan, gerak, penjualan, debit, dan besaran lain yang sesuai dengan bentuk tersebut. Input rumus bebas, fungsi nonpolinomial, ODE, atau optimasi belum tersedia. Setiap metode menjawab pertanyaan berbeda:
+
+| Metode | Pertanyaan |
+| --- | --- |
+| Bisection / Newton-Raphson | Di mana model y(x) mencapai target y? |
+| Eliminasi Gauss | Apa koefisien model dari titik kalibrasi? |
+| Interpolasi / regresi | Berapa y pada x evaluasi? |
+| Trapesium / Simpson 1/3 | Berapa integral bertanda model sepanjang rentang x? |
+
+Gauss memakai **derajat model + 1** titik kalibrasi. Variabel dinormalisasi menjadi `z = (x − pusat) / skala` untuk mengurangi masalah skala; koefisien dan pembanding ditampilkan dalam basis z. Interpolasi dan regresi memakai seluruh data. Target dapat negatif/nol, dan kegagalan satu metode akar tetap membiarkan metode lain dihitung. Status **Belum konvergen** juga dibedakan dari hasil konvergen.
+
+Pembanding akar berasal dari `numpy.roots`; pembanding Gauss dari `numpy.linalg.solve`; interpolasi/regresi dibandingkan dengan model kalibrasi; integral dibandingkan dengan antiturunan model. Pembanding ini bukan pengukuran lapangan independen. Integral suhu × waktu bukan jumlah kalor; integral tinggi × hari bukan pertambahan tinggi. Gunakan satuan dan interpretasi sesuai kasus. Derajat tinggi juga dapat berosilasi walaupun melewati titik kalibrasi.
+
+Batas studi umum: |x| ≤ 1e6, |y|/|target| ≤ 1e9, x unik, evaluasi/tebakan/interval di dalam rentang data, toleransi 1e-14–1, iterasi 1–1000, pias genap 2–10000, serta derajat regresi 0–min(8, jumlah titik−1).
+
+### Contoh pengisian manual: pertumbuhan tanaman
+
+Jalankan `--studi-baru`, lalu isi seperti berikut. Kolom **Isian** adalah teks yang diketik pada prompt terminal. Tombol Enter menerima nilai bawaan yang ditampilkan di antara kurung siku.
+
+| Prompt | Isian |
+| --- | --- |
+| Nama studi kasus | `Pertumbuhan tanaman` |
+| Nama variabel bebas | `Waktu` |
+| Satuan variabel bebas | `hari` |
+| Nama variabel terikat | `Tinggi tanaman` |
+| Satuan variabel terikat | `cm` |
+| Satuan integral | `cm × hari` |
+| Jumlah pengamatan | `5` |
+| Titik 1 sampai 5, satu pasangan per prompt | `0 3`, lalu `1 5`, `2 7`, `3 9`, `4 11` |
+| Derajat model kalibrasi | `2` |
+| Nomor titik kalibrasi | `1 3 5` |
+| Target y | `9` |
+| x evaluasi | `1.5` |
+| Batas bawah / batas atas Bisection | `0` / `4` |
+| Tebakan awal Newton-Raphson | `2` |
+| Toleransi | `0.000001` |
+| Maksimum iterasi | `100` |
+| Jumlah pias | `10` |
+| Derajat regresi | `2` |
+
+Sesudah seluruh input diterima, pilih **8** untuk menjalankan semua metode. Hasil yang diharapkan: akar sekitar **3 hari**, interpolasi/regresi sekitar **6 cm**, dan integral **28 cm × hari**. Integral ini merupakan luas di bawah kurva tinggi terhadap waktu, bukan pertambahan tinggi tanaman.
+
+Pada isian titik, tulis **dua angka dengan spasi**, misalnya `1 5`; pada isian parameter tulis satu angka. Nomor kalibrasi di terminal dimulai dari **1**, sedangkan indeks pada JSON dimulai dari **0**.
+
+### Contoh dan ekspor studi umum
+
+Contoh siap dijalankan:
+
+```bash
+.venv/bin/python main.py --studi data/studi_pertumbuhan.json --semua --tanpa-tampilan
+.venv/bin/python main.py --studi data/studi_suhu.json --semua --tanpa-grafik
+```
+
+
+Untuk Windows:
+
+```powershell
+.\.venv\Scripts\python.exe main.py --studi data\studi_pertumbuhan.json --semua --tanpa-tampilan
+.\.venv\Scripts\python.exe main.py --studi data\studi_suhu.json --semua --tanpa-grafik
+```
+
+Contoh pertumbuhan memakai `y = 2x + 3`: target 9 cm tercapai pada hari ke-3, hasil evaluasi hari ke-1,5 adalah 6 cm, dan integral 0–4 hari adalah 28 cm × hari. Contoh suhu memakai data negatif dan satuan °C × detik.
+
+Setiap eksekusi menghasilkan folder terpisah pada `hasil/studi_kasus/<nama>-<id>/` agar hasil kasus/run tidak saling menimpa:
+
+- `studi.json`: input dan parameter untuk dimuat ulang dengan `--studi`.
+- `pengamatan.csv`: pasangan x/y.
+- `hasil_metode.csv`: metode terpilih, hasil, pembanding, satuan, iterasi/pias, galat, dan status.
+- `hasil.json`: metadata kasus, model, dan hasil terstruktur.
+- `grafik/`: PNG serta galeri HTML jika grafik diaktifkan; label dan satuan mengikuti kasus, termasuk nilai negatif.
+
+Opsi `--output`, `--tanpa-grafik`, dan `--tanpa-tampilan` juga berlaku. Untuk mengisi kasus lalu langsung menjalankan semuanya, gunakan `--studi-baru --semua`. Mode studi umum ini berada di terminal; `--web` tetap merupakan antarmuka khusus tangki air dengan grafik animasi.
+
+Rincian format JSON dan kompleksitas tersedia pada [panduan studi umum](docs/studi_kasus_umum.md).
+
+## Membuka antarmuka tangki air di browser
+
+Setelah instalasi, jalankan salah satu perintah berikut:
+
+```bash
+# Linux
+.venv/bin/python main.py --web
+```
+
+```powershell
+# Windows (CMD/PowerShell)
+.\.venv\Scripts\python.exe main.py --web
+```
 
 Setelah menjalankan `--web`, browser akan membuka [http://127.0.0.1:8765](http://127.0.0.1:8765). Jika browser tidak terbuka otomatis, buka alamat tersebut secara manual.
 
@@ -71,7 +212,7 @@ Untuk memilih port lain atau menjalankan server tanpa membuka browser otomatis:
 
 Server hanya mendengarkan pada perangkat lokal (`127.0.0.1`).
 
-## Memasukkan data sendiri
+## Memasukkan data tangki air di browser
 
 1. Edit waktu dan debit pada tabel, atau pilih **Impor CSV**.
 2. Gunakan **Tambah baris** atau **Hapus** sesuai jumlah pengamatan.
@@ -133,7 +274,7 @@ Modelnya adalah `Q(t) = 2t + 3`. Waktu target sekitar **3 menit**, debit pada me
 
 Jika satu metode akar tidak dapat menghasilkan solusi yang sesuai, status dan alasannya ditampilkan; metode data dan integrasi tetap dihitung. Nilai yang tidak tersedia ditandai **—**, bukan diganti nol.
 
-## Grafik animasi
+## Grafik animasi tangki air di browser
 
 | Grafik | Isi |
 | --- | --- |
@@ -152,7 +293,7 @@ Animasi menggambar seri yang sudah dihitung Python; animasi tidak mengubah nilai
 
 Pengaturan pengurangan gerak perangkat dihormati. Saat mencetak, kurva ditampilkan lengkap.
 
-## Ekspor hasil
+## Ekspor hasil tangki air di browser
 
 - **Hasil perhitungan CSV:** hasil tujuh metode, input, pembanding, galat, satuan, iterasi/pias, dan status.
 - **Data input CSV:** pengamatan yang dipakai pada hasil aktif.
@@ -163,7 +304,7 @@ Pengaturan pengurangan gerak perangkat dihormati. Saat mencetak, kurva ditampilk
 
 CSV memakai angka mentah dengan titik desimal, pengutipan sel, dan BOM UTF-8 untuk membantu pembacaan di Excel. Nilai numerik yang tidak tersedia diekspor sebagai sel kosong disertai status/penjelasan.
 
-## Metode dan interpretasi
+## Metode dan interpretasi model tangki air
 
 Tujuh metode yang digunakan: Bisection, Newton-Raphson, Eliminasi Gauss dengan partial pivoting, interpolasi Lagrange, regresi polinomial, Trapezoidal, dan Simpson 1/3.
 
@@ -173,61 +314,7 @@ Residual Gauss memeriksa pemenuhan Ax = b. Simpson eksak secara matematis untuk 
 
 Kecepatan konvergensi dibandingkan melalui iterasi/evaluasi fungsi, bukan benchmark waktu CPU. Galat dibandingkan dalam kelompok masalah dan satuan yang sesuai.
 
-## Memasukkan berbagai studi kasus melalui main.py
-
-Dari menu `python main.py`, pilih **10. Masukkan studi kasus baru**. Untuk langsung memasukkan kasus tanpa memuat data contoh tangki, jalankan:
-
-```bash
-# Linux
-.venv/bin/python main.py --studi-baru
-
-# Windows (CMD/PowerShell)
-.\.venv\Scripts\python.exe main.py --studi-baru
-```
-
-Isi nama kasus, nama/satuan variabel x dan y, satuan integral, 3–30 pasangan pengamatan, derajat model, titik kalibrasi, target y, x evaluasi, interval Bisection, tebakan Newton, toleransi, batas iterasi, jumlah pias, dan derajat regresi. Angka memakai titik desimal; pasangan x/y dipisahkan spasi. x dan y boleh negatif. Ketik `batal` untuk kembali; data aktif tidak diganti jika input baru dibatalkan atau tidak valid.
-
-Setelah input, pilih metode **1–7**, **8. Jalankan semua metode**, **9. Lihat data/parameter**, **10. Masukkan studi baru**, atau **11. Muat studi JSON**. Pilih **0** untuk kembali/keluar. Mode lama tangki tetap tersedia pada menu awal.
-
-Studi umum memakai **data x/y dan model polinomial kalibrasi**, dengan derajat 0–5. Ini mendukung kasus suhu, pertumbuhan, gerak, penjualan, debit, dan besaran lain yang sesuai dengan bentuk tersebut. Input rumus bebas, fungsi nonpolinomial, ODE, atau optimasi belum tersedia. Setiap metode menjawab pertanyaan berbeda:
-
-| Metode | Pertanyaan |
-| --- | --- |
-| Bisection / Newton-Raphson | Di mana model y(x) mencapai target y? |
-| Eliminasi Gauss | Apa koefisien model dari titik kalibrasi? |
-| Interpolasi / regresi | Berapa y pada x evaluasi? |
-| Trapesium / Simpson 1/3 | Berapa integral bertanda model sepanjang rentang x? |
-
-Gauss memakai **derajat model + 1** titik kalibrasi. Variabel dinormalisasi menjadi `z = (x − pusat) / skala` untuk mengurangi masalah skala; koefisien dan pembanding ditampilkan dalam basis z. Interpolasi dan regresi memakai seluruh data. Target dapat negatif/nol, dan kegagalan satu metode akar tetap membiarkan metode lain dihitung. Status **Belum konvergen** juga dibedakan dari hasil konvergen.
-
-Pembanding akar berasal dari `numpy.roots`; pembanding Gauss dari `numpy.linalg.solve`; interpolasi/regresi dibandingkan dengan model kalibrasi; integral dibandingkan dengan antiturunan model. Pembanding ini bukan pengukuran lapangan independen. Integral suhu × waktu bukan jumlah kalor; integral tinggi × hari bukan pertambahan tinggi. Gunakan satuan dan interpretasi sesuai kasus. Derajat tinggi juga dapat berosilasi walaupun melewati titik kalibrasi.
-
-Batas studi umum: |x| ≤ 1e6, |y|/|target| ≤ 1e9, x unik, evaluasi/tebakan/interval di dalam rentang data, toleransi 1e-14–1, iterasi 1–1000, pias genap 2–10000, serta derajat regresi 0–min(8, jumlah titik−1).
-
-### Contoh dan ekspor studi umum
-
-Contoh siap dijalankan:
-
-```bash
-.venv/bin/python main.py --studi data/studi_pertumbuhan.json --semua --tanpa-tampilan
-.venv/bin/python main.py --studi data/studi_suhu.json --semua --tanpa-grafik
-```
-
-Contoh pertumbuhan memakai `y = 2x + 3`: target 9 cm tercapai pada hari ke-3, hasil evaluasi hari ke-1,5 adalah 6 cm, dan integral 0–4 hari adalah 28 cm × hari. Contoh suhu memakai data negatif dan satuan °C × detik.
-
-Setiap eksekusi menghasilkan folder terpisah pada `hasil/studi_kasus/<nama>-<id>/` agar hasil kasus/run tidak saling menimpa:
-
-- `studi.json`: input dan parameter untuk dimuat ulang dengan `--studi`.
-- `pengamatan.csv`: pasangan x/y.
-- `hasil_metode.csv`: metode terpilih, hasil, pembanding, satuan, iterasi/pias, galat, dan status.
-- `hasil.json`: metadata kasus, model, dan hasil terstruktur.
-- `grafik/`: PNG serta galeri HTML jika grafik diaktifkan; label dan satuan mengikuti kasus, termasuk nilai negatif.
-
-Opsi `--output`, `--tanpa-grafik`, dan `--tanpa-tampilan` juga berlaku. Untuk mengisi kasus lalu langsung menjalankan semuanya, gunakan `--studi-baru --semua`. Mode studi umum ini berada di terminal; `--web` tetap merupakan antarmuka khusus tangki air dengan grafik animasi.
-
-Rincian format JSON dan kompleksitas tersedia pada [panduan studi umum](docs/studi_kasus_umum.md).
-
-## Mode terminal dan keluaran berkas
+## Mode terminal tangki air dan keluaran laporan
 
 Menu terminal tetap dapat dijalankan:
 
@@ -246,7 +333,7 @@ Perhitungan terpadu dengan data proyek:
 
 `--data` menerima folder berisi `pengamatan.csv` dan `parameter.json`. `--output` menentukan direktori keluaran mode terminal. Alias `--bab3` dan `--bab4` tetap tersedia untuk kompatibilitas.
 
-Mode terminal menghasilkan PNG, CSV, JSON, HTML, dan arsip Markdown pada folder keluaran. Mode `--web` menghitung input di memori dan menyediakan ekspor melalui browser.
+Mode terminal tangki air menghasilkan PNG, CSV, JSON, HTML, dan arsip Markdown pada folder keluaran. Mode `--web` menghitung input di memori dan menyediakan ekspor melalui browser.
 
 ## Pengujian
 
@@ -256,7 +343,7 @@ Jalankan seluruh pengujian otomatis:
 .venv/bin/python pengujian/jalankan_uji.py
 ```
 
-Log tersedia pada `hasil/pengujian/unittest.log`. Versi ini telah melewati **77 pengujian** perhitungan, validasi, endpoint HTTP, dan utilitas CSV. Pengujian utilitas CSV melalui Node dilewati jika Node tidak tersedia.
+Log tersedia pada `hasil/pengujian/unittest.log`. Versi ini telah melewati **77 pengujian** perhitungan, validasi, endpoint HTTP, dan utilitas CSV. Sebelas di antaranya memeriksa studi umum: suhu negatif, pertumbuhan/model kubik, data tidak valid, target tidak tercapai, input terminal melalui subprocess, pemuatan JSON, pembatalan, ekspor per kasus, serta label dan rentang grafik. Pengujian utilitas CSV melalui Node dilewati jika Node tidak tersedia.
 
 Untuk menjalankan lima skenario eksekusi Linux:
 
@@ -280,9 +367,12 @@ Pengujian input web dan contoh CSV hasil tersimpan pada `hasil/pengujian/web.jso
 | Aktivasi PowerShell diblokir | Jalankan `.\.venv\Scripts\python.exe` langsung seperti petunjuk Windows. |
 | Browser tidak terbuka | Buka alamat lokal yang dicetak terminal dan pastikan server masih berjalan. |
 | Port sudah digunakan | Tambahkan `--port 8766`, lalu buka alamat baru yang dicetak terminal. |
-| Form input tidak terlihat | Jalankan `main.py --web` dari versi cabang dinamis; membuka HTML arsip mode terminal hanya menampilkan hasil arsip. |
+| Form input browser tidak terlihat | Jalankan `main.py --web` dari versi terbaru di `main`; membuka HTML arsip mode terminal hanya menampilkan hasil arsip. |
 | Ekspor tidak aktif | Klik **Hitung dan perbarui hasil** setelah menyunting input. |
 | Target debit tidak tercapai | Tinjau target, rentang pengamatan, interval akar, dan status metode; hasil metode lain tetap tersedia. |
+| Menu 10 / opsi `--studi-baru` belum tersedia | Perbarui proyek dari cabang `main`; pastikan terminal berada pada folder versi terbaru. |
+| Data suhu atau satuan selain debit dibutuhkan | Gunakan `--studi-baru`; `--web` memakai besaran dan validasi khusus tangki air. |
+| Tidak ada satu akar yang dapat dihitung | Periksa target, interval dan tebakan awal; lihat status setiap metode. Integral/interpolasi/regresi tetap dapat tersedia. |
 | CSV ditolak | Periksa header, pemisah kolom, angka, jumlah baris, dan waktu yang duplikat. |
 
 ## Struktur proyek
