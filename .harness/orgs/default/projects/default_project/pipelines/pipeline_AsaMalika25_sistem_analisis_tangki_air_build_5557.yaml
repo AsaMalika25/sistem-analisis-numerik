@@ -1,0 +1,25 @@
+pipeline:
+  id: pipeline_AsaMalika25_sistem_analisis_tangki_air_build_5557
+  name: pipeline_AsaMalika25_sistem_analisis_tangki_air_build_5557
+  stages:
+    - name: Verify
+      id: verify
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      steps:
+        - name: Syntax Check
+          id: syntax_check
+          run:
+            shell: bash
+            script: |-
+              python3 --version
+              python3 -m py_compile main.py
+              echo "Syntax check passed"
+  tags:
+    onboarding: "true"
