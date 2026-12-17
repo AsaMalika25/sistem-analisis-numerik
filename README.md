@@ -1,65 +1,74 @@
 # Sistem Analisis Tangki Air
 
-Kerangka proyek komputasi numerik berdasarkan dua PDF tugas. **Tahap saat ini: struktur folder, data simulasi, kontrak fungsi, dan templat laporan. Algoritma belum diimplementasikan.**
+Implementasi tujuh metode komputasi numerik sesuai dua PDF tugas: Bisection, Newton-Raphson, Eliminasi Gauss, interpolasi Lagrange, regresi polinomial, Trapezoidal dan Simpson 1/3. Empat modul utama tetap berada di akar repositori.
 
-Empat modul Python ditempatkan langsung di akar repositori mengikuti panduan hlm. 4–5 dan studi kasus hlm. 6. Folder pendukung di bawah merupakan pengorganisasian tambahan agar tugas kelompok mudah dibagi.
+## Menjalankan pada Windows CMD
 
-| Lokasi | Isi / tanggung jawab |
-| --- | --- |
-| `main.py` | Anggota 1: calon menu CLI dan penggabungan modul; saat ini menampilkan data dan status kerangka |
-| `akar_spl.py` | Anggota 1: Bisection, Newton-Raphson, Eliminasi Gauss |
-| `kurva_visual.py` | Anggota 2: Lagrange, regresi polinomial, grafik Matplotlib |
-| `integrasi_galat.py` | Anggota 3: Trapezoidal, Simpson 1/3, analisis galat |
-| `data/` | Data pengamatan simulasi dan parameter perhitungan |
-| `grafik/` | Tujuan penyimpanan PNG beresolusi 300 dpi |
-| `hasil/perhitungan/` | Tabel hasil dan riwayat iterasi/pias |
-| `hasil/pengujian/` | Log pengujian aktual setelah implementasi |
-| `pengujian/` | Rencana uji normal dan kondisi batas |
-| `laporan/` | Identitas, Bab I–V, serta lampiran kode dan log |
-| `docs/` | Ketentuan PDF, pembagian peran, dan kontrak fungsi |
-| `notebook/` | Panduan notebook Google Colab opsional |
+Buka terminal pada folder proyek. Jika `.venv` sudah dibuat, lewati baris pertama.
 
-## Menjalankan kerangka
-
-Gunakan Python 3.10 atau lebih baru. Jalankan dari akar repositori:
-
-```bash
+```cmd
 python -m venv .venv
-```
-
-Aktifkan lingkungan pada Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Pada Linux/macOS:
-
-```bash
-source .venv/bin/activate
-```
-
-Kemudian:
-
-```bash
+.venv\Scripts\activate.bat
 python -m pip install -r requirements.txt
 python main.py
 ```
 
-`main.py` saat ini hanya membaca CSV/JSON dan menampilkan data. Fungsi pada tiga modul masih berupa kerangka bertipe dengan `NotImplementedError`, sehingga tidak akan menghasilkan hasil perhitungan palsu. NumPy dan Matplotlib disiapkan untuk implementasi berikutnya.
+Gunakan Python 3.10 atau lebih baru. Di PowerShell, pilih terminal **Command Prompt** untuk memakai perintah aktivasi CMD di atas. Di Linux/macOS, aktivasi memakai `source .venv/bin/activate`.
 
-## Studi kasus
+Menu 1–7 menjalankan tiap metode; menu 8 menjalankan semuanya dan menyimpan hasil; menu 9 menampilkan data. Tekan Enter untuk menggunakan nilai awal dari PDF. Masukan matriks memakai spasi dan titik desimal. Tidak ada evaluasi kode dari masukan pengguna.
 
-Data simulasi pada waktu 0–4 menit: debit 4; 7,2; 12; 18,8; 28 liter/menit. Model kalibrasi `Q(t) = t² + 2t + 4` dibentuk dari titik t = 0, 2, 4. Titik t = 1 dan 3 memiliki penyimpangan simulasi +0,2 dan −0,2; seluruh titik bukan data model eksak.
+Untuk langsung menghitung seluruh studi kasus tanpa menu:
 
-Hasil acuan PDF, **bukan hasil eksekusi kerangka ini**: waktu debit 20 L/menit sekitar 3,123106 menit; interpolasi t = 2,5 sebesar 15,125 L/menit; prediksi regresi 15,23 L/menit; volume analitik 160/3 liter.
+```cmd
+python main.py --semua
+```
 
-## Urutan pengerjaan
+Pilihan tambahan:
 
-1. Isi identitas kelompok pada `laporan/00_identitas/identitas.md`.
-2. Implementasikan fungsi sesuai `docs/kontrak_fungsi.md` dan pembagian peran.
-3. Hubungkan modul ke menu CLI di `main.py`, baca parameter dan simpan keluaran.
-4. Jalankan seluruh skenario dalam `pengujian/skenario.md`; simpan log aktual.
-5. Masukkan tabel dan grafik terverifikasi ke templat laporan; ekspor laporan final PDF/DOCX.
+```cmd
+python main.py --semua --tanpa-grafik
+python main.py --semua --output keluaran
+python main.py --semua --data data
+python pengujian/jalankan_uji.py
+```
 
-Pemeriksaan kerangka: `python -m compileall -q main.py akar_spl.py kurva_visual.py integrasi_galat.py`, lalu `python main.py`. Pemeriksaan ini tidak membuktikan algoritma numerik karena implementasinya belum tersedia.
+`--data` menerima direktori berisi `pengamatan.csv` dan `parameter.json`. `--output` menerima direktori induk tabel dan grafik. Grafik disimpan ke PNG, bukan dibuka sebagai jendela. Bila proyek diperoleh melalui Download ZIP, unduh kembali versi terbaru agar kode lokal ikut diperbarui; repositori yang dikloning dapat diperbarui dengan `git pull` setelah perubahan lokal diamankan.
+
+## Hasil studi kasus bawaan
+
+Data merupakan simulasi akademik pada 0–4 menit, bukan pengukuran lapangan. Kalibrasi tiga titik t=0,2,4 menghasilkan Q(t)=t²+2t+4. Lagrange dan regresi memakai seluruh lima pengamatan. Tidak ada aliran keluar, kapasitas tangki memadai, dan penafsiran model dibatasi pada rentang pengamatan.
+
+| Metode | Hasil program |
+| --- | --- |
+| Bisection | 3,123105049 menit; 20 iterasi |
+| Newton-Raphson | 3,123105626 menit; 3 iterasi |
+| Eliminasi Gauss | a=1, b=2, c=4; residual 0 |
+| Lagrange pada t=2,5 | 15,125 liter/menit |
+| Regresi kuadratik pada t=2,5 | 15,23 liter/menit; koefisien [1; 1,96; 4,08]; R²≈0,99982669 |
+| Trapezoidal n=10 | 53,44 liter |
+| Simpson 1/3 n=10 | 53,333333333 liter |
+
+Volume analitik 160/3 liter. Galat Simpson yang sangat kecil berasal dari pembulatan float. Pembanding interpolasi/regresi adalah model kalibrasi simulasi, bukan data validasi independen. Galat relatif terhadap pembanding nol ditulis `nan`; R² untuk data konstan tidak terdefinisi dan menjadi `null` di JSON.
+
+## Susunan proyek
+
+| Lokasi | Isi |
+| --- | --- |
+| `main.py` | Menu, masukan parameter/matriks, pemodelan, ekspor dan studi kasus terpadu |
+| `akar_spl.py` | Bisection, Newton-Raphson, Gauss dengan partial pivoting |
+| `kurva_visual.py` | Lagrange, np.polyfit dan visualisasi Matplotlib 300 dpi |
+| `integrasi_galat.py` | Trapezoidal, Simpson 1/3, galat mutlak/relatif/persen |
+| `data/` | Lima pengamatan simulasi dan parameter JSON |
+| `grafik/` | Tujuh PNG: akar, konvergensi, Gauss, interpolasi, regresi, integrasi, galat |
+| `hasil/perhitungan/` | Enam CSV dan metadata model JSON, dihasilkan otomatis |
+| `hasil/pengujian/` | Log unittest aktual |
+| `pengujian/` | Suite otomatis dan pelaksana penyimpanan log |
+| `docs/` | Ketentuan PDF, kontrak API, kompleksitas dan pembagian tugas |
+| `laporan/` | Templat identitas, Bab I–V dan lampiran yang perlu disusun kelompok |
+| `notebook/` | Petunjuk notebook Colab opsional; notebook belum dibuat |
+
+## Validasi
+
+Jalankan `python pengujian/jalankan_uji.py` untuk menguji nilai acuan, akar di ujung interval, turunan nol, batas iterasi, pivot nol, singularitas, titik duplikat, pias tidak valid, nilai NaN/Inf, ekspor CSV/JSON, menu dan keluaran tujuh grafik. Log disimpan pada `hasil/pengujian/unittest.log`. Alternatif tanpa penyimpanan log: `python -m unittest discover -s pengujian -p "test_*.py" -v`.
+
+Implementasi memakai Gauss manual agar langkah eliminasi dipelajari, Lagrange langsung untuk lima titik, dan np.polyfit untuk kuadrat terkecil. Kompleksitas tercantum dalam `docs/kontrak_fungsi.md`. Pengujian otomatis dilakukan di Linux; petunjuk CMD disediakan untuk penggunaan Windows.

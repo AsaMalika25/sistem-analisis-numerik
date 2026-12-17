@@ -1,6 +1,6 @@
 # Notebook Google Colab (opsional)
 
-Studi kasus hlm. 6 memperbolehkan `main.ipynb` sebagai antarmuka tambahan. Notebook belum dibuat karena empat modul utama masih berupa kerangka.
+Studi kasus hlm. 6 memperbolehkan `main.ipynb` sebagai antarmuka tambahan. Notebook belum dibuat; seluruh algoritma sudah tersedia dalam empat modul Python dan dapat diimpor langsung.
 
 Jika diperlukan, tempatkan `main.ipynb` pada akar repositori sesuai contoh PDF. Isi yang disarankan: pengenalan dan asumsi; instalasi dependensi; impor empat modul; pembacaan data; eksekusi tiap metode; tabel galat; tampilan grafik; serta uji normal dan kondisi batas.
 

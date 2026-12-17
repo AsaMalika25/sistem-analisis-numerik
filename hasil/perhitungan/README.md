@@ -1,7 +1,15 @@
-# Hasil perhitungan
+# Hasil perhitungan aktual
 
-Simpan keluaran aktual sesudah modul selesai. Belum ada hasil eksekusi numerik di folder ini.
+Dihasilkan otomatis oleh menu 8 atau `python main.py --semua` dengan data simulasi bawaan. Eksekusi ulang mengganti berkas hasil di direktori keluaran yang dipilih.
 
-Rencana: `ringkasan.csv` (metode, parameter, hasil, pembanding, galat, satuan, status), `riwayat_bisection.csv`, `riwayat_newton.csv`, `variasi_pias.csv` dan `residual_gauss.csv`.
+| Berkas | Isi |
+| --- | --- |
+| ringkasan.csv | Tujuh metode, hasil, pembanding, satuan, iterasi/pias, galat dan status |
+| riwayat_bisection.csv | Iterasi, batas interval, titik tengah, fungsi dan galat perkiraan |
+| riwayat_newton.csv | Iterasi, x, fungsi, turunan, x baru dan selisih langkah |
+| variasi_pias.csv | Perbandingan n=2,4,10,20,100, volume dan galat integrasi |
+| pias_integrasi.csv | Titik waktu dan debit untuk integrasi n=10 |
+| residual_gauss.csv | Nilai Ax, b dan residual tiap persamaan |
+| model.json | Koefisien kalibrasi/regresi, R², parameter dan volume analitik |
 
-Nilai eksak akar dan integral tersedia secara analitik. Pembanding interpolasi/regresi adalah model simulasi, bukan pengukuran independen. Sertakan status konvergensi dan jumlah iterasi/pias. Jangan menyalin angka acuan lalu menyebutnya hasil program.
+Baris Gauss pada ringkasan menampilkan norma residual, bukan nilai koefisien. Koefisien terdapat di model.json. Galat relatif untuk pembanding nol ditulis nan. Pembanding Lagrange/regresi adalah model kalibrasi simulasi, bukan pengukuran independen. `konvergen` pada hasil akar diperiksa sebelum seluruh keluaran disimpan. Variasi floating-point antarmesin dapat mengubah digit terakhir.

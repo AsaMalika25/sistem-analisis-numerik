@@ -1,3 +1,3 @@
 # Lampiran A — Kode sumber
 
-Setelah implementasi, lampirkan versi final main.py, akar_spl.py, kurva_visual.py dan integrasi_galat.py beserta panduan menjalankan program. Tautkan commit pengumpulan agar kode pada laporan dapat ditelusuri. Belum ada salinan kode final pada lampiran ini.
+Kode implementasi tersedia pada main.py, akar_spl.py, kurva_visual.py dan integrasi_galat.py di akar repositori. Lampirkan versi commit pengumpulan bersama panduan menjalankan dari README. Kode tidak diduplikasi di sini agar tidak ada dua versi yang berbeda.

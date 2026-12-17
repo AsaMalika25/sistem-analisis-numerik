@@ -1,6 +1,6 @@
-# Kontrak fungsi yang akan diimplementasikan
+# Kontrak fungsi dan kompleksitas
 
-**Status: rancangan API; semua fungsi algoritma dan plotting masih NotImplementedError.** Pertahankan empat modul sesuai PDF. Validasi masukan numerik hingga, dimensi, toleransi positif, dan jumlah iterasi/pias bilangan bulat positif. Jangan menggunakan `eval` mentah untuk menerima fungsi dari CLI.
+**Status: seluruh fungsi algoritma dan plotting telah diimplementasikan.** Empat modul mengikuti PDF. Validasi masukan numerik hingga, dimensi, toleransi positif, dan jumlah iterasi/pias bilangan bulat positif. Jangan menggunakan `eval` mentah untuk menerima fungsi dari CLI.
 
 | Modul / fungsi | Keluaran yang disepakati | Kondisi penting |
 | --- | --- | --- |
@@ -14,11 +14,13 @@
 | integrasi_galat.hitung_galat(eksak,numerik) | dict galat_mutlak, galat_relatif, galat_persen | Jika eksak=0, relatif dan persen NaN |
 | kurva_visual.plot_* | None; berkas PNG | Buat parent folder jika belum ada, simpan 300 dpi dan tutup figur |
 
+`plot_konvergensi` menerima dictionary `{nama_metode: (tabel_riwayat, indeks_kolom_akar)}`; gunakan 3 untuk Bisection dan 4 untuk Newton. `plot_kurva_data` menerima parameter opsional `model_acuan`. `plot_solusi_gauss` membandingkan Ax dengan b.
+
 Riwayat Bisection: baris `(iterasi, a, b, c, fc, galat_perkiraan)`. Riwayat Newton: `(iterasi, x, fx, dfx, x_baru, galat_perkiraan)`. Untuk grafik galat aktual, ambil c (kolom 3) atau x_baru (kolom 4) dan bandingkan dengan akar analitik; galat_perkiraan adalah ukuran yang berbeda. Gunakan riwayat kosong berbentuk (0,6) jika akar ditemukan sebelum iterasi.
 
-Bisection pada PDF berhenti jika fc=0 atau setengah lebar interval < tol. Newton memakai selisih langkah < tol atau residual sangat kecil. Penambahan `konvergen` adalah penyempurnaan kontrak agar hasil yang mencapai batas iterasi tidak disalahartikan sebagai solusi yang sudah memenuhi toleransi. Setiap hasil dari model harus ditafsirkan hanya pada rentang waktu 0–4 menit.
+Bisection pada PDF berhenti jika fc=0 atau setengah lebar interval < tol. Newton memakai residual < 1e-14, atau selisih langkah < tol sekaligus residual <= tol. Syarat gabungan ini mencegah stagnasi dengan residual besar dinyatakan sukses. Penambahan `konvergen` adalah penyempurnaan kontrak agar hasil yang mencapai batas iterasi tidak disalahartikan sebagai solusi yang sudah memenuhi toleransi. Setiap hasil dari model harus ditafsirkan hanya pada rentang waktu 0–4 menit.
 
-## Kompleksitas yang diharapkan setelah implementasi
+## Kompleksitas implementasi
 
 | Metode | Waktu | Ruang tambahan |
 | --- | --- | --- |
@@ -30,4 +32,6 @@ Bisection pada PDF berhenti jika fc=0 atau setengah lebar interval < tol. Newton
 | Trapezoidal / Simpson | O(n), n pias | O(n), menyimpan x dan y |
 | Hitung galat | O(1) | O(1) |
 
-Biaya visualisasi mengikuti jumlah titik dan resolusi gambar. Tabel ini menjelaskan target algoritma, bukan pengukuran performa kerangka.
+Biaya visualisasi mengikuti jumlah titik dan resolusi gambar. Tabel ini menjelaskan kompleksitas asimtotik, bukan hasil benchmark.
+
+Regresi mengembalikan R²=NaN jika seluruh y konstan atau variasinya terlalu kecil untuk terwakili dalam kuadrat floating-point. Integral generik mendukung batas terbalik dan interval nol; menu pengisian tangki membatasi waktu awal <= waktu akhir. Batas singularitas Gauss relatif terhadap skala matriks. `main.py` hanya menerima parameter/data numerik, bukan ekspresi fungsi bebas; fungsi generik tetap dapat dipanggil dari Python.

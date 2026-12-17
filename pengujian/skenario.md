@@ -1,6 +1,6 @@
 # Rencana pengujian
 
-**Status: belum dijalankan; algoritma masih berupa kerangka.** Implementasikan pengujian otomatis setelah fungsi tersedia. Gunakan toleransi numerik (`isclose`/`allclose`), bukan kesamaan float mentah.
+**Status: diimplementasikan dalam test_numerik.py dan dijalankan dengan jalankan_uji.py.** Hasil aktual tersimpan pada ../hasil/pengujian/unittest.log. Gunakan toleransi numerik (`isclose`/`allclose`), bukan kesamaan float mentah.
 
 | Kelompok | Masukan / kondisi | Hasil yang diharapkan |
 | --- | --- | --- |

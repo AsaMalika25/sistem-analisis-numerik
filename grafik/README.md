@@ -1,8 +1,8 @@
 # Grafik hasil
 
-Folder tujuan keluaran Matplotlib; gambar belum dibuat. Simpan PNG otomatis 300 dpi, beri judul, legenda, grid, dan satuan sumbu, lalu tutup figur setelah disimpan.
+Tujuh gambar dihasilkan otomatis oleh `python main.py --semua` atau menu 8. Simpan PNG otomatis 300 dpi, beri judul, legenda, grid, dan satuan sumbu, lalu tutup figur setelah disimpan.
 
-| Nama keluaran yang direncanakan | Isi |
+| Nama keluaran | Isi |
 | --- | --- |
 | `akar.png` | f(t) = Q(t) − 20, sumbu nol, dan akar numerik |
 | `konvergensi.png` | Galat mutlak Bisection dan Newton per iterasi |

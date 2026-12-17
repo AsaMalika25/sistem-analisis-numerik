@@ -1,0 +1,39 @@
+Waktu WIB: 2026-12-17T18:45:50+07:00
+Python: 3.12.16
+Sistem: Linux
+NumPy: 2.3.5
+Matplotlib: 3.10.8
+Perintah: python pengujian/jalankan_uji.py
+
+test_akar_tepat_di_kedua_ujung (test_numerik.AkarTest.test_akar_tepat_di_kedua_ujung) ... ok
+test_batas_iterasi_bukan_sukses (test_numerik.AkarTest.test_batas_iterasi_bukan_sukses) ... ok
+test_interval_tanpa_akar_dan_terbalik (test_numerik.AkarTest.test_interval_tanpa_akar_dan_terbalik) ... ok
+test_nan_dan_stagnasi (test_numerik.AkarTest.test_nan_dan_stagnasi) ... ok
+test_nilai_dan_riwayat_pdf (test_numerik.AkarTest.test_nilai_dan_riwayat_pdf) ... ok
+test_parameter_iterasi (test_numerik.AkarTest.test_parameter_iterasi) ... ok
+test_turunan_nol (test_numerik.AkarTest.test_turunan_nol) ... ok
+test_cli_di_luar_folder_proyek (test_numerik.AplikasiTest.test_cli_di_luar_folder_proyek) ... ok
+test_input_data_rusak_dan_parameter (test_numerik.AplikasiTest.test_input_data_rusak_dan_parameter) ... ok
+test_menu_pulih_dari_masukan_salah (test_numerik.AplikasiTest.test_menu_pulih_dari_masukan_salah) ... ok
+test_semua_menu_metode_dan_matriks_manual (test_numerik.AplikasiTest.test_semua_menu_metode_dan_matriks_manual) ... ok
+test_studi_kasus_dan_ekspor (test_numerik.AplikasiTest.test_studi_kasus_dan_ekspor) ... ok
+test_target_dan_waktu_di_luar_model (test_numerik.AplikasiTest.test_target_dan_waktu_di_luar_model) ... ok
+test_tujuh_grafik_png_dan_figur_ditutup (test_numerik.AplikasiTest.test_tujuh_grafik_png_dan_figur_ditutup) ... ok
+test_dimensi_dan_nan (test_numerik.GaussTest.test_dimensi_dan_nan) ... ok
+test_matriks_kecil_dan_ruas_kolom (test_numerik.GaussTest.test_matriks_kecil_dan_ruas_kolom) ... ok
+test_partial_pivoting_dan_input_tetap (test_numerik.GaussTest.test_partial_pivoting_dan_input_tetap) ... ok
+test_singular (test_numerik.GaussTest.test_singular) ... ok
+test_acuan_dan_konvergensi (test_numerik.IntegralTest.test_acuan_dan_konvergensi) ... ok
+test_galat (test_numerik.IntegralTest.test_galat) ... ok
+test_interval_nol_terbalik_dan_fungsi_math (test_numerik.IntegralTest.test_interval_nol_terbalik_dan_fungsi_math) ... ok
+test_nilai_tidak_hingga (test_numerik.IntegralTest.test_nilai_tidak_hingga) ... ok
+test_pias_tidak_valid (test_numerik.IntegralTest.test_pias_tidak_valid) ... ok
+test_data_tidak_valid (test_numerik.KurvaTest.test_data_tidak_valid) ... ok
+test_derajat_regresi_dan_r2_konstan (test_numerik.KurvaTest.test_derajat_regresi_dan_r2_konstan) ... ok
+test_lagrange_pdf_dan_titik_asli (test_numerik.KurvaTest.test_lagrange_pdf_dan_titik_asli) ... ok
+test_regresi_pdf (test_numerik.KurvaTest.test_regresi_pdf) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 3.873s
+
+OK

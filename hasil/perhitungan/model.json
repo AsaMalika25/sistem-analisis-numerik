@@ -1,0 +1,25 @@
+{
+  "koefisien_gauss": [
+    1.0,
+    2.0,
+    4.0
+  ],
+  "residual_gauss": 0.0,
+  "koefisien_regresi": [
+    1.0000000000000007,
+    1.9599999999999955,
+    4.079999999999999
+  ],
+  "r2": 0.9998266897746967,
+  "waktu_evaluasi_menit": 2.5,
+  "target_debit_liter_per_menit": 20.0,
+  "rentang_waktu_menit": [
+    0,
+    4
+  ],
+  "jumlah_pias": 10,
+  "toleransi": 1e-06,
+  "maksimum_iterasi": 100,
+  "volume_analitik_liter": 53.33333333333333,
+  "catatan": "Data simulasi. Pembanding Lagrange/regresi adalah model kalibrasi, bukan pengukuran independen."
+}

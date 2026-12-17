@@ -1,3 +1,3 @@
 # Lampiran B — Log dan tangkapan layar
 
-Masukkan log terminal dan tangkapan layar pengujian aktual dari hasil/pengujian/ sesudah program selesai. Beri judul, parameter, tanggal dan status uji. Pastikan teks terbaca dan jangan menampilkan data sensitif. Belum ada bukti uji numerik pada folder ini.
+Log otomatis aktual tersedia pada hasil/pengujian/unittest.log. Grafik PNG tersedia pada grafik/ dan tabel pada hasil/perhitungan/. Masukkan bukti yang relevan saat menyusun laporan; tangkapan layar terminal Windows pengguna belum dilampirkan.

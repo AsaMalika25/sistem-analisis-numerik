@@ -1,5 +1,5 @@
 # Log pengujian aktual
 
-Folder untuk keluaran terminal, daftar bug dan bukti pengujian setelah algoritma diimplementasikan. Rencana skenario ada di `../../pengujian/skenario.md`.
+`unittest.log` dihasilkan oleh `python pengujian/jalankan_uji.py`. Log berisi waktu WIB, versi Python/NumPy/Matplotlib, sistem operasi, seluruh nama pengujian dan status aktual. Eksekusi ulang mengganti log ini.
 
-Catat tanggal, perintah, versi Python/NumPy/Matplotlib, masukan, hasil yang diharapkan, keluaran aktual, serta status lulus/gagal. Folder ini belum memuat log pengujian algoritma. Pemeriksaan sintaks kerangka tidak menggantikan pengujian numerik.
+Suite mencakup nilai acuan PDF, kondisi batas algoritma, ekspor, pemulihan menu dari masukan salah, matriks manual, eksekusi dari folder lain dan tujuh PNG. Pemeriksaan gambar otomatis mencakup dimensi, isi citra dan figur yang ditutup; keterbacaan grafik konvergensi dan integrasi juga diperiksa secara visual. Uji otomatis ini dijalankan pada Linux, bukan terminal Windows pengguna.
