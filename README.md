@@ -4,6 +4,29 @@ Aplikasi komputasi numerik dengan dua cara penggunaan: **menu terminal untuk ber
 
 Fitur input dinamis dan grafik animasi sudah tersedia pada cabang `main`. Gunakan **Code → Download ZIP** dari cabang tersebut untuk mengambil versi terbaru.
 
+## Mulai dengan studi kasus baru di web
+
+Jika dependensi sudah terpasang, gunakan perintah berikut dari folder proyek. Petunjuk instalasi tersedia di bagian Windows/Linux di bawah.
+
+**Linux:**
+
+```bash
+.venv/bin/python main.py --studi-baru --web
+```
+
+**Windows, CMD atau PowerShell:**
+
+```powershell
+.\.venv\Scripts\python.exe main.py --studi-baru --web
+```
+
+1. Masukkan nama studi, nama variabel/satuan, data pengamatan, dan parameter pada terminal.
+2. Setelah input valid, browser membuka studi tersebut dan menghitung hasilnya.
+3. Sunting data di form web, lalu klik **Hitung dan perbarui hasil**.
+4. Periksa hasil, grafik, dan satuan, kemudian ekspor CSV atau cetak/simpan PDF.
+
+Untuk membuka studi yang sudah dimasukkan sebelumnya, gunakan `--web` saja. Untuk memilih berkas tertentu, gunakan `--studi data/studi_suhu.json --web`. Biarkan terminal server tetap berjalan; Ctrl+C menghentikannya.
+
 ## Fitur
 
 ### Studi kasus umum di terminal
@@ -20,10 +43,10 @@ Fitur input dinamis dan grafik animasi sudah tersedia pada cabang `main`. Gunaka
 - Studi baru dari terminal dimuat otomatis; jenis studi, nama variabel, satuan, dan tabel dapat disunting di web.
 - Muat `studi.json` atau impor CSV `x,y`; mode tangki tetap mendukung header waktu/debit.
 - Input 3–30 pengamatan melalui tabel atau impor CSV.
-- Parameter target debit, waktu evaluasi, interval akar, tebakan awal, toleransi, batas iterasi, jumlah pias, dan derajat regresi dapat diubah.
-- Tiga titik kalibrasi dapat dipilih dari data pengamatan.
+- Parameter target y/debit, x/waktu evaluasi, interval akar, tebakan awal, toleransi, batas iterasi, jumlah pias, dan derajat regresi dapat diubah.
+- Mode tangki memakai tiga titik kalibrasi; mode umum memakai derajat model + 1 titik, yang dapat dipilih pada form.
 - Tabel, model, narasi, pemeriksaan data, dan ekspor mengikuti hasil input aktif.
-- Sepuluh grafik SVG dengan animasi bertahap, putar/jeda, ulang, kecepatan, penggeser perkembangan, nilai titik, dan unduhan SVG.
+- Hingga sepuluh grafik SVG dengan animasi bertahap, putar/jeda, ulang, kecepatan, penggeser perkembangan, nilai titik, dan unduhan SVG.
 - Tampilan menggunakan judul **Hasil dan Analisis Numerik** tanpa label atau nomor bab.
 - CSV tersedia untuk data input, hasil metode, pemeriksaan data, eksperimen toleransi, eksperimen iterasi, variasi pias, dan semua tabel.
 - Cetak / Simpan PDF menampilkan kurva lengkap.
@@ -48,12 +71,14 @@ Contoh Linux: `.venv/bin/python main.py --studi-baru`. Contoh Windows: `.\.venv\
 
 ## Memperbarui proyek
 
-Jika proyek diperoleh dengan Git, jalankan dari folder repositori:
+Hentikan server web lama dengan **Ctrl+C** sebelum memperbarui kode. Jika proyek diperoleh dengan Git, jalankan dari folder repositori:
 
 ```bash
 git switch main
 git pull --ff-only origin main
 ```
+
+Setelah pembaruan selesai, jalankan kembali `main.py --web` atau `main.py --studi-baru --web`, lalu muat ulang halaman browser. Server yang masih berjalan memakai modul Python yang dimuat sebelum pembaruan.
 
 Jika muncul pesan perubahan lokal atau konflik, simpan pekerjaan lokal terlebih dahulu sebelum melanjutkan pembaruan. Jika folder berasal dari **Download ZIP**, unduh ulang dari cabang `main` dan ekstrak ke folder baru; folder ZIP tidak mendukung `git pull`. Jangan menyalin `.venv` antarperangkat atau antara Windows dan Linux; buat lingkungan virtual pada perangkat yang digunakan.
 
@@ -76,12 +101,12 @@ sudo apt update
 sudo apt install python3-venv
 ```
 
-Buat lingkungan virtual, pasang dependensi, lalu mulai input studi kasus:
+Buat lingkungan virtual, pasang dependensi, lalu isi studi kasus dan buka hasilnya di web:
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python main.py --studi-baru
+.venv/bin/python main.py --studi-baru --web
 ```
 
 Perintah di atas langsung memakai Python milik `.venv`, sehingga aktivasi `source` tidak diperlukan.
@@ -93,7 +118,7 @@ Dari CMD atau PowerShell pada folder proyek:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe main.py --studi-baru
+.\.venv\Scripts\python.exe main.py --studi-baru --web
 ```
 
 Pemanggilan interpreter langsung ini tidak memerlukan `Activate.ps1`.
@@ -255,7 +280,7 @@ Jika memakai `--output DIREKTORI` di terminal, gunakan `--output DIREKTORI --web
 5. Klik **Hitung dan perbarui hasil**.
 6. Periksa tabel, status tiap metode, narasi, dan grafik sebelum mengekspor.
 
-Waktu menggunakan satuan menit, debit liter/menit, dan volume liter. Waktu diurutkan otomatis saat dihitung. Tombol **Muat data contoh** mengembalikan contoh bawaan.
+Waktu menggunakan satuan menit, debit liter/menit, dan volume liter. Waktu diurutkan otomatis saat dihitung. Tombol **Muat contoh tangki** mengembalikan contoh bawaan.
 
 Input terakhir yang berhasil dihitung disimpan pada browser di perangkat yang sama. Berkas contoh pada folder `data/` tidak ditimpa.
 
@@ -310,18 +335,42 @@ Jika satu metode akar tidak dapat menghasilkan solusi yang sesuai, status dan al
 
 ## Grafik animasi di browser
 
+### Grafik Matplotlib dan grafik web
+
+| Keluaran | Cara membuat | Lokasi / unduhan |
+| --- | --- | --- |
+| Grafik Matplotlib berupa PNG dan galeri HTML | Jalankan studi umum di terminal, pilih metode atau **8. Jalankan semua metode** | `hasil/studi_kasus/<nama>-<id>/grafik/` |
+| Grafik SVG animasi pada web | Buka `--web`, lalu hitung data aktif | Tombol **Unduh SVG** pada setiap grafik |
+| Laporan web dalam PDF | Hitung data aktif di web | **Cetak / Simpan PDF** melalui dialog browser |
+
+Mode tangki bawaan menyimpan PNG di `grafik/` pada direktori keluaran. Mode web tidak otomatis membuat PNG Matplotlib. Untuk membuat PNG dari studi aktif yang sedang mengikuti terminal, jalankan dari terminal lain:
+
+```bash
+# Linux
+.venv/bin/python main.py --studi hasil/studi_kasus/aktif.json --semua --tanpa-tampilan
+```
+
+```powershell
+# Windows
+.\.venv\Scripts\python.exe main.py --studi hasil\studi_kasus\aktif.json --semua --tanpa-tampilan
+```
+
+`aktif.json` memuat studi terakhir yang diterima terminal. Suntingan yang hanya dilakukan di form web belum disimpan ke berkas itu. Untuk PNG dari data suntingan web, masukkan perubahan yang sama lewat terminal atau pada konfigurasi studi JSON. Tombol **Unduh SVG** dan ekspor CSV/PDF selalu memakai hasil web aktif.
+
+Nama grafik dan satuannya mengikuti mode studi. Istilah debit/volume pada mode tangki menjadi variabel y/integral pada studi umum; grafik metode yang tidak memiliki hasil valid dapat tidak tersedia.
+
 | Grafik | Isi |
 | --- | --- |
-| Debit | Model kalibrasi, titik input, dan target debit |
-| Volume | Perkembangan integral debit sejak waktu awal |
+| Variabel y / debit | Model kalibrasi, titik input, dan target y |
+| Integral / volume | Perkembangan integral bertanda sejak awal rentang x |
 | Konvergensi | Riwayat galat metode akar |
-| Kalibrasi Gauss | Debit kalibrasi dibandingkan dengan hasil Ax |
+| Kalibrasi Gauss | Nilai y kalibrasi dibandingkan dengan hasil Ax |
 | Interpolasi | Kurva Lagrange dan seluruh titik input |
 | Regresi | Kecenderungan data dan model regresi |
 | Variasi pias | Perubahan galat integrasi |
 | Toleransi | Perubahan galat terhadap toleransi akar |
 | Batas iterasi | Pengaruh maksimum iterasi dan status konvergensi |
-| Area integral | Debit serta pias trapesium |
+| Area integral | Model y(x) serta pias trapesium |
 
 Animasi menggambar seri yang sudah dihitung Python; animasi tidak mengubah nilai tabel. Gunakan **Putar/Jeda**, **Putar ulang**, **Kecepatan**, atau penggeser **Perkembangan**. Gerakkan pointer pada grafik untuk melihat nilai titik dan pilih **Unduh SVG** untuk menyimpan grafik.
 
@@ -391,7 +440,7 @@ Bukti tersedia pada `hasil/pengujian/linux.json`, `linux.csv`, dan `linux.log`. 
 
 Delapan pengujian tambahan memeriksa penghubung CLI–web, data/satuan studi umum, impor JSON/CSV, revisi snapshot, serta logika JavaScript dengan DOM simulasi dan endpoint HTTP nyata. Uji tersebut memeriksa pergantian kasus, pemuatan ulang, suntingan yang belum dihitung, respons lama, perkembangan animasi, dan ekspor; bukan render visual browser desktop.
 
-Pengujian input web dan contoh CSV hasil tersimpan pada `hasil/pengujian/web.json` serta `hasil/pengujian/csv_input_sendiri.csv`. Animasi/interaksi visual desktop belum diverifikasi end-to-end karena browser pengujian jarak jauh tidak dapat menjangkau server loopback lingkungan kerja.
+Pengujian input web dan contoh CSV hasil tersimpan pada `hasil/pengujian/web.json` serta `hasil/pengujian/csv_input_sendiri.csv`. Animasi/interaksi visual desktop belum diverifikasi end-to-end karena browser jarak jauh tidak dapat menjangkau server loopback dan executable Chromium lokal belum tersedia lengkap. Pengujian DOM simulasi memeriksa logika, bukan tampilan visual.
 
 ## Pemecahan masalah
 
@@ -407,7 +456,7 @@ Pengujian input web dan contoh CSV hasil tersimpan pada `hasil/pengujian/web.jso
 | Ekspor tidak aktif | Klik **Hitung dan perbarui hasil** setelah menyunting input. |
 | Target debit tidak tercapai | Tinjau target, rentang pengamatan, interval akar, dan status metode; hasil metode lain tetap tersedia. |
 | Menu 10 / opsi `--studi-baru` belum tersedia | Perbarui proyek dari cabang `main`; pastikan terminal berada pada folder versi terbaru. |
-| Web masih menampilkan kasus lama | Gunakan **Studi terakhir dari terminal**, atau **Terapkan studi baru** jika ada suntingan tertunda; pastikan `--output` terminal dan server sama. |
+| Web masih menampilkan kasus lama | Setelah pembaruan kode, hentikan dan jalankan ulang server lalu muat ulang halaman. Gunakan **Studi terakhir dari terminal**, atau **Terapkan studi baru** jika ada suntingan tertunda; pastikan `--output` terminal dan server sama. |
 | Data suhu atau satuan selain debit dibutuhkan | Gunakan `--studi-baru --web`, muat `studi.json`, atau pilih **Studi kasus umum (x/y)** di form. |
 | Tidak ada satu akar yang dapat dihitung | Periksa target, interval dan tebakan awal; lihat status setiap metode. Integral/interpolasi/regresi tetap dapat tersedia. |
 | CSV ditolak | Periksa header, pemisah kolom, angka, jumlah baris, dan waktu yang duplikat. |
