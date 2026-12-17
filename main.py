@@ -20,6 +20,7 @@ from kurva_visual import (
     plot_galat, plot_konvergensi, plot_kurva_data, plot_solusi_gauss,
     regresi_polinomial, tampilkan_grafik, tampilkan_bab3, plot_eksperimen_akar,
 )
+from studi_kasus import METODE, StudiUmum, buat_studi_umum, hitung_studi_umum
 
 ROOT = Path(__file__).resolve().parent
 GRAFIK_SEMUA = ("akar.png", "konvergensi.png", "solusi_gauss.png", "interpolasi.png",
@@ -577,6 +578,219 @@ def _vektor(label: str, n: int) -> list[float]:
     return nilai
 
 
+class BatalStudi(Exception):
+    """Pembatalan input tidak mengganti studi yang sudah aktif."""
+
+
+def _teks_studi(label: str, default: str = "") -> str:
+    while True:
+        teks = input(f"{label} [{default}]: ").strip()
+        if teks.lower() == "batal":
+            raise BatalStudi
+        teks = teks or default
+        if teks and len(teks) <= 120 and all(ord(c) >= 32 for c in teks):
+            return teks
+        print("Masukkan teks 1–120 karakter, atau ketik batal.")
+
+
+def _angka_studi(label: str, default: float | int, minimum: float, maksimum: float,
+                  tipe: type = float) -> Any:
+    while True:
+        teks = input(f"{label} [{default:g}]: ").strip()
+        if teks.lower() == "batal":
+            raise BatalStudi
+        try:
+            nilai = tipe(teks) if teks else default
+            if np.isfinite(nilai) and minimum <= nilai <= maksimum:
+                return nilai
+        except (ValueError, OverflowError):
+            pass
+        print(f"Masukkan {'bilangan bulat' if tipe is int else 'angka hingga'} pada [{minimum:g}, {maksimum:g}].")
+
+
+def masukkan_studi_umum() -> StudiUmum:
+    """Antarmuka Anggota 1: nama kasus, pasangan x/y, model, dan parameter."""
+    print("\nSTUDI KASUS BARU — tabel x/y")
+    print("Contoh: suhu, pertumbuhan, jarak, penjualan, atau debit. Gunakan titik desimal.")
+    print("Model polinomial dari data; ketik batal pada isian mana pun untuk kembali.")
+    p: dict[str, Any] = {"versi": 1}
+    for nama, label, default in [("nama", "Nama studi kasus", "Studi kasus saya"),
+                                  ("label_x", "Nama variabel bebas", "Waktu"),
+                                  ("satuan_x", "Satuan variabel bebas", "menit"),
+                                  ("label_y", "Nama variabel terikat", "Nilai"),
+                                  ("satuan_y", "Satuan variabel terikat", "unit")]:
+        p[nama] = _teks_studi(label, default)
+    p["satuan_integral"] = _teks_studi("Satuan integral (y × x)", f"{p['satuan_y']} × {p['satuan_x']}")
+    n = _angka_studi("Jumlah pengamatan", 5, 3, 30, int)
+    x: list[float] = []
+    y: list[float] = []
+    for i in range(n):
+        while True:
+            teks = input(f"Titik {i+1}, masukkan x y (dipisahkan spasi): ").strip()
+            if teks.lower() == "batal":
+                raise BatalStudi
+            try:
+                a, b = (float(v) for v in teks.split())
+                if not np.isfinite([a,b]).all() or abs(a) > 1e6 or abs(b) > 1e9:
+                    raise ValueError("Angka harus hingga; |x| ≤ 1e6 dan |y| ≤ 1e9.")
+                if a in x:
+                    raise ValueError("Nilai x sudah dipakai; masukkan titik berbeda.")
+                x.append(a)
+                y.append(b)
+                break
+            except (ValueError, OverflowError) as exc:
+                print(f"Input tidak valid: {exc}. Contoh pasangan: -1 2.5")
+    urut = np.argsort(x)
+    p["x"], p["y"] = np.asarray(x)[urut].tolist(), np.asarray(y)[urut].tolist()
+    lo, hi = p["x"][0], p["x"][-1]
+    print("\nData diurutkan menurut x:")
+    for i, (a,b) in enumerate(zip(p["x"],p["y"]),1):
+        print(f"{i}. {a:g} → {b:g}")
+    d = p["derajat_model"] = _angka_studi("Derajat model kalibrasi", 2, 0, min(5,n-1), int)
+    default = " ".join(str(i+1) for i in np.linspace(0,n-1,d+1,dtype=int))
+    while True:
+        teks = _teks_studi(f"Nomor {d+1} titik kalibrasi (spasi)", default)
+        try:
+            indeks = [int(v)-1 for v in teks.split()]
+            if len(indeks) == d+1 and len(set(indeks)) == d+1 and all(0 <= i < n for i in indeks):
+                p["kalibrasi"] = indeks
+                break
+        except ValueError:
+            pass
+        print(f"Pilih tepat {d+1} nomor berbeda dari 1 sampai {n}.")
+    p["target"] = _angka_studi("Target y untuk pencarian akar", float(np.mean(y)), -1e9, 1e9)
+    p["evaluasi"] = _angka_studi("x evaluasi interpolasi/regresi", (lo+hi)/2, lo, hi)
+    while True:
+        p["batas_bawah"] = _angka_studi("Batas bawah Bisection", lo, lo, hi)
+        p["batas_atas"] = _angka_studi("Batas atas Bisection", hi, lo, hi)
+        if p["batas_bawah"] < p["batas_atas"]:
+            break
+        print("Batas bawah harus lebih kecil dari batas atas.")
+    p["tebakan_awal"] = _angka_studi("Tebakan awal Newton-Raphson", (lo+hi)/2, lo, hi)
+    p["toleransi"] = _angka_studi("Toleransi", 1e-6, 1e-14, 1)
+    p["maksimum_iterasi"] = _angka_studi("Maksimum iterasi", 100, 1, 1000, int)
+    while True:
+        p["pias"] = _angka_studi("Jumlah pias (genap)", 10, 2, 10000, int)
+        if p["pias"] % 2 == 0:
+            break
+        print("Jumlah pias harus genap untuk Simpson 1/3.")
+    p["derajat_regresi"] = _angka_studi("Derajat regresi", min(2,n-1), 0, min(8,n-1), int)
+    return buat_studi_umum(p)
+
+
+def muat_studi_umum(path: Path) -> StudiUmum:
+    if path.stat().st_size > 256000:
+        raise ValueError("Ukuran JSON studi maksimal 256 KB.")
+    return buat_studi_umum(json.loads(path.read_text(encoding="utf-8-sig")))
+
+
+def tampilkan_studi_umum(studi: StudiUmum) -> None:
+    p = studi.konfigurasi
+    print(f"\nSTUDI AKTIF: {studi.nama}")
+    print(f"{p['label_x']} ({p['satuan_x']}) | {p['label_y']} ({p['satuan_y']})")
+    for x,y in zip(studi.x,studi.y):
+        print(f"{x:g} | {y:g}")
+    print(f"Model y(z), z=(x−{studi.pusat:g})/{studi.skala:g}:\n{studi.model_z}")
+    print(f"Target y={p['target']:g}; x evaluasi={p['evaluasi']:g}; pias={p['pias']}; toleransi={p['toleransi']:g}.")
+    print("Integral adalah integral bertanda model; suhu × waktu, misalnya, bukan jumlah kalor.")
+
+
+def jalankan_studi_umum(studi: StudiUmum, tujuan: Path, pilihan: str = "8", *,
+                         buat_grafik: bool = True, buka_grafik: bool = True) -> Path:
+    """Ekspor satu run terpisah agar hasil antar-kasus/metode tidak tertukar."""
+    import re
+    from uuid import uuid4
+    laporan, rincian = hitung_studi_umum(studi, pilihan)
+    slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", studi.nama).strip("-")[:60] or "studi"
+    folder = tujuan / "hasil/studi_kasus" / f"{slug}-{uuid4().hex[:12]}"
+    folder.mkdir(parents=True, exist_ok=False)
+    p = studi.konfigurasi
+    (folder / "studi.json").write_text(json.dumps(p,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+    (folder / "hasil.json").write_text(json.dumps(laporan,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+    _csv(folder / "pengamatan.csv", [{"x":x,"y":y} for x,y in zip(studi.x,studi.y)])
+    kolom = ["studi","metode","hasil","pembanding","satuan","status","iterasi","pias",
+             "galat_mutlak","galat_relatif","galat_persen","pesan"]
+    csv_baris = []
+    print(f"\nHASIL: {studi.nama}")
+    for r in laporan["hasil"]:
+        cetak = lambda v: "—" if v is None else json.dumps(v,ensure_ascii=False) if isinstance(v,list) else str(v)
+        print(f"{r['metode']}: {cetak(r['hasil'])} {r['satuan']} | {r['status']}")
+        print(f"  Pembanding: {cetak(r['pembanding'])}; galat mutlak: {cetak(r.get('galat_mutlak'))}. {r['pesan']}")
+        csv_baris.append({k: (studi.nama if k=="studi" else json.dumps(r[k]) if isinstance(r.get(k),list) else r.get(k)) for k in kolom})
+    _csv(folder / "hasil_metode.csv", csv_baris, kolom)
+    print(laporan["catatan"])
+    print(f"CSV, JSON, dan data input tersimpan: {folder}")
+    if not buat_grafik:
+        return folder
+    grid = np.linspace(float(min(studi.x)),float(max(studi.x)),400)
+    xlabel, ylabel = f"{p['label_x']} ({p['satuan_x']})", f"{p['label_y']} ({p['satuan_y']})"
+    gambar = []
+    for nomor, nama in METODE.items():
+        if pilihan != "8" and pilihan != nomor:
+            continue
+        row = next(r for r in laporan["hasil"] if r["metode"] == nama)
+        if row["hasil"] is None:
+            continue
+        file = folder / "grafik" / f"{nomor}_{nama.lower().replace(' ','_').replace('/','_')}.png"
+        try:
+            if nomor in {"1","2"}:
+                plot_akar_fungsi(lambda x: studi.model(x)-p["target"],row["hasil"],(min(studi.x),max(studi.x)),
+                                 f"{studi.nama}: {nama} ({row['status']})",file,xlabel=xlabel,
+                                 ylabel=f"{p['label_y']} − target ({p['satuan_y']})",label_fungsi="Model − target",satuan_akar=p["satuan_x"])
+                if row["pembanding"] is not None:
+                    konv = file.with_name(f"{nomor}_konvergensi.png")
+                    plot_konvergensi({nama:(rincian[nomor]["riwayat"],3 if nomor=="1" else 4)},row["pembanding"],
+                                      f"{studi.nama}: konvergensi {nama}",konv,satuan=p["satuan_x"])
+                    gambar.append(konv)
+            elif nomor == "3":
+                plot_solusi_gauss(studi.A,studi.b,studi.koefisien,file)
+            elif nomor in {"4","5"}:
+                kurva = (interpolasi_lagrange(studi.x,studi.y,grid) if nomor=="4" else
+                         rincian[nomor]["model"]((grid-studi.pusat)/studi.skala))
+                plot_kurva_data(studi.x,studi.y,grid,kurva,nama,f"{studi.nama}: {nama}",file,studi.model,
+                                xlabel=xlabel,ylabel=ylabel,label_data="Data input pengguna")
+            else:
+                r = rincian[nomor]
+                plot_area_integral(studi.model,min(studi.x),max(studi.x),r["x"],r["y"],
+                                   f"{studi.nama}: {nama} = {r['hasil']:.9g} {p['satuan_integral']}",file,
+                                   metode="trapezoidal" if nomor=="6" else "simpson",xlabel=xlabel,ylabel=ylabel,label_model="Model kalibrasi")
+            gambar.append(file)
+        except (ValueError, OSError, OverflowError, FloatingPointError) as exc:
+            print(f"Grafik {nama} tidak tersedia: {exc}. Hasil perhitungan tetap tersimpan.")
+    if gambar:
+        tampilkan_grafik(gambar,judul=studi.nama,buka=buka_grafik,
+                          deskripsi=f"Analisis {p['label_y']} terhadap {p['label_x']}; data input pengguna.",
+                          catatan="Pembanding berasal dari model kalibrasi.")
+    return folder
+
+
+def menu_studi_umum(studi: StudiUmum, tujuan: Path, buat_grafik: bool, buka_grafik: bool) -> None:
+    while True:
+        print(f"\nSTUDI AKTIF: {studi.nama}")
+        print("1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss")
+        print("4. Lagrange           5. Regresi polinomial  6. Trapezoidal")
+        print("7. Simpson 1/3        8. Jalankan semua metode")
+        print("9. Lihat data/parameter  10. Masukkan studi baru  11. Muat studi JSON  0. Kembali/keluar")
+        pilihan = input("Pilih menu: ").strip()
+        try:
+            if pilihan == "0":
+                return
+            if pilihan in {*METODE,"8"}:
+                jalankan_studi_umum(studi,tujuan,pilihan,buat_grafik=buat_grafik,buka_grafik=buka_grafik)
+            elif pilihan == "9":
+                tampilkan_studi_umum(studi)
+            elif pilihan == "10":
+                studi = masukkan_studi_umum()
+            elif pilihan == "11":
+                studi = muat_studi_umum(Path(_teks_studi("Lokasi studi.json")))
+            else:
+                print("Pilih angka 0–11.")
+        except BatalStudi:
+            print("Input dibatalkan; studi aktif tetap dipakai.")
+        except (ValueError, OSError, OverflowError, np.linalg.LinAlgError) as exc:
+            print(f"Kesalahan: {exc}. Studi aktif tetap dipakai.")
+
+
 def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool, buka_grafik: bool = True) -> None:
     p = studi.parameter
     grafik_dir = tujuan / "grafik"
@@ -585,7 +799,8 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool, buka_grafik: bool =
         print("1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss")
         print("4. Lagrange           5. Regresi polinomial  6. Trapezoidal")
         print("7. Simpson 1/3        8. Semua hasil: grafik, pengujian dan analisis")
-        print("9. Lihat data         0. Keluar")
+        print("9. Lihat data         10. Masukkan studi kasus baru (berbagai bidang)")
+        print("11. Muat studi kasus JSON        0. Keluar")
         pilihan = input("Pilih menu: ").strip()
         if pilihan == "0":
             return
@@ -684,8 +899,15 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool, buka_grafik: bool =
                     print(f"{t:13g} | {q:g}")
                 print("Model kalibrasi:\n", studi.model)
                 print("Asumsi:", "; ".join(p.get("asumsi", [])))
+            elif pilihan in {"10", "11"}:
+                try:
+                    umum = (masukkan_studi_umum() if pilihan=="10" else
+                            muat_studi_umum(Path(_teks_studi("Lokasi studi.json"))))
+                    menu_studi_umum(umum,tujuan,buat_grafik,buka_grafik)
+                except BatalStudi:
+                    print("Input studi dibatalkan.")
             else:
-                print("Pilih angka 0–9.")
+                print("Pilih angka 0–11.")
             if gambar:
                 tampilkan_grafik(gambar, buka=buka_grafik)
         except (ValueError, ZeroDivisionError, np.linalg.LinAlgError, OSError, OverflowError) as exc:
@@ -695,7 +917,10 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool, buka_grafik: bool =
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Analisis numerik debit dan volume pengisian tangki air.")
     parser.add_argument("--semua", "--bab3", "--bab4", dest="semua", action="store_true", help="Jalankan semua metode dan susun hasil analisis tanpa menu interaktif.")
-    parser.add_argument("--web", action="store_true", help="Buka form data dinamis dan grafik animasi di browser lokal.")
+    sumber = parser.add_mutually_exclusive_group()
+    sumber.add_argument("--web", action="store_true", help="Buka form tangki air dan grafik animasi di browser lokal.")
+    sumber.add_argument("--studi-baru", action="store_true", help="Masukkan studi kasus umum melalui terminal, tanpa data contoh tangki.")
+    sumber.add_argument("--studi", type=Path, help="Muat studi.json umum; dapat digabung dengan --semua.")
     parser.add_argument("--port", type=int, default=8765, help="Port server lokal untuk --web (default 8765).")
     parser.add_argument("--uji-linux", action="store_true", help="Jalankan lima pengujian eksekusi Linux dan simpan bukti/log aktual.")
     parser.add_argument("--tanpa-grafik", action="store_true", help="Hitung dan ekspor tabel tanpa membuat PNG.")
@@ -710,6 +935,17 @@ def main(argv: list[str] | None = None) -> int:
         if args.web:
             from antarmuka import jalankan_web
             return jalankan_web(args.port, not args.tanpa_tampilan)
+        if args.studi_baru or args.studi:
+            try:
+                umum = masukkan_studi_umum() if args.studi_baru else muat_studi_umum(args.studi)
+            except BatalStudi:
+                print("Input studi dibatalkan.")
+                return 0
+            if args.semua:
+                jalankan_studi_umum(umum,args.output.resolve(),buat_grafik=not args.tanpa_grafik,buka_grafik=not args.tanpa_tampilan)
+            else:
+                menu_studi_umum(umum,args.output.resolve(),not args.tanpa_grafik,not args.tanpa_tampilan)
+            return 0
         studi = muat_studi_kasus(args.data)
         tujuan = args.output.resolve()
         if args.semua:

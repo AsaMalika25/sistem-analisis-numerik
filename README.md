@@ -2,7 +2,7 @@
 
 Aplikasi komputasi numerik untuk mengolah data waktu dan debit air. Pengguna dapat memasukkan data sendiri, membandingkan tujuh metode numerik, melihat grafik animasi, dan mengekspor hasil perhitungan ke CSV atau PDF melalui browser.
 
-Versi input dinamis berada pada cabang [`fitur/input-dinamis-grafik-animasi`](https://github.com/AsaMalika25/sistem-analisis-tangki-air/tree/fitur/input-dinamis-grafik-animasi). Pilih cabang tersebut sebelum menggunakan **Code → Download ZIP**. Perubahan dapat ditinjau melalui [PR #1](https://github.com/AsaMalika25/sistem-analisis-tangki-air/pull/1).
+Fitur input dinamis dan grafik animasi sudah tersedia pada cabang `main`. Gunakan **Code → Download ZIP** dari cabang tersebut untuk mengambil versi terbaru.
 
 ## Fitur
 
@@ -173,6 +173,60 @@ Residual Gauss memeriksa pemenuhan Ax = b. Simpson eksak secara matematis untuk 
 
 Kecepatan konvergensi dibandingkan melalui iterasi/evaluasi fungsi, bukan benchmark waktu CPU. Galat dibandingkan dalam kelompok masalah dan satuan yang sesuai.
 
+## Memasukkan berbagai studi kasus melalui main.py
+
+Dari menu `python main.py`, pilih **10. Masukkan studi kasus baru**. Untuk langsung memasukkan kasus tanpa memuat data contoh tangki, jalankan:
+
+```bash
+# Linux
+.venv/bin/python main.py --studi-baru
+
+# Windows (CMD/PowerShell)
+.\.venv\Scripts\python.exe main.py --studi-baru
+```
+
+Isi nama kasus, nama/satuan variabel x dan y, satuan integral, 3–30 pasangan pengamatan, derajat model, titik kalibrasi, target y, x evaluasi, interval Bisection, tebakan Newton, toleransi, batas iterasi, jumlah pias, dan derajat regresi. Angka memakai titik desimal; pasangan x/y dipisahkan spasi. x dan y boleh negatif. Ketik `batal` untuk kembali; data aktif tidak diganti jika input baru dibatalkan atau tidak valid.
+
+Setelah input, pilih metode **1–7**, **8. Jalankan semua metode**, **9. Lihat data/parameter**, **10. Masukkan studi baru**, atau **11. Muat studi JSON**. Pilih **0** untuk kembali/keluar. Mode lama tangki tetap tersedia pada menu awal.
+
+Studi umum memakai **data x/y dan model polinomial kalibrasi**, dengan derajat 0–5. Ini mendukung kasus suhu, pertumbuhan, gerak, penjualan, debit, dan besaran lain yang sesuai dengan bentuk tersebut. Input rumus bebas, fungsi nonpolinomial, ODE, atau optimasi belum tersedia. Setiap metode menjawab pertanyaan berbeda:
+
+| Metode | Pertanyaan |
+| --- | --- |
+| Bisection / Newton-Raphson | Di mana model y(x) mencapai target y? |
+| Eliminasi Gauss | Apa koefisien model dari titik kalibrasi? |
+| Interpolasi / regresi | Berapa y pada x evaluasi? |
+| Trapesium / Simpson 1/3 | Berapa integral bertanda model sepanjang rentang x? |
+
+Gauss memakai **derajat model + 1** titik kalibrasi. Variabel dinormalisasi menjadi `z = (x − pusat) / skala` untuk mengurangi masalah skala; koefisien dan pembanding ditampilkan dalam basis z. Interpolasi dan regresi memakai seluruh data. Target dapat negatif/nol, dan kegagalan satu metode akar tetap membiarkan metode lain dihitung. Status **Belum konvergen** juga dibedakan dari hasil konvergen.
+
+Pembanding akar berasal dari `numpy.roots`; pembanding Gauss dari `numpy.linalg.solve`; interpolasi/regresi dibandingkan dengan model kalibrasi; integral dibandingkan dengan antiturunan model. Pembanding ini bukan pengukuran lapangan independen. Integral suhu × waktu bukan jumlah kalor; integral tinggi × hari bukan pertambahan tinggi. Gunakan satuan dan interpretasi sesuai kasus. Derajat tinggi juga dapat berosilasi walaupun melewati titik kalibrasi.
+
+Batas studi umum: |x| ≤ 1e6, |y|/|target| ≤ 1e9, x unik, evaluasi/tebakan/interval di dalam rentang data, toleransi 1e-14–1, iterasi 1–1000, pias genap 2–10000, serta derajat regresi 0–min(8, jumlah titik−1).
+
+### Contoh dan ekspor studi umum
+
+Contoh siap dijalankan:
+
+```bash
+.venv/bin/python main.py --studi data/studi_pertumbuhan.json --semua --tanpa-tampilan
+.venv/bin/python main.py --studi data/studi_suhu.json --semua --tanpa-grafik
+```
+
+Contoh pertumbuhan memakai `y = 2x + 3`: target 9 cm tercapai pada hari ke-3, hasil evaluasi hari ke-1,5 adalah 6 cm, dan integral 0–4 hari adalah 28 cm × hari. Contoh suhu memakai data negatif dan satuan °C × detik.
+
+Setiap eksekusi menghasilkan folder terpisah pada `hasil/studi_kasus/<nama>-<id>/` agar hasil kasus/run tidak saling menimpa:
+
+- `studi.json`: input dan parameter untuk dimuat ulang dengan `--studi`.
+- `pengamatan.csv`: pasangan x/y.
+- `hasil_metode.csv`: metode terpilih, hasil, pembanding, satuan, iterasi/pias, galat, dan status.
+- `hasil.json`: metadata kasus, model, dan hasil terstruktur.
+- `grafik/`: PNG serta galeri HTML jika grafik diaktifkan; label dan satuan mengikuti kasus, termasuk nilai negatif.
+
+Opsi `--output`, `--tanpa-grafik`, dan `--tanpa-tampilan` juga berlaku. Untuk mengisi kasus lalu langsung menjalankan semuanya, gunakan `--studi-baru --semua`. Mode studi umum ini berada di terminal; `--web` tetap merupakan antarmuka khusus tangki air dengan grafik animasi.
+
+Rincian format JSON dan kompleksitas tersedia pada [panduan studi umum](docs/studi_kasus_umum.md).
+
 ## Mode terminal dan keluaran berkas
 
 Menu terminal tetap dapat dijalankan:
@@ -202,7 +256,7 @@ Jalankan seluruh pengujian otomatis:
 .venv/bin/python pengujian/jalankan_uji.py
 ```
 
-Log tersedia pada `hasil/pengujian/unittest.log`. Versi ini telah melewati **66 pengujian** perhitungan, validasi, endpoint HTTP, dan utilitas CSV. Pengujian utilitas CSV melalui Node dilewati jika Node tidak tersedia.
+Log tersedia pada `hasil/pengujian/unittest.log`. Versi ini telah melewati **77 pengujian** perhitungan, validasi, endpoint HTTP, dan utilitas CSV. Pengujian utilitas CSV melalui Node dilewati jika Node tidak tersedia.
 
 Untuk menjalankan lima skenario eksekusi Linux:
 
@@ -236,6 +290,7 @@ Pengujian input web dan contoh CSV hasil tersimpan pada `hasil/pengujian/web.jso
 | Lokasi | Fungsi |
 | --- | --- |
 | `main.py` | Titik masuk, menu terminal, mode web, dan perhitungan terpadu |
+| `studi_kasus.py` | Validasi dan orkestrasi studi x/y umum, memakai algoritma anggota yang sama |
 | `antarmuka.py` | HTTP server lokal dan endpoint input/analisis |
 | `web/` | Form, CSS, SVG animasi, utilitas CSV, dan orkestrasi input dinamis |
 | `akar_spl.py` | Bisection, Newton-Raphson, dan Eliminasi Gauss |
