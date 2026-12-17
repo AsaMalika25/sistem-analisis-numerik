@@ -1,0 +1,8 @@
+metode,input,iterasi_pias,hasil,pembanding,galat,satuan
+Bisection,"Q(t)−20=0; interval=[3, 4]; tol=1e-06; maks=100",20 iterasi,3.12310504913,3.12310562562 (Rumus akar analitik),5.76484359804e-07,menit
+Newton-Raphson,Q(t)−20=0; Q′(t)=2(1)t+(2); x0=3; tol=1e-06; maks=100,3 iterasi,3.12310562562,3.12310562562 (Rumus akar analitik),2.26485497024e-14,menit
+Eliminasi Gauss,"Titik kalibrasi t=[0, 2, 4]; Ax=b; partial pivoting",Tidak memakai iterasi/pias,"[a,b,c] = [1, 2, 4]","[1, 2, 4] (solusi langsung NumPy)",Norma residual = 0,a: L/menit³; b: L/menit²; c: L/menit
+Lagrange,Seluruh 5 titik pengamatan; evaluasi t=2.5 menit,Tidak memakai iterasi/pias,15.125,15.25 (Model kalibrasi simulasi),0.125,liter/menit
+Regresi polinomial,Seluruh 5 titik; derajat=2; evaluasi t=2.5 menit,Tidak memakai iterasi/pias,15.23,15.25 (Model kalibrasi simulasi),0.02,liter/menit
+Trapezoidal,"Integral Q(t) pada [0,4] menit; n=10",10 pias,53.44,53.3333333333 (Integral analitik model),0.106666666667,liter
+Simpson 1/3,"Integral Q(t) pada [0,4] menit; n=10 (genap)",10 pias,53.3333333333,53.3333333333 (Integral analitik model),7.1054273576e-15,liter

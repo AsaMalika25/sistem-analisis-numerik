@@ -232,3 +232,121 @@ footer { max-width: 1400px; padding: 0 24px 32px; margin: auto; color: #526d7e; 
         else:
             print("Browser belum terbuka. Buka berkas HTML di atas untuk melihat grafik.")
     return halaman
+
+
+def _tabel_bab3(kolom: Sequence[tuple[str, str]], baris: Sequence[dict], kelas: str = "") -> str:
+    """Seluruh nilai di-escape, termasuk pesan kesalahan dari eksekusi."""
+    kepala = ''.join(f'<th scope="col">{escape(label)}</th>' for _, label in kolom)
+    isi = []
+    for r in baris:
+        sel = ''.join(f'<td>{escape(str(r.get(kunci, "—")))}</td>' for kunci, _ in kolom)
+        status = r.get('status', '')
+        atribut = f' data-status="{escape(str(status), quote=True)}"' if status else ''
+        isi.append(f'<tr{atribut}>{sel}</tr>')
+    return (f'<div class="table-wrap {kelas}"><table><thead><tr>{kepala}</tr></thead>'
+            f'<tbody>{"".join(isi)}</tbody></table></div>')
+
+
+def buka_halaman(halaman: Path, buka: bool = True) -> None:
+    """Minta OS membuka HTML; kegagalan browser memiliki jalur buka manual."""
+    print(f"Tampilan Bab III: {halaman}")
+    if not buka:
+        return
+    try:
+        diterima = webbrowser.open(halaman.resolve().as_uri(), new=2)
+    except (OSError, webbrowser.Error):
+        diterima = False
+    if diterima:
+        print("Bab III dibuka di browser.")
+    else:
+        print("Browser belum terbuka. Buka berkas HTML di atas untuk melihat Bab III.")
+
+
+def tampilkan_bab3(laporan: dict[str, Any], berkas: Sequence[Path], *, nama_file: Path, buka: bool = True) -> Path:
+    """Sajikan data aktual Bab III sebagai HTML offline dengan gaya cetak."""
+    halaman = Path(nama_file).resolve()
+    halaman.parent.mkdir(parents=True, exist_ok=True)
+
+    def tautan(p: Path) -> str:
+        return escape(quote(os.path.relpath(p.resolve(), halaman.parent).replace(os.sep, '/'), safe='/'), quote=True)
+
+    data = _tabel_bab3([('waktu', 'Waktu (menit)'), ('debit', 'Debit (liter/menit)')], laporan['data'])
+    parameter = _tabel_bab3([('parameter', 'Parameter'), ('nilai', 'Nilai aktif')], laporan['parameter'])
+    hasil = _tabel_bab3([('metode', 'Metode'), ('input', 'Input / parameter'), ('iterasi_pias', 'Iterasi / pias'),
+                         ('hasil', 'Pendekatan numerik'), ('pembanding', 'Nilai eksak / pembanding'),
+                         ('galat', 'Galat mutlak'), ('satuan', 'Satuan')], laporan['hasil'])
+    variasi = _tabel_bab3([('n', 'Pias n'), ('trap', 'Trapezoidal (L)'), ('simp', 'Simpson 1/3 (L)'),
+                           ('galat_trap', 'Galat Trapezoidal (L)'), ('galat_simp', 'Galat Simpson (L)')], laporan['variasi'])
+    matriks = _tabel_bab3([('t', 'Kalibrasi t'), ('a', 't²'), ('b', 't'), ('c', '1'), ('q', 'Q(t)')], laporan['matriks'])
+    uji = laporan['pengujian']
+    skenario = []
+    for r in uji['skenario']:
+        skenario.append({**r, 'nama': f"{r['id']} · {r['kategori']} · {r['metode']} — {r['skenario']}"})
+    tabel_uji = _tabel_bab3([('nama', 'Skenario'), ('input', 'Input pengujian'), ('diharapkan', 'Hasil yang diharapkan'),
+                             ('aktual', 'Keluaran aktual'), ('status', 'Status')], skenario, 'uji')
+    gambar = [Path(p).resolve() for p in berkas]
+    if len(gambar) != (len(laporan['grafik']) if laporan['buat_grafik'] else 0):
+        raise ValueError('Jumlah grafik tidak sesuai narasi Bab III.')
+    kartu = []
+    for p, narasi in zip(gambar, laporan['grafik']):
+        if not p.is_file():
+            raise FileNotFoundError(f'Grafik Bab III tidak ditemukan: {p}')
+        sumber = tautan(p)
+        label = escape(narasi['judul'])
+        kartu.append(f'<figure><a href="{sumber}" target="_blank" rel="noopener" aria-label="Perbesar {label}">'
+                     f'<img src="{sumber}" alt="{label}"></a><figcaption><h3>{label}</h3>'
+                     f'<p>{escape(narasi["narasi"])}</p></figcaption></figure>')
+    if not gambar:
+        kartu.append('<p class="note">Grafik dilewati karena mode --tanpa-grafik. Jalankan kembali tanpa pilihan tersebut untuk menyertakan gambar.</p>')
+    unduhan = ''.join(f'<a class="button" href="{tautan(Path(p))}" download>{escape(label)}</a>' for label, p in laporan['unduhan'])
+    model = escape(laporan['model_teks'])
+    judul = 'Bab III — Hasil Implementasi, Visualisasi dan Pengujian'
+    template = '''<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>__JUDUL__</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f1f5f9;color:#173047;font:15px/1.65 system-ui,sans-serif}
+header{background:#102e46;color:#fff;padding:40px max(24px,calc((100% - 1400px)/2))}header p{color:#c8dce9;max-width:900px}
+h1{font-size:clamp(26px,3.3vw,40px);line-height:1.25;max-width:1000px;margin:12px 0}small{letter-spacing:2px;color:#80ded2;text-transform:uppercase}
+nav{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #d7e2eb;padding:12px 24px;display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+a{color:#176b83}nav a{font-weight:650;text-decoration:none}main{max-width:1448px;margin:auto;padding:24px}
+section{background:#fff;border:1px solid #dce5ee;border-radius:16px;padding:28px;margin-bottom:24px;scroll-margin-top:100px}h2{font-size:25px;margin:0 0 16px}h3{font-size:18px;margin:22px 0 12px}
+.chips,.actions{display:flex;gap:12px;flex-wrap:wrap}.chips span{padding:7px 14px;border:1px solid #547085;border-radius:30px}.chips{margin-top:20px}
+.columns>div{min-width:0}.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px}.table-wrap{overflow-x:auto;border:1px solid #dde6ed;border-radius:10px;margin:12px 0 20px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th{background:#eaf1f7;color:#173047;padding:12px;vertical-align:top}td{padding:12px;border-top:1px solid #e2e9ef;vertical-align:top;min-width:90px;overflow-wrap:anywhere}
+tbody tr:nth-child(even){background:#f8fafc}.uji td:first-child{min-width:200px}.uji td:nth-child(4){min-width:240px}.uji tr[data-status="LULUS"] td:last-child{color:#087054;font-weight:750}.uji tr[data-status="GAGAL"] td:last-child{color:#b42318;font-weight:750}
+.note{padding:16px 20px;border-left:4px solid #27928b;background:#edf8f6;border-radius:5px;overflow-wrap:anywhere}.model{font-size:18px;font-weight:700;padding:16px;background:#edf4fa;border-radius:10px}
+.figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:24px}figure{margin:0;border:1px solid #dce6ed;border-radius:12px;overflow:hidden}img{display:block;width:100%;height:auto}figcaption{padding:4px 22px 22px}figcaption h3{margin-top:10px}figcaption p{margin:0}button,.button{background:#146d82;color:white;border:0;border-radius:8px;padding:11px 16px;text-decoration:none;font:inherit;cursor:pointer}.actions{margin:18px 0}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}select{padding:8px;font:inherit;border:1px solid #bed0dd;border-radius:6px}footer{padding:0 24px 30px;text-align:center;color:#607788}
+@media(max-width:800px){.columns{grid-template-columns:1fr}section{padding:18px}main{padding:12px}nav{gap:12px}}
+@media print{@page{size:A4;margin:14mm}body{background:white;font:10pt/1.5 sans-serif}header{padding:0;color:#173047;background:white}header p{color:#173047}h1{font-size:20pt}small,.chips,nav,.actions,.controls,.no-print{display:none!important}main{padding:0}section{border:0;padding:0;margin-top:18px}h2{font-size:16pt}h3{font-size:12pt}.columns,.figures{display:block}.table-wrap{overflow:visible;border-radius:0}table{font-size:8pt;table-layout:fixed}th,td{padding:5px;min-width:0!important;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}figure{break-inside:avoid;margin-bottom:16px}img{max-height:145mm;object-fit:contain}.note{padding:10px}a{color:inherit;text-decoration:none}}
+</style></head><body><header><small>Komputasi Numerik · Analisis Tangki Air</small><h1>__JUDUL__</h1>
+<p>__LATAR__</p><div class="chips"><span>7 metode numerik</span><span>__TOTAL__ skenario pengujian</span><span>__LULUS__ lulus · __GAGAL__ gagal</span></div></header>
+<nav><a href="#bab-31">3.1 Input dan hasil</a><a href="#bab-32">3.2 Grafik dan pembahasan</a><a href="#bab-33">3.3 Pengujian program</a></nav>
+<main><div class="actions"><button type="button" onclick="window.print()">Cetak / Simpan PDF</button>__UNDUHAN__</div>
+<section id="bab-31"><h2>3.1 Studi Kasus dan Hasil Perhitungan</h2><p>__ASUMSI__</p><p class="model">__MODEL__</p>
+<div class="columns"><div><h3>Tabel 3.1 Data pengamatan simulasi</h3>__DATA__</div><div><h3>Tabel 3.2 Parameter perhitungan aktif</h3>__PARAMETER__</div></div>
+<h3>Tabel 3.3 Input, iterasi/pias, hasil dan pembanding</h3>__HASIL__<p class="note">__CATATAN__</p>
+<details><summary>Rincian matriks kalibrasi dan model regresi</summary><h3>Tabel 3.4 Sistem persamaan kalibrasi</h3>__MATRIKS__<p>__KOEFISIEN__</p></details>
+<h3>Tabel 3.5 Pengaruh jumlah pias pada volume dan galat</h3>__VARIASI__
+<details><summary>Lihat riwayat iterasi akar</summary><h3>Bisection</h3>__RIWAYAT_BIS__<h3>Newton-Raphson</h3>__RIWAYAT_NR__</details></section>
+<section id="bab-32"><h2>3.2 Visualisasi Hasil dan Narasi Pembacaan</h2><p>Gambar dihasilkan oleh Matplotlib pada eksekusi ini. Klik gambar untuk memperbesar.</p><div class="figures">__GRAFIK__</div></section>
+<section id="bab-33"><h2>3.3 Pengujian Program</h2><p>__LINGKUNGAN__</p><p class="note">__CATATAN_UJI__</p>
+<div class="controls"><label for="filter-uji">Tampilkan status:</label><select id="filter-uji"><option value="SEMUA">Semua</option><option value="LULUS">Lulus</option><option value="GAGAL">Gagal</option></select><span id="jumlah-uji">__TOTAL__ skenario ditampilkan</span></div>__UJI__
+<p><strong>Hasil eksekusi: __LULUS__ dari __TOTAL__ skenario lulus; __GAGAL__ gagal.</strong> Penolakan input yang sesuai harapan berarti mekanisme validasi bekerja.</p></section></main>
+<footer>Data simulasi akademik · Dihasilkan otomatis dari perhitungan dan pengujian aktual</footer>
+<script>const filter=document.getElementById('filter-uji');function saring(){let n=0;document.querySelectorAll('.uji tbody tr').forEach(r=>{r.hidden=filter.value!=='SEMUA'&&r.dataset.status!==filter.value;if(!r.hidden)n++;});document.getElementById('jumlah-uji').textContent=n+' skenario ditampilkan';}filter.addEventListener('change',saring);let sebelumnya='SEMUA';window.addEventListener('beforeprint',()=>{sebelumnya=filter.value;filter.value='SEMUA';saring();document.querySelectorAll('details').forEach(d=>{d.dataset.semula=d.open?'1':'0';d.open=true;});});window.addEventListener('afterprint',()=>{filter.value=sebelumnya;saring();document.querySelectorAll('details').forEach(d=>{d.open=d.dataset.semula==='1';});});</script>
+</body></html>'''
+    nilai = {'JUDUL': escape(judul), 'LATAR': escape(laporan['latar']), 'ASUMSI': escape(laporan['asumsi']),
+             'MODEL': model, 'DATA': data, 'PARAMETER': parameter, 'HASIL': hasil, 'MATRIKS': matriks,
+             'KOEFISIEN': escape(laporan['koefisien_teks']), 'CATATAN': escape(laporan['catatan']),
+             'VARIASI': variasi, 'GRAFIK': ''.join(kartu), 'UJI': tabel_uji, 'UNDUHAN': unduhan,
+             'TOTAL': str(uji['total']), 'LULUS': str(uji['lulus']), 'GAGAL': str(uji['gagal']),
+             'CATATAN_UJI': escape(uji['catatan']),
+             'LINGKUNGAN': escape(f"Eksekusi {uji['waktu_wib']} (WIB); Python {uji['python']}; NumPy {uji['numpy']}; sistem {uji['sistem']}."),
+             'RIWAYAT_BIS': _tabel_bab3([('iterasi','Iterasi'),('nilai','Titik tengah (menit)'),('residual','f(c)'),('galat','Setengah lebar interval')], laporan['riwayat_bis']),
+             'RIWAYAT_NR': _tabel_bab3([('iterasi','Iterasi'),('nilai','x baru (menit)'),('residual','f(x sebelumnya)'),('galat','Selisih langkah')], laporan['riwayat_nr'])}
+    # Satu substitusi mencegah teks masukan dibaca sebagai penanda template baru.
+    import re
+    dokumen = re.sub(r'__([A-Z_]+)__', lambda cocok: nilai[cocok.group(1)], template)
+    halaman.write_text(dokumen, encoding='utf-8')
+    buka_halaman(halaman, buka)
+    return halaman

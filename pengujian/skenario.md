@@ -13,3 +13,5 @@
 | Batas integrasi dan galat | Simpson n=5; n=0; n pecahan; eksak=0; masukan NaN | Pias tidak valid ditolak; galat relatif/persen untuk eksak nol menjadi NaN; masukan tidak hingga ditolak |
 
 Tambahan regresi: jumlah titik harus lebih besar dari derajat, derajat bilangan bulat nonnegatif, dan titik waktu unik memadai. Jika semua y sama, jelaskan definisi R² yang dipilih. Pastikan data masukan Gauss tidak berubah akibat eliminasi in-place.
+
+Untuk tampilan Bab III, `skenario_bab3.py` mengeksekusi 22 skenario dengan rekaman input/harapan/aktual/status. `test_bab3.py` memeriksa konsistensi angka, perubahan parameter, ekspor dan tautan, keamanan HTML, mode tanpa grafik, serta kegagalan yang harus terlihat dan menghasilkan exit code 1. Skenario dashboard dan suite unittest memiliki tujuan/jumlah berbeda.

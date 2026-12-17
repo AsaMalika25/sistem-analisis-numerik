@@ -1,10 +1,17 @@
-Waktu WIB: 2026-12-17T18:57:44+07:00
+Waktu WIB: 2026-12-17T19:15:17+07:00
 Python: 3.12.16
 Sistem: Linux
 NumPy: 2.3.5
 Matplotlib: 3.10.8
 Perintah: python pengujian/jalankan_uji.py
 
+test_html_csv_json_markdown_konsisten (test_bab3.Bab3Test.test_html_csv_json_markdown_konsisten) ... ok
+test_html_mengamankan_teks_masukan (test_bab3.Bab3Test.test_html_mengamankan_teks_masukan) ... ok
+test_kegagalan_uji_terlihat_di_laporan_dan_exit_code (test_bab3.Bab3Test.test_kegagalan_uji_terlihat_di_laporan_dan_exit_code) ... ok
+test_keluaran_salah_tidak_diberi_status_lulus (test_bab3.Bab3Test.test_keluaran_salah_tidak_diberi_status_lulus) ... ok
+test_mode_tanpa_grafik_tidak_membuat_rujukan_gambar_rusak (test_bab3.Bab3Test.test_mode_tanpa_grafik_tidak_membuat_rujukan_gambar_rusak) ... ok
+test_parameter_diubah_narasi_mengikuti_hasil_aktif (test_bab3.Bab3Test.test_parameter_diubah_narasi_mengikuti_hasil_aktif) ... ok
+test_skenario_benar_benar_dieksekusi (test_bab3.Bab3Test.test_skenario_benar_benar_dieksekusi) ... ok
 test_akar_tepat_di_kedua_ujung (test_numerik.AkarTest.test_akar_tepat_di_kedua_ujung) ... ok
 test_batas_iterasi_bukan_sukses (test_numerik.AkarTest.test_batas_iterasi_bukan_sukses) ... ok
 test_interval_tanpa_akar_dan_terbalik (test_numerik.AkarTest.test_interval_tanpa_akar_dan_terbalik) ... ok
@@ -41,6 +48,6 @@ test_menu_volume_interval_nol_tetap_menampilkan_grafik (test_numerik.TampilanTes
 test_tidak_ada_gambar_bukan_galeri_kosong (test_numerik.TampilanTest.test_tidak_ada_gambar_bukan_galeri_kosong) ... ok
 
 ----------------------------------------------------------------------
-Ran 34 tests in 8.018s
+Ran 41 tests in 10.418s
 
 OK

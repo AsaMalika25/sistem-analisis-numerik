@@ -39,3 +39,9 @@ Regresi mengembalikan R²=NaN jika seluruh y konstan atau variasinya terlalu kec
 ## Tampilan grafik
 
 `tampilkan_grafik(berkas, judul, buka=True, nama_file=None)` membuat galeri HTML lokal dan mengembalikan Path halaman. Browser hanya dibuka jika buka=True. Gambar harus ada; daftar kosong ditolak. Kegagalan browser memberi petunjuk membuka HTML manual dan tidak menggagalkan hasil perhitungan. Waktu dan ruang pembuatan galeri O(g) terhadap jumlah gambar (nama/judul diasumsikan terbatas); gambar ditautkan, bukan disalin ke HTML. `plot_area_integral(..., metode="simpson")` menampilkan area kurva dan titik Simpson; default tetap pias trapesium.
+
+## Penyajian Bab III
+
+`main.lengkapi_bab3(studi, hasil, tujuan, buat_grafik, buka)` menyusun tabel/narasi dari hasil aktif, menjalankan `pengujian.skenario_bab3.jalankan_skenario_bab3`, menyimpan CSV/JSON/Markdown, lalu memanggil `kurva_visual.tampilkan_bab3`. `jalankan_semua` tetap dapat dipakai tanpa membuka browser atau menyusun laporan; menu 8 dan --bab3 menggabungkan kedua langkah.
+
+`kurva_visual.tampilkan_bab3` membuat HTML offline, mengamankan sel/judul/narasi dengan HTML escaping dan memakai tautan relatif. Gambar yang hilang ditolak, tidak digantikan bukti fiktif. Pembuatan tabel/narasi memiliki waktu/ruang O(m+k+s+g), dengan m jumlah pengamatan, k total riwayat iterasi, s jumlah skenario, g jumlah grafik (panjang teks diasumsikan terbatas), di luar biaya numerik dan render PNG. Skenario fixture tetap dieksekusi setiap kali laporan dibuat; status tidak diambil dari log lama.
