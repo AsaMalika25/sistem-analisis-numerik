@@ -1,152 +1,252 @@
 # Sistem Analisis Tangki Air
 
-Implementasi tujuh metode komputasi numerik sesuai dua PDF tugas: Bisection, Newton-Raphson, Eliminasi Gauss, interpolasi Lagrange, regresi polinomial, Trapezoidal dan Simpson 1/3. Empat modul utama tetap berada di akar repositori.
+Aplikasi komputasi numerik untuk mengolah data waktu dan debit air. Pengguna dapat memasukkan data sendiri, membandingkan tujuh metode numerik, melihat grafik animasi, dan mengekspor hasil perhitungan ke CSV atau PDF melalui browser.
 
-## Input data sendiri dan grafik animasi
+Versi input dinamis berada pada cabang [`fitur/input-dinamis-grafik-animasi`](https://github.com/AsaMalika25/sistem-analisis-tangki-air/tree/fitur/input-dinamis-grafik-animasi). Pilih cabang tersebut sebelum menggunakan **Code → Download ZIP**. Perubahan dapat ditinjau melalui [PR #1](https://github.com/AsaMalika25/sistem-analisis-tangki-air/pull/1).
 
-Mode interaktif dinamis mempertahankan gaya tampilan biru tua/putih, dengan judul **Hasil dan Analisis Numerik** serta navigasi tanpa penomoran bab.
+## Fitur
 
-**Linux:**
+- Input 3–30 pengamatan melalui tabel atau impor CSV.
+- Parameter target debit, waktu evaluasi, interval akar, tebakan awal, toleransi, batas iterasi, jumlah pias, dan derajat regresi dapat diubah.
+- Tiga titik kalibrasi dapat dipilih dari data pengamatan.
+- Tabel, model, narasi, pemeriksaan data, dan ekspor mengikuti hasil input aktif.
+- Sepuluh grafik SVG dengan animasi bertahap, putar/jeda, ulang, kecepatan, penggeser perkembangan, nilai titik, dan unduhan SVG.
+- Tampilan menggunakan judul **Hasil dan Analisis Numerik** tanpa label atau nomor bab.
+- CSV tersedia untuk data input, hasil metode, pemeriksaan data, eksperimen toleransi, eksperimen iterasi, variasi pias, dan semua tabel.
+- Cetak / Simpan PDF menampilkan kurva lengkap.
 
-```bash
-.venv/bin/python main.py --web
-```
+## Persyaratan
 
-**Windows CMD atau PowerShell:**
+- Python 3.10 atau lebih baru.
+- NumPy dan Matplotlib dari `requirements.txt`.
+- Browser modern untuk tampilan interaktif.
 
-```powershell
-.venv\Scripts\python.exe main.py --web
-```
+Server menggunakan pustaka standar Python. Node.js hanya dipakai untuk menguji utilitas CSV jika tersedia; pengguna tidak memerlukannya untuk menjalankan aplikasi.
 
-Biarkan terminal terbuka. Halaman lokal terbuka di `http://127.0.0.1:8765`. Jika port sudah dipakai, tambahkan `--port 8766`. Ctrl+C menghentikan server.
+## Instalasi dan menjalankan di Linux
 
-Edit baris pengamatan atau impor CSV, sesuaikan parameter/tiga titik kalibrasi, lalu klik **Hitung dan perbarui hasil**. Tabel, narasi, grafik dan unduhan CSV mengikuti input aktif. Gunakan **Sesuaikan interval dan kalibrasi dengan data** setelah mengganti seluruh dataset. Pilih **Muat data contoh** untuk kembali ke contoh bawaan. Input terakhir yang berhasil dihitung dapat dimuat ulang oleh browser pada perangkat yang sama; berkas contoh proyek tidak ditimpa.
+Buka terminal pada folder proyek yang memuat `main.py` dan `requirements.txt`.
 
-Grafik SVG digambar bertahap, termasuk pertumbuhan debit dan volume, dengan putar/jeda, ulang, pengaturan kecepatan, penggeser perkembangan, nilai titik dan unduh SVG. Cetak/PDF menampilkan grafik lengkap. Ekspor dinonaktifkan ketika input sudah berubah tetapi belum dihitung ulang. Metode akar yang tidak tersedia tidak menghilangkan hasil metode lain.
-
-Petunjuk CSV dan batas input ada di [web/README.md](web/README.md). Tidak ada dependensi Python baru untuk server web. Node hanya dipakai untuk pengujian utilitas CSV bila tersedia, bukan untuk menjalankan aplikasi.
-
-## Menjalankan pada Windows CMD
-
-Buka terminal pada folder proyek. Jika `.venv` sudah dibuat, lewati baris pertama.
-
-```cmd
-python -m venv .venv
-.venv\Scripts\activate.bat
-python -m pip install -r requirements.txt
-python main.py
-```
-
-Gunakan Python 3.10 atau lebih baru. Di PowerShell, pilih terminal **Command Prompt** untuk memakai perintah aktivasi CMD di atas. Di Linux/macOS, aktivasi memakai `source .venv/bin/activate`.
-
-Menu 1–7 menjalankan tiap metode dan otomatis membuka grafiknya di browser. **Menu 8 menghasilkan Bab III dan IV lengkap**: tabel input/hasil, tujuh grafik dengan narasi, dan hasil 22 skenario numerik normal/batas yang benar-benar dijalankan. Halaman Bab III dan IV terbuka otomatis di browser. Menu 9 menampilkan data. Tekan Enter untuk menggunakan nilai awal dari PDF. Masukan matriks memakai spasi dan titik desimal. Tidak ada evaluasi kode dari masukan pengguna.
-
-Untuk langsung menghitung seluruh studi kasus tanpa menu:
-
-```cmd
-python main.py --bab4
-```
-
-`--semua` dan `--bab3` tetap didukung sebagai alias perintah yang sama; ketiganya menghasilkan Bab III dan IV pada satu halaman.
-
-Pilihan tambahan:
-
-```cmd
-python main.py --semua --tanpa-tampilan
-python main.py --semua --tanpa-grafik
-python main.py --semua --output keluaran
-python main.py --semua --data data
-python pengujian/jalankan_uji.py
-```
-
-`--data` menerima direktori berisi `pengamatan.csv` dan `parameter.json`. `--output` menerima direktori induk tabel dan grafik. Grafik tampil otomatis pada halaman lokal di browser bawaan, tanpa internet atau pemasangan pustaka GUI tambahan. Klik gambar untuk memperbesar. PNG tetap disimpan; halaman Bab III dan IV dari menu 8 atau `--bab4` tersimpan pada `grafik/index.html`. Menu individual menampilkan galeri metode yang dipilih dan mengganti halaman tersebut; jalankan menu 8 kembali untuk melihat Bab III dan IV lengkap. Jika browser gagal terbuka, program menampilkan lokasi HTML agar bisa dibuka manual. `--tanpa-tampilan` menyimpan grafik/HTML tanpa membuka browser, sedangkan `--tanpa-grafik` melewati pembuatan dan tampilan grafik sepenuhnya. Bila proyek diperoleh melalui Download ZIP, unduh kembali versi terbaru agar kode lokal ikut diperbarui; repositori yang dikloning dapat diperbarui dengan `git pull` setelah perubahan lokal diamankan.
-
-## Menjalankan dan menguji di Linux
-
-Dari akar proyek, siapkan lingkungan Python:
+Pada Debian/Ubuntu, pasang dukungan lingkungan virtual terlebih dahulu:
 
 ```bash
 sudo apt update
 sudo apt install python3-venv
+```
+
+Buat lingkungan virtual, pasang dependensi, lalu jalankan antarmuka:
+
+```bash
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python main.py --bab4
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python main.py --web
 ```
 
-Untuk menguji eksekusi Linux tanpa membuka browser:
+Perintah di atas langsung memakai Python milik `.venv`, sehingga aktivasi `source` tidak diperlukan.
+
+## Instalasi dan menjalankan di Windows
+
+Dari CMD atau PowerShell pada folder proyek:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py --web
+```
+
+Pemanggilan interpreter langsung ini tidak memerlukan `Activate.ps1`.
+
+## Membuka antarmuka
+
+Setelah menjalankan `--web`, browser akan membuka [http://127.0.0.1:8765](http://127.0.0.1:8765). Jika browser tidak terbuka otomatis, buka alamat tersebut secara manual.
+
+**Biarkan terminal tetap berjalan selama aplikasi digunakan.** Tekan Ctrl+C pada terminal untuk menghentikan server.
+
+Untuk memilih port lain atau menjalankan server tanpa membuka browser otomatis:
 
 ```bash
-python main.py --uji-linux
+.venv/bin/python main.py --web --port 8766
+.venv/bin/python main.py --web --tanpa-tampilan
 ```
 
-Alternatif tanpa mengaktifkan venv lebih dahulu, jika dependensi sudah tersedia pada Python yang dipilih:
+Server hanya mendengarkan pada perangkat lokal (`127.0.0.1`).
+
+## Memasukkan data sendiri
+
+1. Edit waktu dan debit pada tabel, atau pilih **Impor CSV**.
+2. Gunakan **Tambah baris** atau **Hapus** sesuai jumlah pengamatan.
+3. Pilih tiga titik kalibrasi pada rincian model.
+4. Sesuaikan parameter. Tombol **Sesuaikan interval dan kalibrasi dengan data** membantu mengisi interval, kalibrasi, target tengah debit, dan waktu evaluasi untuk dataset baru.
+5. Klik **Hitung dan perbarui hasil**.
+6. Periksa tabel, status tiap metode, narasi, dan grafik sebelum mengekspor.
+
+Waktu menggunakan satuan menit, debit liter/menit, dan volume liter. Waktu diurutkan otomatis saat dihitung. Tombol **Muat data contoh** mengembalikan contoh bawaan.
+
+Input terakhir yang berhasil dihitung disimpan pada browser di perangkat yang sama. Berkas contoh pada folder `data/` tidak ditimpa.
+
+Jika input berubah, hasil sebelumnya diberi penanda dan ekspor dinonaktifkan sampai perhitungan baru berhasil. Respons lama juga diabaikan jika input sudah berubah selama proses.
+
+### Format CSV
+
+Gunakan header berikut:
+
+```csv
+waktu_menit,debit_liter_per_menit
+0,3
+1,5
+2,7
+3,9
+4,11
+```
+
+Header `waktu,debit` juga didukung. Pemisah koma, titik koma, dan tab dapat digunakan. Untuk desimal koma, gunakan pemisah titik koma, misalnya:
+
+```csv
+waktu;debit
+0;3,0
+1;5,0
+2;7,0
+```
+
+CSV harus memuat 3–30 waktu yang berbeda, dengan ukuran maksimal 256 KB.
+
+### Contoh pemeriksaan hasil
+
+Untuk dataset pertama di atas, gunakan target debit **9 L/menit**, waktu evaluasi **1,5 menit**, interval akar **[0, 4]**, tebakan awal **2**, derajat regresi **2**, dan **10 pias**.
+
+Modelnya adalah `Q(t) = 2t + 3`. Waktu target sekitar **3 menit**, debit pada menit ke-1,5 sekitar **6 L/menit**, dan integral selama 0–4 menit sebesar **28 liter**. Nilai perhitungan dan CSV harus mengikuti contoh ini, bukan angka dataset bawaan.
+
+### Batas parameter
+
+| Masukan | Ketentuan |
+| --- | --- |
+| Pengamatan | 3–30 titik; waktu unik dan debit nonnegatif |
+| Waktu | 0–1.000.000 menit |
+| Debit dan target | 0–1.000.000.000 L/menit |
+| Kalibrasi | Tepat tiga titik yang berbeda |
+| Waktu evaluasi dan tebakan awal | Di dalam rentang pengamatan |
+| Interval akar | Batas bawah < batas atas; di dalam rentang pengamatan |
+| Toleransi | 1e-14 sampai 1 |
+| Maksimum iterasi | Bilangan bulat 1–1.000 |
+| Jumlah pias | Bilangan bulat genap 2–10.000 |
+| Derajat regresi | 0 sampai min(8, jumlah titik − 1) |
+
+Jika satu metode akar tidak dapat menghasilkan solusi yang sesuai, status dan alasannya ditampilkan; metode data dan integrasi tetap dihitung. Nilai yang tidak tersedia ditandai **—**, bukan diganti nol.
+
+## Grafik animasi
+
+| Grafik | Isi |
+| --- | --- |
+| Debit | Model kalibrasi, titik input, dan target debit |
+| Volume | Perkembangan integral debit sejak waktu awal |
+| Konvergensi | Riwayat galat metode akar |
+| Kalibrasi Gauss | Debit kalibrasi dibandingkan dengan hasil Ax |
+| Interpolasi | Kurva Lagrange dan seluruh titik input |
+| Regresi | Kecenderungan data dan model regresi |
+| Variasi pias | Perubahan galat integrasi |
+| Toleransi | Perubahan galat terhadap toleransi akar |
+| Batas iterasi | Pengaruh maksimum iterasi dan status konvergensi |
+| Area integral | Debit serta pias trapesium |
+
+Animasi menggambar seri yang sudah dihitung Python; animasi tidak mengubah nilai tabel. Gunakan **Putar/Jeda**, **Putar ulang**, **Kecepatan**, atau penggeser **Perkembangan**. Gerakkan pointer pada grafik untuk melihat nilai titik dan pilih **Unduh SVG** untuk menyimpan grafik.
+
+Pengaturan pengurangan gerak perangkat dihormati. Saat mencetak, kurva ditampilkan lengkap.
+
+## Ekspor hasil
+
+- **Hasil perhitungan CSV:** hasil tujuh metode, input, pembanding, galat, satuan, iterasi/pias, dan status.
+- **Data input CSV:** pengamatan yang dipakai pada hasil aktif.
+- **Pengujian data CSV:** pemeriksaan terhadap data dan keluaran aktif.
+- **Eksperimen toleransi / iterasi / variasi pias CSV:** tabel eksperimen yang sedang ditampilkan.
+- **Semua tabel CSV:** gabungan tabel dengan kolom `tabel` sebagai penanda asal baris.
+- **Cetak / Simpan PDF:** membuka dialog cetak browser; pilih Save as PDF.
+
+CSV memakai angka mentah dengan titik desimal, pengutipan sel, dan BOM UTF-8 untuk membantu pembacaan di Excel. Nilai numerik yang tidak tersedia diekspor sebagai sel kosong disertai status/penjelasan.
+
+## Metode dan interpretasi
+
+Tujuh metode yang digunakan: Bisection, Newton-Raphson, Eliminasi Gauss dengan partial pivoting, interpolasi Lagrange, regresi polinomial, Trapezoidal, dan Simpson 1/3.
+
+Model debit kuadratik dibentuk dari tiga titik kalibrasi. Interpolasi dan regresi memakai seluruh data. Pembanding interpolasi/regresi adalah model kalibrasi, bukan pengukuran independen. R² tidak menjamin prediksi tepat di luar sampel.
+
+Residual Gauss memeriksa pemenuhan Ax = b. Simpson eksak secara matematis untuk model kuadratik, tetapi pembulatan floating-point tetap dapat muncul. Jika model menjadi negatif di antara pengamatan, sistem memberi catatan bahwa integral matematis belum mewakili volume pengisian fisik yang tervalidasi.
+
+Kecepatan konvergensi dibandingkan melalui iterasi/evaluasi fungsi, bukan benchmark waktu CPU. Galat dibandingkan dalam kelompok masalah dan satuan yang sesuai.
+
+## Mode terminal dan keluaran berkas
+
+Menu terminal tetap dapat dijalankan:
 
 ```bash
-python3 pengujian/uji_linux.py
+.venv/bin/python main.py
 ```
 
-Runner menjalankan lima proses nyata: laporan lengkap dari direktori lain dengan spasi, mode tanpa grafik, menu interaktif, penolakan direktori data yang tidak ada (exit 1 diharapkan), serta penutupan stdin/EOF. DISPLAY dan WAYLAND_DISPLAY dihapus hanya pada proses anak. Sepuluh PNG, tabel, draf laporan dan keluaran numerik diperiksa. Pengujian ini memverifikasi CLI/headless; pembukaan browser desktop Linux belum diuji langsung.
+Perhitungan terpadu dengan data proyek:
 
-Bukti disimpan ke `hasil/pengujian/linux.json`, `linux.csv` dan `linux.log`. Setelah uji selesai, jalankan `python main.py --bab4` untuk menampilkan bukti tersebut pada bagian 3.3 dan menyertakannya di Markdown/cetakan. Tambahkan `--tanpa-tampilan` saat membuat laporan pada server tanpa desktop.
+```bash
+.venv/bin/python main.py --semua
+.venv/bin/python main.py --semua --tanpa-tampilan
+.venv/bin/python main.py --semua --tanpa-grafik
+.venv/bin/python main.py --semua --data data --output keluaran
+```
 
-Bukti menyimpan distribusi/kernel, versi Python/NumPy/Matplotlib, perintah, stdout/stderr, exit code dan sidik SHA-256 kode/data dengan normalisasi akhir baris LF agar checkout Windows CRLF tidak dianggap perubahan logika. Perubahan sumber menandai bukti **PERLU DIUJI ULANG**, bukan tetap LULUS. Jika belum ada bukti atau bukti rusak, status ditampilkan apa adanya. Menjalankan `--uji-linux` pada OS selain Linux memberi exit 2 dan mempertahankan bukti yang sudah ada. WSL dapat digunakan jika Python berjalan di sisi Linux.
+`--data` menerima folder berisi `pengamatan.csv` dan `parameter.json`. `--output` menentukan direktori keluaran mode terminal. Alias `--bab3` dan `--bab4` tetap tersedia untuk kompatibilitas.
 
-## Hasil studi kasus bawaan
+Mode terminal menghasilkan PNG, CSV, JSON, HTML, dan arsip Markdown pada folder keluaran. Mode `--web` menghitung input di memori dan menyediakan ekspor melalui browser.
 
-Data merupakan simulasi akademik pada 0–4 menit, bukan pengukuran lapangan. Kalibrasi tiga titik t=0,2,4 menghasilkan Q(t)=t²+2t+4. Lagrange dan regresi memakai seluruh lima pengamatan. Tidak ada aliran keluar, kapasitas tangki memadai, dan penafsiran model dibatasi pada rentang pengamatan.
+## Pengujian
 
-| Metode | Hasil program |
+Jalankan seluruh pengujian otomatis:
+
+```bash
+.venv/bin/python pengujian/jalankan_uji.py
+```
+
+Log tersedia pada `hasil/pengujian/unittest.log`. Versi ini telah melewati **66 pengujian** perhitungan, validasi, endpoint HTTP, dan utilitas CSV. Pengujian utilitas CSV melalui Node dilewati jika Node tidak tersedia.
+
+Untuk menjalankan lima skenario eksekusi Linux:
+
+```bash
+.venv/bin/python main.py --uji-linux
+```
+
+Skenarionya meliputi laporan lengkap dari direktori berspasi, mode tanpa grafik, menu interaktif, data tidak ditemukan, dan penutupan stdin/EOF. Lima skenario tersebut telah lulus pada Debian GNU/Linux 13.
+
+Bukti tersedia pada `hasil/pengujian/linux.json`, `linux.csv`, dan `linux.log`. Sidik sumber diperiksa sebelum bukti disebut sesuai revisi aktif; perubahan kode/data menandai bukti **PERLU DIUJI ULANG**. Perbedaan CRLF/LF dinormalisasi. Pengujian ini memeriksa eksekusi CLI/headless, bukan pembukaan browser desktop.
+
+Pengujian input web dan contoh CSV hasil tersimpan pada `hasil/pengujian/web.json` serta `hasil/pengujian/csv_input_sendiri.csv`. Animasi/interaksi visual desktop belum diverifikasi end-to-end karena browser pengujian jarak jauh tidak dapat menjangkau server loopback lingkungan kerja.
+
+## Pemecahan masalah
+
+| Gejala | Langkah |
 | --- | --- |
-| Bisection | 3,123105049 menit; 20 iterasi |
-| Newton-Raphson | 3,123105626 menit; 3 iterasi |
-| Eliminasi Gauss | a=1, b=2, c=4; residual 0 |
-| Lagrange pada t=2,5 | 15,125 liter/menit |
-| Regresi kuadratik pada t=2,5 | 15,23 liter/menit; koefisien [1; 1,96; 4,08]; R²≈0,99982669 |
-| Trapezoidal n=10 | 53,44 liter |
-| Simpson 1/3 n=10 | 53,333333333 liter |
+| `ensurepip is not available` | Pasang `python3-venv`; jika pesan meminta versi tertentu, misalnya `python3.13-venv`, pasang paket tersebut lalu buat ulang `.venv`. |
+| `python: command not found` di Linux | Gunakan `python3` untuk membuat venv dan `.venv/bin/python` untuk menjalankan proyek. |
+| `externally-managed-environment` | Jalankan pip melalui `.venv/bin/python -m pip install -r requirements.txt`. |
+| Aktivasi PowerShell diblokir | Jalankan `.\.venv\Scripts\python.exe` langsung seperti petunjuk Windows. |
+| Browser tidak terbuka | Buka alamat lokal yang dicetak terminal dan pastikan server masih berjalan. |
+| Port sudah digunakan | Tambahkan `--port 8766`, lalu buka alamat baru yang dicetak terminal. |
+| Form input tidak terlihat | Jalankan `main.py --web` dari versi cabang dinamis; membuka HTML arsip mode terminal hanya menampilkan hasil arsip. |
+| Ekspor tidak aktif | Klik **Hitung dan perbarui hasil** setelah menyunting input. |
+| Target debit tidak tercapai | Tinjau target, rentang pengamatan, interval akar, dan status metode; hasil metode lain tetap tersedia. |
+| CSV ditolak | Periksa header, pemisah kolom, angka, jumlah baris, dan waktu yang duplikat. |
 
-Volume analitik 160/3 liter. Galat Simpson yang sangat kecil berasal dari pembulatan float. Pembanding interpolasi/regresi adalah model kalibrasi simulasi, bukan data validasi independen. Galat relatif terhadap pembanding nol ditulis `nan`; R² untuk data konstan tidak terdefinisi dan menjadi `null` di JSON.
+## Struktur proyek
 
-## Susunan proyek
-
-| Lokasi | Isi |
+| Lokasi | Fungsi |
 | --- | --- |
-| `main.py` | Menu, mode --web, pemodelan, ekspor dan studi kasus terpadu |
-| `antarmuka.py` dan `web/` | Form data sendiri, API lokal, CSV dinamis dan animasi SVG |
-| `akar_spl.py` | Bisection, Newton-Raphson, Gauss dengan partial pivoting |
-| `kurva_visual.py` | Lagrange, np.polyfit dan visualisasi Matplotlib 300 dpi |
-| `integrasi_galat.py` | Trapezoidal, Simpson 1/3, galat mutlak/relatif/persen |
-| `data/` | Lima pengamatan simulasi dan parameter JSON |
-| `grafik/` | PNG hasil perhitungan dan galeri offline index.html yang terbuka otomatis |
-| `hasil/perhitungan/` | Enam CSV perhitungan mentah dan metadata model JSON |
-| `hasil/bab3/` | CSV input, parameter dan tabel hasil lengkap Bab III |
-| `hasil/bab4/` | Lima CSV eksperimen/perbandingan dan analisis JSON Bab IV |
-| `hasil/pengujian/` | Log unittest serta bukti aktual 22 skenario Bab III dalam CSV/JSON |
-| `pengujian/` | Suite otomatis dan pelaksana penyimpanan log |
-| `docs/` | Ketentuan PDF, kontrak API, kompleksitas dan pembagian tugas |
-| `laporan/` | Bab III dan IV Markdown diisi otomatis; identitas, Bab I, II dan V tetap bahan kerja kelompok |
-| `notebook/` | Petunjuk notebook Colab opsional; notebook belum dibuat |
+| `main.py` | Titik masuk, menu terminal, mode web, dan perhitungan terpadu |
+| `antarmuka.py` | HTTP server lokal dan endpoint input/analisis |
+| `web/` | Form, CSS, SVG animasi, utilitas CSV, dan orkestrasi input dinamis |
+| `akar_spl.py` | Bisection, Newton-Raphson, dan Eliminasi Gauss |
+| `kurva_visual.py` | Interpolasi, regresi, serta visualisasi/penyajian hasil |
+| `integrasi_galat.py` | Trapezoidal, Simpson 1/3, dan perhitungan galat |
+| `data/` | Data dan parameter contoh proyek |
+| `grafik/` | Keluaran grafik/HTML mode terminal |
+| `hasil/` | Tabel, analisis, dan bukti pengujian mode terminal |
+| `pengujian/` | Suite otomatis serta runner pengujian Linux |
+| `docs/` | Ketentuan tugas, kontrak fungsi, kompleksitas, dan pembagian peran |
+| `laporan/` | Arsip Markdown serta bahan laporan kelompok |
+| `notebook/` | Panduan notebook opsional |
 
-## Isi halaman Bab III dan IV
-
-- **3.1:** pengantar studi kasus, data simulasi, parameter aktif, model dan matriks kalibrasi, input tiap metode, iterasi/pias, pendekatan numerik, pembanding dan galat, variasi pias, serta riwayat akar.
-- **3.2:** tujuh gambar Matplotlib dengan nomor gambar dan narasi yang mengikuti angka hasil eksekusi aktif.
-- **3.3:** 22 skenario dengan input, harapan, keluaran aktual dan status. Skenario menggunakan fixture tetap PDF dan masukan batas; parameter aktif studi kasus ditampilkan terpisah pada 3.1. Input yang ditolak dengan benar diberi status LULUS.
-
-- **4.1:** eksperimen toleransi (1e-2 sampai 1e-10 ditambah toleransi aktif), perubahan batas iterasi (1,2,3,5,10,20,40,80 ditambah maksimum aktif), jumlah evaluasi fungsi/turunan, variasi pias beserta estimasi orde Trapezoidal, serta perbandingan galat menurut kelompok masalah. Tiga grafik tambahan memperlihatkan hasil eksperimen.
-- **4.2:** tabel tujuh metode berisi kelebihan, keterbatasan, penggunaan yang sesuai dan kaitan dengan hasil kasus/pengujian.
-
-Tombol **Cetak / Simpan PDF** membuka dialog cetak browser; pilih Save as PDF untuk menyimpan. Tombol unduhan menyediakan CSV hasil, CSV pengujian dan draf Bab III Markdown. Saat mencetak, sistem menyertakan seluruh status pengujian dan membuka rincian matriks/riwayat. Draf ditulis ke `laporan/03_hasil_pengujian/bab_3.md` dan `laporan/04_analisis_galat/bab_4.md` dan mengganti versi keluaran sebelumnya; sunting salinan terpisah jika ingin mempertahankan penyuntingan manual.
-
-Laporan tidak mencampur nilai koefisien Gauss dengan norma residual. Pembanding koefisien Gauss menggunakan solusi langsung NumPy, sedangkan residual disajikan sebagai pemeriksaan tambahan. Narasi tidak menyatakan bahwa interpolasi/regresi telah divalidasi oleh pengukuran lapangan.
-
-Analisis Bab IV memakai parameter aktif studi kasus. Kecepatan konvergensi dibandingkan melalui jumlah iterasi dan evaluasi, bukan waktu CPU. Iterasi aktual dapat lebih kecil dari batas maksimum; hasil yang belum konvergen tetap ditandai. Perbandingan galat dilakukan dalam kelompok masalah/satuan yang sama. Estimasi orde tidak dipaksakan ketika galat sudah dekat pembulatan.
-
-Jika salah satu skenario Bab III gagal, kegagalan ditampilkan dan perintah `--bab3`/`--semua` keluar dengan kode 1. Mode tanpa grafik tetap menghasilkan tabel, pengujian dan Markdown; HTML disimpan di `hasil/bab3/index.html` tanpa tautan gambar yang tidak dibuat.
-
-## Validasi
-
-Jalankan `python pengujian/jalankan_uji.py` untuk menguji nilai acuan, akar di ujung interval, turunan nol, batas iterasi, pivot nol, singularitas, titik duplikat, pias tidak valid, nilai NaN/Inf, ekspor CSV/JSON, menu dan keluaran tujuh grafik. Log disimpan pada `hasil/pengujian/unittest.log`. Alternatif tanpa penyimpanan log: `python -m unittest discover -s pengujian -p "test_*.py" -v`.
-
-Implementasi memakai Gauss manual agar langkah eliminasi dipelajari, Lagrange langsung untuk lima titik, dan np.polyfit untuk kuadrat terkecil. Kompleksitas tercantum dalam `docs/kontrak_fungsi.md`. Pengujian otomatis dilakukan di Linux. Pemanggilan browser bawaan diuji memakai mock (termasuk kegagalan dan pilihan tanpa tampilan); pembukaan pada desktop Windows pengguna belum diuji langsung. Petunjuk CMD disediakan untuk Windows.
+Petunjuk lebih rinci: [antarmuka web](web/README.md), [kontrak fungsi](docs/kontrak_fungsi.md), dan [skenario pengujian](pengujian/skenario.md).
