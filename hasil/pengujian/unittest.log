@@ -1,4 +1,4 @@
-Waktu WIB: 2026-12-17T23:08:29+07:00
+Waktu WIB: 2026-12-18T00:01:12+07:00
 Python: 3.12.16
 Sistem: Linux
 NumPy: 2.3.5
@@ -82,8 +82,16 @@ test_analyze_json_dan_data_contoh_tidak_berubah (test_web.EndpointWebTest.test_a
 test_error_terstruktur_dan_origin_asing_ditolak (test_web.EndpointWebTest.test_error_terstruktur_dan_origin_asing_ditolak) ... ok
 test_halaman_aset_dan_judul_tanpa_label_bab (test_web.EndpointWebTest.test_halaman_aset_dan_judul_tanpa_label_bab) ... ok
 test_kunci_perhitungan_dan_impor (test_web.EndpointWebTest.test_kunci_perhitungan_dan_impor) ... ok
+test_csv_studi_umum_mengikuti_data_dan_satuan (test_web_studi.StudiWebDataTest.test_csv_studi_umum_mengikuti_data_dan_satuan) ... ok
+test_derajat_model_dan_akar_gagal_tetap_menghasilkan_tabel (test_web_studi.StudiWebDataTest.test_derajat_model_dan_akar_gagal_tetap_menghasilkan_tabel) ... ok
+test_input_web_tidak_valid_dan_csv_xy (test_web_studi.StudiWebDataTest.test_input_web_tidak_valid_dan_csv_xy) ... ok
+test_suhu_dan_pertumbuhan_mengganti_semua_besaran (test_web_studi.StudiWebDataTest.test_suhu_dan_pertumbuhan_mengganti_semua_besaran) ... ok
+test_alur_js_dengan_dom_simulasi_dan_endpoint_nyata (test_web_studi.StudiWebEndpointTest.test_alur_js_dengan_dom_simulasi_dan_endpoint_nyata) ... ok
+test_impor_json_dan_snapshot_rusak_ditolak (test_web_studi.StudiWebEndpointTest.test_impor_json_dan_snapshot_rusak_ditolak) ... ok
+test_main_web_dengan_studi_json_yang_dipilih (test_web_studi.StudiWebEndpointTest.test_main_web_dengan_studi_json_yang_dipilih) ... ok
+test_studi_terminal_terbaru_mengubah_versi_dan_hasil_endpoint (test_web_studi.StudiWebEndpointTest.test_studi_terminal_terbaru_mengubah_versi_dan_hasil_endpoint) ... ok
 
 ----------------------------------------------------------------------
-Ran 77 tests in 19.570s
+Ran 85 tests in 27.367s
 
 OK

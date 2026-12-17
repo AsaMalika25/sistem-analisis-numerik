@@ -128,7 +128,7 @@ def baca_csv(teks: str) -> list[dict[str, float]]:
     if not baris:
         raise InputError('CSV kosong.', 'csv')
     kepala = [c.strip().lower() for c in baris[0]]
-    alias_t, alias_q = {'waktu', 'waktu_menit', 'time', 't'}, {'debit', 'debit_liter_per_menit', 'flow', 'q'}
+    alias_t, alias_q = {'waktu', 'waktu_menit', 'time', 't', 'x'}, {'debit', 'debit_liter_per_menit', 'flow', 'q', 'y'}
     t_col = next((i for i, k in enumerate(kepala) if k in alias_t), None)
     q_col = next((i for i, k in enumerate(kepala) if k in alias_q), None)
     if t_col is None or q_col is None:
@@ -150,6 +150,13 @@ def _seri(nama: str, x: Any, y: Any, warna: str, titik: bool = False) -> dict:
 
 
 def analisis(payload: Any) -> dict[str, Any]:
+    if isinstance(payload,dict) and payload.get('mode') is not None and (
+        not isinstance(payload['mode'],str) or payload['mode'] not in {'tangki','umum'}
+    ):
+        raise InputError('Mode studi tidak dikenal.','mode')
+    if isinstance(payload,dict) and payload.get('mode') == 'umum':
+        from web.studi import analisis_umum
+        return analisis_umum(payload)
     s = validasi(payload)
     x, y, p, model = s['x'], s['y'], s['parameter'], s['model']
     lo, hi = float(x[0]), float(x[-1])

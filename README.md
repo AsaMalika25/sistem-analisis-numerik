@@ -1,6 +1,6 @@
 # Sistem Analisis Tangki Air
 
-Aplikasi komputasi numerik dengan dua cara penggunaan: **menu terminal untuk berbagai studi kasus berbasis data x/y** dan **antarmuka browser khusus tangki air**. Pengguna dapat memasukkan data serta parameter sendiri, memilih tujuh metode numerik, melihat grafik, dan mengekspor hasil sesuai kasus aktif.
+Aplikasi komputasi numerik dengan dua cara penggunaan: **menu terminal untuk berbagai studi kasus berbasis data x/y** dan **antarmuka browser yang mengikuti studi kasus aktif**. Pengguna dapat memasukkan data serta parameter sendiri, memilih tujuh metode numerik, melihat grafik, dan mengekspor hasil sesuai kasus aktif.
 
 Fitur input dinamis dan grafik animasi sudah tersedia pada cabang `main`. Gunakan **Code → Download ZIP** dari cabang tersebut untuk mengambil versi terbaru.
 
@@ -15,8 +15,10 @@ Fitur input dinamis dan grafik animasi sudah tersedia pada cabang `main`. Gunaka
 - Muat ulang `studi.json`, batalkan input, atau ganti studi aktif dari menu.
 - Hasil CSV/JSON serta grafik PNG/galeri HTML disimpan pada folder terpisah setiap eksekusi.
 
-### Analisis tangki air di browser
+### Analisis studi aktif di browser
 
+- Studi baru dari terminal dimuat otomatis; jenis studi, nama variabel, satuan, dan tabel dapat disunting di web.
+- Muat `studi.json` atau impor CSV `x,y`; mode tangki tetap mendukung header waktu/debit.
 - Input 3–30 pengamatan melalui tabel atau impor CSV.
 - Parameter target debit, waktu evaluasi, interval akar, tebakan awal, toleransi, batas iterasi, jumlah pias, dan derajat regresi dapat diubah.
 - Tiga titik kalibrasi dapat dipilih dari data pengamatan.
@@ -35,7 +37,9 @@ Fitur input dinamis dan grafik animasi sudah tersedia pada cabang `main`. Gunaka
 | Membuka menu tangki bawaan; pilih 10 untuk kasus baru | Tanpa opsi |
 | Memuat studi umum dari JSON | `--studi LOKASI/studi.json` |
 | Menjalankan seluruh metode pada studi JSON | `--studi LOKASI/studi.json --semua` |
-| Membuka form tangki air dengan grafik animasi | `--web` |
+| Membuka studi terakhir dari terminal dengan grafik animasi | `--web` |
+| Mengisi studi baru lalu langsung membuka web dengan kasus itu | `--studi-baru --web` |
+| Membuka web dengan studi JSON tertentu | `--studi LOKASI/studi.json --web` |
 | Membuat hasil dan analisis dari data tangki bawaan | `--semua` |
 
 Contoh Linux: `.venv/bin/python main.py --studi-baru`. Contoh Windows: `.\.venv\Scripts\python.exe main.py --studi-baru`.
@@ -181,11 +185,11 @@ Setiap eksekusi menghasilkan folder terpisah pada `hasil/studi_kasus/<nama>-<id>
 - `hasil.json`: metadata kasus, model, dan hasil terstruktur.
 - `grafik/`: PNG serta galeri HTML jika grafik diaktifkan; label dan satuan mengikuti kasus, termasuk nilai negatif.
 
-Opsi `--output`, `--tanpa-grafik`, dan `--tanpa-tampilan` juga berlaku. Untuk mengisi kasus lalu langsung menjalankan semuanya, gunakan `--studi-baru --semua`. Mode studi umum ini berada di terminal; `--web` tetap merupakan antarmuka khusus tangki air dengan grafik animasi.
+Opsi `--output`, `--tanpa-grafik`, dan `--tanpa-tampilan` juga berlaku. Untuk mengisi kasus lalu langsung menjalankan semuanya, gunakan `--studi-baru --semua`. Studi umum tersedia di terminal maupun web. Gunakan `--studi-baru --web` untuk mengisi kasus lalu membukanya di browser, atau `--studi LOKASI/studi.json --web` untuk memilih berkas.
 
 Rincian format JSON dan kompleksitas tersedia pada [panduan studi umum](docs/studi_kasus_umum.md).
 
-## Membuka antarmuka tangki air di browser
+## Membuka antarmuka studi kasus di browser
 
 Setelah instalasi, jalankan salah satu perintah berikut:
 
@@ -211,6 +215,36 @@ Untuk memilih port lain atau menjalankan server tanpa membuka browser otomatis:
 ```
 
 Server hanya mendengarkan pada perangkat lokal (`127.0.0.1`).
+
+## Menampilkan studi kasus baru di web
+
+Cara langsung dari awal:
+
+```bash
+# Linux: isi studi baru, lalu browser menampilkan studi tersebut
+.venv/bin/python main.py --studi-baru --web
+```
+
+```powershell
+# Windows (CMD/PowerShell)
+.\.venv\Scripts\python.exe main.py --studi-baru --web
+```
+
+Berkas contoh juga bisa langsung dibuka:
+
+```bash
+.venv/bin/python main.py --studi data/studi_suhu.json --web
+```
+
+Jika studi sudah dimasukkan lewat menu terminal, jalankan `main.py --web` di terminal lain. Studi terakhir dibaca dari `hasil/studi_kasus/aktif.json`, bukan selalu dari contoh tangki. Pilihan menu 10/11 dan perhitungan kasus umum memperbarui snapshot ini secara atomik.
+
+Web yang sudah terbuka memeriksa studi terminal setiap sekitar **3 detik**. Ketika input bersih, studi baru diterapkan dan dihitung otomatis. Jika ada input yang belum dihitung atau perhitungan sedang berlangsung, muncul pemberitahuan beserta tombol **Terapkan studi baru**; suntingan tetap dipertahankan sampai tombol dipilih. Tombol **Studi terakhir dari terminal** dapat dipakai untuk memuatnya secara manual.
+
+Di web, pilih **Studi kasus umum (x/y)** untuk menyunting nama variabel, satuan, derajat model, dan data bertanda. Tombol **Muat studi JSON** menerima `studi.json` hasil CLI atau berkas contoh. Header CSV `x,y` didukung. Klik **Hitung dan perbarui hasil** setelah menyunting; hasil, judul, narasi, grafik animasi, dan CSV mengikuti studi aktif.
+
+Input web yang berhasil dihitung disimpan di browser bersama versi studi terminal. Muat ulang halaman mempertahankan input tersebut selama versi terminal belum berubah; studi terminal yang lebih baru mendapat prioritas. Berkas contoh proyek tidak ditimpa.
+
+Jika memakai `--output DIREKTORI` di terminal, gunakan `--output DIREKTORI --web` juga agar keduanya membaca snapshot pada lokasi yang sama. Server tetap lokal; terminal server perlu dibiarkan berjalan.
 
 ## Memasukkan data tangki air di browser
 
@@ -274,7 +308,7 @@ Modelnya adalah `Q(t) = 2t + 3`. Waktu target sekitar **3 menit**, debit pada me
 
 Jika satu metode akar tidak dapat menghasilkan solusi yang sesuai, status dan alasannya ditampilkan; metode data dan integrasi tetap dihitung. Nilai yang tidak tersedia ditandai **—**, bukan diganti nol.
 
-## Grafik animasi tangki air di browser
+## Grafik animasi di browser
 
 | Grafik | Isi |
 | --- | --- |
@@ -293,7 +327,7 @@ Animasi menggambar seri yang sudah dihitung Python; animasi tidak mengubah nilai
 
 Pengaturan pengurangan gerak perangkat dihormati. Saat mencetak, kurva ditampilkan lengkap.
 
-## Ekspor hasil tangki air di browser
+## Ekspor hasil di browser
 
 - **Hasil perhitungan CSV:** hasil tujuh metode, input, pembanding, galat, satuan, iterasi/pias, dan status.
 - **Data input CSV:** pengamatan yang dipakai pada hasil aktif.
@@ -343,7 +377,7 @@ Jalankan seluruh pengujian otomatis:
 .venv/bin/python pengujian/jalankan_uji.py
 ```
 
-Log tersedia pada `hasil/pengujian/unittest.log`. Versi ini telah melewati **77 pengujian** perhitungan, validasi, endpoint HTTP, dan utilitas CSV. Sebelas di antaranya memeriksa studi umum: suhu negatif, pertumbuhan/model kubik, data tidak valid, target tidak tercapai, input terminal melalui subprocess, pemuatan JSON, pembatalan, ekspor per kasus, serta label dan rentang grafik. Pengujian utilitas CSV melalui Node dilewati jika Node tidak tersedia.
+Log tersedia pada `hasil/pengujian/unittest.log`. Versi ini telah melewati **85 pengujian** perhitungan, validasi, endpoint HTTP, dan utilitas CSV. Sebelas di antaranya memeriksa studi umum: suhu negatif, pertumbuhan/model kubik, data tidak valid, target tidak tercapai, input terminal melalui subprocess, pemuatan JSON, pembatalan, ekspor per kasus, serta label dan rentang grafik. Pengujian utilitas CSV melalui Node dilewati jika Node tidak tersedia.
 
 Untuk menjalankan lima skenario eksekusi Linux:
 
@@ -354,6 +388,8 @@ Untuk menjalankan lima skenario eksekusi Linux:
 Skenarionya meliputi laporan lengkap dari direktori berspasi, mode tanpa grafik, menu interaktif, data tidak ditemukan, dan penutupan stdin/EOF. Lima skenario tersebut telah lulus pada Debian GNU/Linux 13.
 
 Bukti tersedia pada `hasil/pengujian/linux.json`, `linux.csv`, dan `linux.log`. Sidik sumber diperiksa sebelum bukti disebut sesuai revisi aktif; perubahan kode/data menandai bukti **PERLU DIUJI ULANG**. Perbedaan CRLF/LF dinormalisasi. Pengujian ini memeriksa eksekusi CLI/headless, bukan pembukaan browser desktop.
+
+Delapan pengujian tambahan memeriksa penghubung CLI–web, data/satuan studi umum, impor JSON/CSV, revisi snapshot, serta logika JavaScript dengan DOM simulasi dan endpoint HTTP nyata. Uji tersebut memeriksa pergantian kasus, pemuatan ulang, suntingan yang belum dihitung, respons lama, perkembangan animasi, dan ekspor; bukan render visual browser desktop.
 
 Pengujian input web dan contoh CSV hasil tersimpan pada `hasil/pengujian/web.json` serta `hasil/pengujian/csv_input_sendiri.csv`. Animasi/interaksi visual desktop belum diverifikasi end-to-end karena browser pengujian jarak jauh tidak dapat menjangkau server loopback lingkungan kerja.
 
@@ -371,7 +407,8 @@ Pengujian input web dan contoh CSV hasil tersimpan pada `hasil/pengujian/web.jso
 | Ekspor tidak aktif | Klik **Hitung dan perbarui hasil** setelah menyunting input. |
 | Target debit tidak tercapai | Tinjau target, rentang pengamatan, interval akar, dan status metode; hasil metode lain tetap tersedia. |
 | Menu 10 / opsi `--studi-baru` belum tersedia | Perbarui proyek dari cabang `main`; pastikan terminal berada pada folder versi terbaru. |
-| Data suhu atau satuan selain debit dibutuhkan | Gunakan `--studi-baru`; `--web` memakai besaran dan validasi khusus tangki air. |
+| Web masih menampilkan kasus lama | Gunakan **Studi terakhir dari terminal**, atau **Terapkan studi baru** jika ada suntingan tertunda; pastikan `--output` terminal dan server sama. |
+| Data suhu atau satuan selain debit dibutuhkan | Gunakan `--studi-baru --web`, muat `studi.json`, atau pilih **Studi kasus umum (x/y)** di form. |
 | Tidak ada satu akar yang dapat dihitung | Periksa target, interval dan tebakan awal; lihat status setiap metode. Integral/interpolasi/regresi tetap dapat tersedia. |
 | CSV ditolak | Periksa header, pemisah kolom, angka, jumlah baris, dan waktu yang duplikat. |
 

@@ -29,6 +29,7 @@ def sidik_sumber(root: Path) -> dict[str, str]:
     paths = [root / p for p in ['main.py', 'akar_spl.py', 'kurva_visual.py', 'integrasi_galat.py',
                                'requirements.txt', 'data/pengamatan.csv', 'data/parameter.json']]
     paths.extend(sorted((root / 'pengujian').glob('*.py')))
+    paths.extend(sorted((root / 'pengujian').glob('*.js')))
     if (root / 'antarmuka.py').is_file():
         paths.append(root / 'antarmuka.py')
     if (root / 'studi_kasus.py').is_file():

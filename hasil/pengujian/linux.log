@@ -7,7 +7,7 @@
   "python": "3.12.16",
   "numpy": "2.3.5",
   "matplotlib": "3.10.8",
-  "waktu_wib": "2026-12-17T23:08:48+07:00",
+  "waktu_wib": "2026-12-18T00:02:13+07:00",
   "headless": true,
   "normalisasi_baris": "LF",
   "lulus": 5,
@@ -16,8 +16,8 @@
 }
 
 === LINUX-01 CLI lengkap dari folder lain dengan spasi ===
-Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-tampilan --output '/tmp/uji linux tangki ocezac2o/hasil lengkap'
-CWD: /tmp/uji linux tangki ocezac2o/direktori kerja dengan spasi
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-tampilan --output '/tmp/uji linux tangki tj6bu4gk/hasil lengkap'
+CWD: /tmp/uji linux tangki tj6bu4gk/direktori kerja dengan spasi
 Input: ''
 Exit harapan/aktual: 0/0
 Status: LULUS
@@ -39,8 +39,8 @@ R² regresi: 0.99982669
 Iterasi: Bisection 20; Newton-Raphson 3.
 Pembanding interpolasi/regresi: model simulasi, bukan pengukuran independen.
 Galat relatif residual Gauss dengan pembanding nol ditulis nan (tidak terdefinisi).
-Tabel tersimpan: /tmp/uji linux tangki ocezac2o/hasil lengkap/hasil/perhitungan
-Tampilan hasil dan analisis: /tmp/uji linux tangki ocezac2o/hasil lengkap/grafik/index.html
+Tabel tersimpan: /tmp/uji linux tangki tj6bu4gk/hasil lengkap/hasil/perhitungan
+Tampilan hasil dan analisis: /tmp/uji linux tangki tj6bu4gk/hasil lengkap/grafik/index.html
 Pengujian numerik: 22/22 lulus; 0 gagal.
 
 STDERR:
@@ -48,8 +48,8 @@ STDERR:
 
 
 === LINUX-02 Mode tanpa grafik/headless ===
-Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --semua --tanpa-grafik --output '/tmp/uji linux tangki ocezac2o/hasil tanpa grafik'
-CWD: /tmp/uji linux tangki ocezac2o/direktori kerja dengan spasi
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --semua --tanpa-grafik --output '/tmp/uji linux tangki tj6bu4gk/hasil tanpa grafik'
+CWD: /tmp/uji linux tangki tj6bu4gk/direktori kerja dengan spasi
 Input: ''
 Exit harapan/aktual: 0/0
 Status: LULUS
@@ -71,8 +71,8 @@ R² regresi: 0.99982669
 Iterasi: Bisection 20; Newton-Raphson 3.
 Pembanding interpolasi/regresi: model simulasi, bukan pengukuran independen.
 Galat relatif residual Gauss dengan pembanding nol ditulis nan (tidak terdefinisi).
-Tabel tersimpan: /tmp/uji linux tangki ocezac2o/hasil tanpa grafik/hasil/perhitungan
-Tampilan hasil dan analisis: /tmp/uji linux tangki ocezac2o/hasil tanpa grafik/hasil/bab3/index.html
+Tabel tersimpan: /tmp/uji linux tangki tj6bu4gk/hasil tanpa grafik/hasil/perhitungan
+Tampilan hasil dan analisis: /tmp/uji linux tangki tj6bu4gk/hasil tanpa grafik/hasil/bab3/index.html
 Pengujian numerik: 22/22 lulus; 0 gagal.
 
 STDERR:
@@ -80,8 +80,8 @@ STDERR:
 
 
 === LINUX-03 Menu interaktif data dan laporan ===
-Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-tampilan --output '/tmp/uji linux tangki ocezac2o/hasil menu'
-CWD: /tmp/uji linux tangki ocezac2o/direktori kerja dengan spasi
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-tampilan --output '/tmp/uji linux tangki tj6bu4gk/hasil menu'
+CWD: /tmp/uji linux tangki tj6bu4gk/direktori kerja dengan spasi
 Input: '9\n8\n0\n'
 Exit harapan/aktual: 0/0
 Status: LULUS
@@ -127,8 +127,8 @@ R² regresi: 0.99982669
 Iterasi: Bisection 20; Newton-Raphson 3.
 Pembanding interpolasi/regresi: model simulasi, bukan pengukuran independen.
 Galat relatif residual Gauss dengan pembanding nol ditulis nan (tidak terdefinisi).
-Tabel tersimpan: /tmp/uji linux tangki ocezac2o/hasil menu/hasil/perhitungan
-Tampilan hasil dan analisis: /tmp/uji linux tangki ocezac2o/hasil menu/grafik/index.html
+Tabel tersimpan: /tmp/uji linux tangki tj6bu4gk/hasil menu/hasil/perhitungan
+Tampilan hasil dan analisis: /tmp/uji linux tangki tj6bu4gk/hasil menu/grafik/index.html
 Pengujian numerik: 22/22 lulus; 0 gagal.
 
 SISTEM ANALISIS TANGKI AIR
@@ -143,8 +143,8 @@ STDERR:
 
 
 === LINUX-04 Data tidak ditemukan ===
-Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-grafik --data '/tmp/uji linux tangki ocezac2o/direktori kerja dengan spasi/data hilang'
-CWD: /tmp/uji linux tangki ocezac2o/direktori kerja dengan spasi
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-grafik --data '/tmp/uji linux tangki tj6bu4gk/direktori kerja dengan spasi/data hilang'
+CWD: /tmp/uji linux tangki tj6bu4gk/direktori kerja dengan spasi
 Input: ''
 Exit harapan/aktual: 1/1
 Status: LULUS
@@ -152,13 +152,13 @@ Data tidak ditemukan ditolak dengan exit 1 dan pesan Kesalahan, tanpa traceback.
 STDOUT:
 
 STDERR:
-Kesalahan: [Errno 2] No such file or directory: '/tmp/uji linux tangki ocezac2o/direktori kerja dengan spasi/data hilang/pengamatan.csv'
+Kesalahan: [Errno 2] No such file or directory: '/tmp/uji linux tangki tj6bu4gk/direktori kerja dengan spasi/data hilang/pengamatan.csv'
 
 
 
 === LINUX-05 Penutupan stdin/EOF ===
 Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-grafik
-CWD: /tmp/uji linux tangki ocezac2o/direktori kerja dengan spasi
+CWD: /tmp/uji linux tangki tj6bu4gk/direktori kerja dengan spasi
 Input: ''
 Exit harapan/aktual: 0/0
 Status: LULUS

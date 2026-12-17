@@ -20,7 +20,7 @@ from kurva_visual import (
     plot_galat, plot_konvergensi, plot_kurva_data, plot_solusi_gauss,
     regresi_polinomial, tampilkan_grafik, tampilkan_bab3, plot_eksperimen_akar,
 )
-from studi_kasus import METODE, StudiUmum, buat_studi_umum, hitung_studi_umum
+from studi_kasus import METODE, StudiUmum, buat_studi_umum, hitung_studi_umum, simpan_studi_aktif
 
 ROOT = Path(__file__).resolve().parent
 GRAFIK_SEMUA = ("akar.png", "konvergensi.png", "solusi_gauss.png", "interpolasi.png",
@@ -718,6 +718,7 @@ def jalankan_studi_umum(studi: StudiUmum, tujuan: Path, pilihan: str = "8", *,
         print(f"  Pembanding: {cetak(r['pembanding'])}; galat mutlak: {cetak(r.get('galat_mutlak'))}. {r['pesan']}")
         csv_baris.append({k: (studi.nama if k=="studi" else json.dumps(r[k]) if isinstance(r.get(k),list) else r.get(k)) for k in kolom})
     _csv(folder / "hasil_metode.csv", csv_baris, kolom)
+    simpan_studi_aktif(studi,tujuan)
     print(laporan["catatan"])
     print(f"CSV, JSON, dan data input tersimpan: {folder}")
     if not buat_grafik:
@@ -765,6 +766,8 @@ def jalankan_studi_umum(studi: StudiUmum, tujuan: Path, pilihan: str = "8", *,
 
 
 def menu_studi_umum(studi: StudiUmum, tujuan: Path, buat_grafik: bool, buka_grafik: bool) -> None:
+    simpan_studi_aktif(studi,tujuan)
+    print("Studi aktif tersedia di web. Jalankan main.py --web pada terminal lain untuk membukanya.")
     while True:
         print(f"\nSTUDI AKTIF: {studi.nama}")
         print("1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss")
@@ -780,9 +783,13 @@ def menu_studi_umum(studi: StudiUmum, tujuan: Path, buat_grafik: bool, buka_graf
             elif pilihan == "9":
                 tampilkan_studi_umum(studi)
             elif pilihan == "10":
-                studi = masukkan_studi_umum()
+                baru = masukkan_studi_umum()
+                simpan_studi_aktif(baru,tujuan)
+                studi = baru
             elif pilihan == "11":
-                studi = muat_studi_umum(Path(_teks_studi("Lokasi studi.json")))
+                baru = muat_studi_umum(Path(_teks_studi("Lokasi studi.json")))
+                simpan_studi_aktif(baru,tujuan)
+                studi = baru
             else:
                 print("Pilih angka 0–11.")
         except BatalStudi:
@@ -918,7 +925,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Analisis numerik debit dan volume pengisian tangki air.")
     parser.add_argument("--semua", "--bab3", "--bab4", dest="semua", action="store_true", help="Jalankan semua metode dan susun hasil analisis tanpa menu interaktif.")
     sumber = parser.add_mutually_exclusive_group()
-    sumber.add_argument("--web", action="store_true", help="Buka form tangki air dan grafik animasi di browser lokal.")
+    parser.add_argument("--web", action="store_true", help="Buka form studi aktif dan grafik animasi di browser lokal; dapat digabung --studi.")
     sumber.add_argument("--studi-baru", action="store_true", help="Masukkan studi kasus umum melalui terminal, tanpa data contoh tangki.")
     sumber.add_argument("--studi", type=Path, help="Muat studi.json umum; dapat digabung dengan --semua.")
     parser.add_argument("--port", type=int, default=8765, help="Port server lokal untuk --web (default 8765).")
@@ -934,7 +941,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.web:
             from antarmuka import jalankan_web
-            return jalankan_web(args.port, not args.tanpa_tampilan)
+            awal = masukkan_studi_umum() if args.studi_baru else muat_studi_umum(args.studi) if args.studi else None
+            if awal:
+                simpan_studi_aktif(awal,args.output.resolve())
+            return jalankan_web(args.port, not args.tanpa_tampilan,
+                                studi_path=args.output.resolve()/"hasil/studi_kasus/aktif.json")
         if args.studi_baru or args.studi:
             try:
                 umum = masukkan_studi_umum() if args.studi_baru else muat_studi_umum(args.studi)
@@ -957,6 +968,9 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
         else:
             menu(studi, tujuan, not args.tanpa_grafik, not args.tanpa_tampilan)
+    except BatalStudi:
+        print("Input studi dibatalkan.")
+        return 0
     except (ValueError, KeyError, TypeError, ZeroDivisionError, np.linalg.LinAlgError, OSError, OverflowError) as exc:
         print(f"Kesalahan: {exc}", file=sys.stderr)
         return 1
