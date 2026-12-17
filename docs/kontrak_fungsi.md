@@ -45,3 +45,9 @@ Regresi mengembalikan R²=NaN jika seluruh y konstan atau variasinya terlalu kec
 `main.lengkapi_bab3(studi, hasil, tujuan, buat_grafik, buka)` menyusun tabel/narasi dari hasil aktif, menjalankan `pengujian.skenario_bab3.jalankan_skenario_bab3`, menyimpan CSV/JSON/Markdown, lalu memanggil `kurva_visual.tampilkan_bab3`. `jalankan_semua` tetap dapat dipakai tanpa membuka browser atau menyusun laporan; menu 8 dan --bab3 menggabungkan kedua langkah.
 
 `kurva_visual.tampilkan_bab3` membuat HTML offline, mengamankan sel/judul/narasi dengan HTML escaping dan memakai tautan relatif. Gambar yang hilang ditolak, tidak digantikan bukti fiktif. Pembuatan tabel/narasi memiliki waktu/ruang O(m+k+s+g), dengan m jumlah pengamatan, k total riwayat iterasi, s jumlah skenario, g jumlah grafik (panjang teks diasumsikan terbatas), di luar biaya numerik dan render PNG. Skenario fixture tetap dieksekusi setiap kali laporan dibuat; status tidak diambil dari log lama.
+
+## Analisis Bab IV
+
+`main.lengkapi_bab4(studi, hasil, tujuan, buat_grafik, waktu_wib)` menghitung ulang eksperimen toleransi/batas iterasi, mencatat panggilan f/df, mengintegrasikan ulang variasi pias dan mengestimasi orde bila galat cukup di atas pembulatan. Keluaran numerik, status, narasi, lima CSV, JSON dan Markdown berasal dari data yang sama. Fungsi dipanggil pipeline `lengkapi_bab3` agar kompatibel dengan antarmuka sebelumnya; renderer menampilkan bagian 3.1–3.3 dan 4.1–4.2 dalam satu halaman.
+
+Untuk E eksperimen akar masing-masing maksimal k iterasi dan variasi pias n_i, biaya tambahan O(Ek + Σ n_i) (evaluasi fungsi diasumsikan O(1)), di luar grafik dan penyelesaian SPL pembanding. Ruang tambahan O(E + k + max n_i) karena riwayat tiap percobaan dilepas setelah nilai akhirnya dicatat. Tidak mengukur waktu CPU karena biaya fungsi, turunan dan lingkungan dapat berbeda. Estimasi orde menggunakan p=log(e_lama/e_baru)/log(n_baru/n_lama), bukan pembagian dengan galat nol.

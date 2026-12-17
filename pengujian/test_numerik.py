@@ -304,7 +304,7 @@ class TampilanTest(unittest.TestCase):
         self.assertEqual(status, 0)
         browser.assert_called_once()
         halaman = self.folder / 'grafik/index.html'
-        self.assertEqual(halaman.read_text().count('<img '), 7)
+        self.assertEqual(halaman.read_text().count('<img '), 10)
         browser.assert_called_with(halaman.as_uri(), new=2)
 
     def test_menu_volume_interval_nol_tetap_menampilkan_grafik(self) -> None:

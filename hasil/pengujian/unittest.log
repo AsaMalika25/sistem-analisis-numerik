@@ -1,4 +1,4 @@
-Waktu WIB: 2026-12-17T19:15:17+07:00
+Waktu WIB: 2026-12-17T19:26:10+07:00
 Python: 3.12.16
 Sistem: Linux
 NumPy: 2.3.5
@@ -12,6 +12,12 @@ test_keluaran_salah_tidak_diberi_status_lulus (test_bab3.Bab3Test.test_keluaran_
 test_mode_tanpa_grafik_tidak_membuat_rujukan_gambar_rusak (test_bab3.Bab3Test.test_mode_tanpa_grafik_tidak_membuat_rujukan_gambar_rusak) ... ok
 test_parameter_diubah_narasi_mengikuti_hasil_aktif (test_bab3.Bab3Test.test_parameter_diubah_narasi_mengikuti_hasil_aktif) ... ok
 test_skenario_benar_benar_dieksekusi (test_bab3.Bab3Test.test_skenario_benar_benar_dieksekusi) ... ok
+test_alias_tanpa_grafik_memuat_bab4_tanpa_tautan_rusak (test_bab4.Bab4Test.test_alias_tanpa_grafik_memuat_bab4_tanpa_tautan_rusak) ... ok
+test_batas_iterasi_bukan_jumlah_yang_dipaksakan (test_bab4.Bab4Test.test_batas_iterasi_bukan_jumlah_yang_dipaksakan) ... ok
+test_laporan_dan_ekspor_bab4_terintegrasi (test_bab4.Bab4Test.test_laporan_dan_ekspor_bab4_terintegrasi) ... ok
+test_orde_pias_dan_kondisi_galat_pembulatan (test_bab4.Bab4Test.test_orde_pias_dan_kondisi_galat_pembulatan) ... ok
+test_parameter_aktif_dan_kesalahan_tetap_tercatat (test_bab4.Bab4Test.test_parameter_aktif_dan_kesalahan_tetap_tercatat) ... ok
+test_toleransi_galat_dan_evaluasi_dihitung_ulang (test_bab4.Bab4Test.test_toleransi_galat_dan_evaluasi_dihitung_ulang) ... ok
 test_akar_tepat_di_kedua_ujung (test_numerik.AkarTest.test_akar_tepat_di_kedua_ujung) ... ok
 test_batas_iterasi_bukan_sukses (test_numerik.AkarTest.test_batas_iterasi_bukan_sukses) ... ok
 test_interval_tanpa_akar_dan_terbalik (test_numerik.AkarTest.test_interval_tanpa_akar_dan_terbalik) ... ok
@@ -48,6 +54,6 @@ test_menu_volume_interval_nol_tetap_menampilkan_grafik (test_numerik.TampilanTes
 test_tidak_ada_gambar_bukan_galeri_kosong (test_numerik.TampilanTest.test_tidak_ada_gambar_bukan_galeri_kosong) ... ok
 
 ----------------------------------------------------------------------
-Ran 41 tests in 10.418s
+Ran 47 tests in 15.587s
 
 OK

@@ -113,7 +113,7 @@ Galat Trapezoidal pada n=2 adalah 2.66666666667 liter; pada n=100 sebesar 0.0010
 
 ## 3.3 Pengujian Program
 
-Eksekusi 2026-12-17T19:15:27+07:00 (WIB); Python 3.12.16; NumPy 2.3.5; sistem Linux.
+Eksekusi 2026-12-17T19:25:58+07:00 (WIB); Python 3.12.16; NumPy 2.3.5; sistem Linux.
 
 Skenario memakai fixture tetap dari PDF dan masukan batas, bukan parameter aktif pada bagian 3.1. Penolakan input yang sesuai harapan diberi status LULUS.
 

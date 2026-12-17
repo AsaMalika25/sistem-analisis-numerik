@@ -241,7 +241,7 @@ def _tabel_bab3(kolom: Sequence[tuple[str, str]], baris: Sequence[dict], kelas: 
     for r in baris:
         sel = ''.join(f'<td>{escape(str(r.get(kunci, "—")))}</td>' for kunci, _ in kolom)
         status = r.get('status', '')
-        atribut = f' data-status="{escape(str(status), quote=True)}"' if status else ''
+        atribut = f' data-status="{escape(str(status), quote=True)}"' if status in {'LULUS', 'GAGAL'} else ''
         isi.append(f'<tr{atribut}>{sel}</tr>')
     return (f'<div class="table-wrap {kelas}"><table><thead><tr>{kepala}</tr></thead>'
             f'<tbody>{"".join(isi)}</tbody></table></div>')
@@ -249,7 +249,7 @@ def _tabel_bab3(kolom: Sequence[tuple[str, str]], baris: Sequence[dict], kelas: 
 
 def buka_halaman(halaman: Path, buka: bool = True) -> None:
     """Minta OS membuka HTML; kegagalan browser memiliki jalur buka manual."""
-    print(f"Tampilan Bab III: {halaman}")
+    print(f"Tampilan hasil dan analisis: {halaman}")
     if not buka:
         return
     try:
@@ -257,9 +257,9 @@ def buka_halaman(halaman: Path, buka: bool = True) -> None:
     except (OSError, webbrowser.Error):
         diterima = False
     if diterima:
-        print("Bab III dibuka di browser.")
+        print("Hasil dan analisis dibuka di browser.")
     else:
-        print("Browser belum terbuka. Buka berkas HTML di atas untuk melihat Bab III.")
+        print("Browser belum terbuka. Buka berkas HTML di atas untuk melihat laporan.")
 
 
 def tampilkan_bab3(laporan: dict[str, Any], berkas: Sequence[Path], *, nama_file: Path, buka: bool = True) -> Path:
@@ -300,7 +300,51 @@ def tampilkan_bab3(laporan: dict[str, Any], berkas: Sequence[Path], *, nama_file
         kartu.append('<p class="note">Grafik dilewati karena mode --tanpa-grafik. Jalankan kembali tanpa pilihan tersebut untuk menyertakan gambar.</p>')
     unduhan = ''.join(f'<a class="button" href="{tautan(Path(p))}" download>{escape(label)}</a>' for label, p in laporan['unduhan'])
     model = escape(laporan['model_teks'])
-    judul = 'Bab III — Hasil Implementasi, Visualisasi dan Pengujian'
+    bab4 = laporan.get('bab4')
+    bab4_html = ''
+    if bab4:
+        def format_baris(baris: Sequence[dict]) -> list[dict]:
+            return [{k: ('Tidak terdefinisi' if v is None else f'{v:.12g}' if isinstance(v, float) else v)
+                     for k, v in r.items()} for r in baris]
+
+        kolom_tol = [('toleransi','Toleransi'),('metode','Metode'),('iterasi','Iterasi aktual'),('akar','Akar (menit)'),
+                     ('galat_mutlak','Galat mutlak (menit)'),('evaluasi_f','Evaluasi f'),('evaluasi_df','Evaluasi turunan'),('status','Status')]
+        kolom_iter = [('batas_iterasi','Batas iterasi')] + kolom_tol[1:]
+        tabel_tol = _tabel_bab3(kolom_tol, format_baris(bab4['toleransi']))
+        tabel_iter = _tabel_bab3(kolom_iter, format_baris(bab4['batas_iterasi']))
+        tabel_pias = _tabel_bab3([('n','Pias n'),('h_menit','h (menit)'),('trapezoidal_liter','Trapezoidal (L)'),
+                                ('simpson_liter','Simpson (L)'),('galat_trapezoidal','Galat Trapezoidal (L)'),
+                                ('galat_simpson','Galat Simpson (L)'),('orde_trapezoidal','Orde teramati')], format_baris(bab4['variasi_pias']))
+        tabel_akurasi = _tabel_bab3([('kelompok','Kelompok masalah'),('metode','Metode'),('galat_mutlak','Galat mutlak / residual'),
+                                   ('galat_persen','Galat (%)'),('satuan','Satuan'),('ukuran','Ukuran pembanding')], format_baris(bab4['akurasi']))
+        tabel_praktis = _tabel_bab3([('metode','Metode'),('kelebihan','Kelebihan'),('keterbatasan','Keterbatasan'),
+                                   ('penggunaan','Penggunaan yang sesuai'),('bukti','Hubungan dengan hasil kasus')], bab4['praktis'])
+        gambar_bab4 = []
+        for g in bab4['grafik']:
+            p = Path(g['file'])
+            if not p.is_file():
+                raise FileNotFoundError(f'Grafik Bab IV tidak ditemukan: {p}')
+            label = escape(g['judul'])
+            sumber = tautan(p)
+            gambar_bab4.append(f'<figure><a href="{sumber}" target="_blank" rel="noopener" aria-label="Perbesar {label}">'
+                               f'<img src="{sumber}" alt="{label}"></a><figcaption><h3>{label}</h3>'
+                               f'<p>{escape(g["narasi"])}</p></figcaption></figure>')
+        if not gambar_bab4:
+            gambar_bab4.append('<p class="note">Grafik Bab IV dilewati oleh --tanpa-grafik. Seluruh eksperimen tabel tetap dijalankan.</p>')
+        unduh4 = ''.join(f'<a class="button" href="{tautan(Path(p))}" download>{escape(label)}</a>' for label, p in bab4['unduhan'])
+        n = [escape(teks) for teks in bab4['narasi']]
+        bab4_html = (f'<section id="bab-41"><h2>4.1 Perbandingan Akurasi dan Kecepatan Konvergensi</h2>'
+                     f'<p class="note">{escape(bab4["catatan"])}</p><p>{n[0]}</p>'
+                     f'<h3>Tabel 4.1 Pengaruh toleransi</h3><p>{n[1]}</p>{tabel_tol}'
+                     f'<h3>Tabel 4.2 Pengaruh batas iterasi</h3><p>{n[2]}</p>{tabel_iter}'
+                     f'<h3>Tabel 4.3 Pengaruh jumlah pias</h3><p>{n[3]}</p>{tabel_pias}'
+                     f'<h3>Tabel 4.4 Akurasi menurut kelompok masalah</h3><p>{n[4]}</p>{tabel_akurasi}'
+                     f'<div class="figures">{"".join(gambar_bab4)}</div>'
+                     f'<details><summary>Unduh data eksperimen Bab IV</summary><div class="actions">{unduh4}</div></details></section>'
+                     f'<section id="bab-42"><h2>4.2 Kelebihan dan Keterbatasan Tiap Metode</h2>{tabel_praktis}'
+                     '<p class="note">Pemilihan metode mengikuti bentuk masalah, kualitas data, syarat matematis dan kebutuhan ketelitian. '
+                     'Tidak ada satu metode yang dinyatakan paling baik untuk seluruh kelompok masalah.</p></section>')
+    judul = 'Bab III dan IV — Hasil dan Analisis Numerik' if bab4 else 'Bab III — Hasil Implementasi, Visualisasi dan Pengujian'
     template = '''<!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>__JUDUL__</title>
 <style>
@@ -320,7 +364,7 @@ tbody tr:nth-child(even){background:#f8fafc}.uji td:first-child{min-width:200px}
 @media print{@page{size:A4;margin:14mm}body{background:white;font:10pt/1.5 sans-serif}header{padding:0;color:#173047;background:white}header p{color:#173047}h1{font-size:20pt}small,.chips,nav,.actions,.controls,.no-print{display:none!important}main{padding:0}section{border:0;padding:0;margin-top:18px}h2{font-size:16pt}h3{font-size:12pt}.columns,.figures{display:block}.table-wrap{overflow:visible;border-radius:0}table{font-size:8pt;table-layout:fixed}th,td{padding:5px;min-width:0!important;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}figure{break-inside:avoid;margin-bottom:16px}img{max-height:145mm;object-fit:contain}.note{padding:10px}a{color:inherit;text-decoration:none}}
 </style></head><body><header><small>Komputasi Numerik · Analisis Tangki Air</small><h1>__JUDUL__</h1>
 <p>__LATAR__</p><div class="chips"><span>7 metode numerik</span><span>__TOTAL__ skenario pengujian</span><span>__LULUS__ lulus · __GAGAL__ gagal</span></div></header>
-<nav><a href="#bab-31">3.1 Input dan hasil</a><a href="#bab-32">3.2 Grafik dan pembahasan</a><a href="#bab-33">3.3 Pengujian program</a></nav>
+<nav><a href="#bab-31">3.1 Input dan hasil</a><a href="#bab-32">3.2 Grafik dan pembahasan</a><a href="#bab-33">3.3 Pengujian program</a>__NAV_BAB_IV__</nav>
 <main><div class="actions"><button type="button" onclick="window.print()">Cetak / Simpan PDF</button>__UNDUHAN__</div>
 <section id="bab-31"><h2>3.1 Studi Kasus dan Hasil Perhitungan</h2><p>__ASUMSI__</p><p class="model">__MODEL__</p>
 <div class="columns"><div><h3>Tabel 3.1 Data pengamatan simulasi</h3>__DATA__</div><div><h3>Tabel 3.2 Parameter perhitungan aktif</h3>__PARAMETER__</div></div>
@@ -331,11 +375,11 @@ tbody tr:nth-child(even){background:#f8fafc}.uji td:first-child{min-width:200px}
 <section id="bab-32"><h2>3.2 Visualisasi Hasil dan Narasi Pembacaan</h2><p>Gambar dihasilkan oleh Matplotlib pada eksekusi ini. Klik gambar untuk memperbesar.</p><div class="figures">__GRAFIK__</div></section>
 <section id="bab-33"><h2>3.3 Pengujian Program</h2><p>__LINGKUNGAN__</p><p class="note">__CATATAN_UJI__</p>
 <div class="controls"><label for="filter-uji">Tampilkan status:</label><select id="filter-uji"><option value="SEMUA">Semua</option><option value="LULUS">Lulus</option><option value="GAGAL">Gagal</option></select><span id="jumlah-uji">__TOTAL__ skenario ditampilkan</span></div>__UJI__
-<p><strong>Hasil eksekusi: __LULUS__ dari __TOTAL__ skenario lulus; __GAGAL__ gagal.</strong> Penolakan input yang sesuai harapan berarti mekanisme validasi bekerja.</p></section></main>
+<p><strong>Hasil eksekusi: __LULUS__ dari __TOTAL__ skenario lulus; __GAGAL__ gagal.</strong> Penolakan input yang sesuai harapan berarti mekanisme validasi bekerja.</p></section>__BAB_IV__</main>
 <footer>Data simulasi akademik · Dihasilkan otomatis dari perhitungan dan pengujian aktual</footer>
 <script>const filter=document.getElementById('filter-uji');function saring(){let n=0;document.querySelectorAll('.uji tbody tr').forEach(r=>{r.hidden=filter.value!=='SEMUA'&&r.dataset.status!==filter.value;if(!r.hidden)n++;});document.getElementById('jumlah-uji').textContent=n+' skenario ditampilkan';}filter.addEventListener('change',saring);let sebelumnya='SEMUA';window.addEventListener('beforeprint',()=>{sebelumnya=filter.value;filter.value='SEMUA';saring();document.querySelectorAll('details').forEach(d=>{d.dataset.semula=d.open?'1':'0';d.open=true;});});window.addEventListener('afterprint',()=>{filter.value=sebelumnya;saring();document.querySelectorAll('details').forEach(d=>{d.open=d.dataset.semula==='1';});});</script>
 </body></html>'''
-    nilai = {'JUDUL': escape(judul), 'LATAR': escape(laporan['latar']), 'ASUMSI': escape(laporan['asumsi']),
+    nilai = {'BAB_IV': bab4_html, 'NAV_BAB_IV': '<a href="#bab-41">4.1 Akurasi dan konvergensi</a><a href="#bab-42">4.2 Perbandingan metode</a>' if bab4 else '', 'JUDUL': escape(judul), 'LATAR': escape(laporan['latar']), 'ASUMSI': escape(laporan['asumsi']),
              'MODEL': model, 'DATA': data, 'PARAMETER': parameter, 'HASIL': hasil, 'MATRIKS': matriks,
              'KOEFISIEN': escape(laporan['koefisien_teks']), 'CATATAN': escape(laporan['catatan']),
              'VARIASI': variasi, 'GRAFIK': ''.join(kartu), 'UJI': tabel_uji, 'UNDUHAN': unduhan,
@@ -350,3 +394,36 @@ tbody tr:nth-child(even){background:#f8fafc}.uji td:first-child{min-width:200px}
     halaman.write_text(dokumen, encoding='utf-8')
     buka_halaman(halaman, buka)
     return halaman
+
+
+def plot_eksperimen_akar(baris: Sequence[dict], variabel: str, nama_file: str | Path) -> None:
+    """Dua panel: galat akar dan iterasi aktual terhadap toleransi/batas iterasi."""
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.8))
+    label_x = 'Toleransi' if variabel == 'toleransi' else 'Batas iterasi'
+    for nama in ('Bisection', 'Newton-Raphson'):
+        data = sorted((r for r in baris if r['metode'] == nama and r['galat_mutlak'] is not None), key=lambda r: r[variabel])
+        if not data:
+            continue
+        x = [r[variabel] for r in data]
+        axes[0].loglog(x, [max(r['galat_mutlak'], 1e-16) for r in data], 'o-', label=nama, markersize=4)
+        axes[1].semilogx(x, [r['iterasi'] for r in data], 'o-', label=nama, markersize=4)
+        gagal = [r for r in data if not r['konvergen']]
+        if gagal:
+            axes[0].scatter([r[variabel] for r in gagal], [max(r['galat_mutlak'], 1e-16) for r in gagal],
+                            marker='x', s=65, color='crimson', zorder=5)
+    for ax in axes:
+        ax.set_xlabel(label_x)
+        ax.grid(alpha=.25)
+        ax.legend(fontsize=8)
+        if variabel == 'toleransi':
+            ax.invert_xaxis()
+    axes[0].set(title='Akurasi terhadap akar analitik', ylabel='Galat mutlak (menit); lantai 1e−16')
+    axes[1].set(title='Biaya konvergensi', ylabel='Iterasi aktual')
+    fig.suptitle('Perubahan toleransi' if variabel == 'toleransi' else 'Pengaruh batas iterasi (tanda ×: belum konvergen)')
+    tujuan = Path(nama_file)
+    tujuan.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        fig.tight_layout()
+        fig.savefig(tujuan, dpi=300)
+    finally:
+        plt.close(fig)

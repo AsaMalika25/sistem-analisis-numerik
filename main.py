@@ -17,7 +17,7 @@ from integrasi_galat import hitung_galat, simpson_13, trapezoidal
 from kurva_visual import (
     interpolasi_lagrange, plot_akar_fungsi, plot_area_integral,
     plot_galat, plot_konvergensi, plot_kurva_data, plot_solusi_gauss,
-    regresi_polinomial, tampilkan_grafik, tampilkan_bab3,
+    regresi_polinomial, tampilkan_grafik, tampilkan_bab3, plot_eksperimen_akar,
 )
 
 ROOT = Path(__file__).resolve().parent
@@ -264,6 +264,155 @@ def _tabel_markdown(kolom: list[tuple[str, str]], baris: list[dict]) -> str:
     return "\n".join(hasil)
 
 
+
+def lengkapi_bab4(studi: StudiKasus, hasil: dict[str, Any], tujuan: Path,
+                  buat_grafik: bool = True, waktu_wib: str = "") -> dict[str, Any]:
+    """Eksperimen nyata untuk akurasi/konvergensi dan perbandingan tujuh metode."""
+    p, meta = studi.parameter, hasil['model']
+    target = p['target_debit_liter_per_menit']
+    eksak = akar_analitik(studi, target)
+    turunan = np.polyder(studi.model)
+
+    def percobaan(nama: str, tol: float, maksimum: int) -> dict[str, Any]:
+        panggilan = {'f': 0, 'df': 0}
+
+        def f(x: float) -> float:
+            panggilan['f'] += 1
+            return float(studi.model(x) - target)
+
+        def df(x: float) -> float:
+            panggilan['df'] += 1
+            return float(turunan(x))
+
+        awal = {'metode': nama, 'toleransi': float(tol), 'batas_iterasi': int(maksimum)}
+        try:
+            if nama == 'Bisection':
+                r = bisection(f, *p['interval_bisection_menit'], tol=tol, max_iter=maksimum)
+            else:
+                r = newton_raphson(f, df, p['tebakan_awal_newton_menit'], tol=tol, max_iter=maksimum)
+            _dalam_rentang(studi, r['akar'])
+            return {**awal, 'akar': r['akar'], 'iterasi': r['iterasi'], 'galat_mutlak': abs(r['akar'] - eksak),
+                    'residual': abs(float(studi.model(r['akar']) - target)),
+                    'konvergen': r['konvergen'], 'status': 'Konvergen' if r['konvergen'] else 'Belum konvergen',
+                    'evaluasi_f': panggilan['f'], 'evaluasi_df': panggilan['df'], 'alasan': r['alasan']}
+        except (ValueError, ZeroDivisionError, OverflowError) as exc:
+            return {**awal, 'akar': None, 'iterasi': None, 'galat_mutlak': None, 'residual': None,
+                    'konvergen': False, 'status': 'Kesalahan', 'evaluasi_f': panggilan['f'],
+                    'evaluasi_df': panggilan['df'], 'alasan': f'{type(exc).__name__}: {exc}'}
+
+    toleransi = sorted({1e-2, 1e-4, 1e-6, 1e-8, 1e-10, float(p['toleransi'])}, reverse=True)
+    batas = sorted({1, 2, 3, 5, 10, 20, 40, 80, int(p['maksimum_iterasi'])})
+    uji_tol = [percobaan(nama, tol, p['maksimum_iterasi']) for tol in toleransi for nama in ('Bisection', 'Newton-Raphson')]
+    uji_iter = [percobaan(nama, p['toleransi'], n) for n in batas for nama in ('Bisection', 'Newton-Raphson')]
+    volume = meta['volume_analitik_liter']
+    lo, hi = studi.rentang
+    variasi = []
+    sebelumnya = None
+    ambang = 100 * np.finfo(float).eps * max(1, abs(volume))
+    for n in sorted(set(p['variasi_pias'])):
+        tr, si = trapezoidal(studi.model, lo, hi, n), simpson_13(studi.model, lo, hi, n)
+        e_tr, e_si = abs(tr['hasil'] - volume), abs(si['hasil'] - volume)
+        orde = None
+        if sebelumnya and sebelumnya['galat_trapezoidal'] > ambang and e_tr > ambang:
+            orde = math.log(sebelumnya['galat_trapezoidal'] / e_tr) / math.log(n / sebelumnya['n'])
+        baris = {'n': n, 'h_menit': (hi - lo) / n, 'trapezoidal_liter': tr['hasil'], 'simpson_liter': si['hasil'],
+                 'galat_trapezoidal': e_tr, 'galat_simpson': e_si, 'orde_trapezoidal': orde}
+        variasi.append(baris)
+        sebelumnya = baris
+    akurasi = []
+    for i, r in enumerate(hasil['ringkasan']):
+        kelompok = 'Akar' if i < 2 else 'SPL' if i == 2 else 'Debit antara data' if i < 5 else 'Volume'
+        relatif = r['galat_persen'] if math.isfinite(r['galat_persen']) else None
+        akurasi.append({'kelompok': kelompok, 'metode': r['metode'], 'galat_mutlak': r['galat_mutlak'],
+                        'galat_persen': relatif, 'satuan': r['satuan'],
+                        'ukuran': 'Norma residual ||Ax−b||₂' if i == 2 else 'Selisih terhadap pembanding pada Bab III'})
+    praktis = [
+        {'metode': 'Bisection', 'kelebihan': 'Konvergensi terjamin untuk fungsi kontinu dengan interval berakar yang benar dan iterasi memadai; tidak memerlukan turunan.',
+         'keterbatasan': 'Konvergensi linear; perlu perubahan tanda atau akar pada ujung. Kontinuitas tetap harus diperiksa, dan batas iterasi/ketelitian float dapat membatasi hasil.',
+         'penggunaan': 'Pilihan andal ketika interval pengapit akar diketahui.', 'bukti': f"Kasus aktif membutuhkan {hasil['bisection']['iterasi']} iterasi; TC-08 menguji interval tanpa perubahan tanda."},
+        {'metode': 'Newton-Raphson', 'kelebihan': 'Dapat berkonvergensi kuadratik di sekitar akar sederhana dengan tebakan sesuai.',
+         'keterbatasan': 'Memerlukan turunan; dapat gagal/divergen, stagnan atau menuju akar berbeda jika tebakan buruk atau turunan mendekati nol.',
+         'penggunaan': 'Akar dengan turunan tersedia dan tebakan awal masuk akal.', 'bukti': f"Kasus aktif membutuhkan {hasil['newton']['iterasi']} iterasi; TC-10 menguji turunan nol. Jumlah iterasi bukan pengukuran waktu CPU."},
+        {'metode': 'Eliminasi Gauss', 'kelebihan': 'Metode langsung untuk SPL; partial pivoting menangani pivot awal nol yang masih dapat ditukar.',
+         'keterbatasan': 'Matriks singular tidak memberi solusi tunggal; hampir singular dapat memperbesar galat. Waktu O(m³) dan ruang O(m²).',
+         'penggunaan': 'Menentukan koefisien model dari tiga titik kalibrasi.', 'bukti': f"Norma residual aktif {_angka(meta['residual_gauss'])}; TC-03 pivot nol, TC-11 singular dan TC-12 dimensi tidak sesuai."},
+        {'metode': 'Interpolasi Lagrange', 'kelebihan': 'Melewati titik pengamatan dan tidak memerlukan pencocokan iteratif.',
+         'keterbatasan': 'Titik waktu harus unik; banyak titik dapat menghasilkan osilasi dan sensitif terhadap noise. Ekstrapolasi di luar rentang tidak divalidasi.',
+         'penggunaan': 'Memperkirakan debit di antara sedikit titik pengamatan.', 'bukti': f"Galat terhadap model simulasi {_angka(hasil['ringkasan'][3]['galat_mutlak'])} L/menit; TC-13/14 menguji data tidak valid."},
+        {'metode': 'Regresi polinomial', 'kelebihan': 'Merangkum kecenderungan seluruh data melalui kuadrat terkecil, sehingga tidak harus melewati tiap titik.',
+         'keterbatasan': 'Derajat tinggi dapat overfitting atau tidak stabil; R² tinggi tidak membuktikan prediksi akurat di luar sampel. Perlu validasi independen.',
+         'penggunaan': 'Model pendekatan data yang mengandung penyimpangan/noise.', 'bukti': f"Galat terhadap model simulasi {_angka(hasil['ringkasan'][4]['galat_mutlak'])} L/menit; TC-15 menguji derajat tidak valid."},
+        {'metode': 'Trapezoidal', 'kelebihan': 'Sederhana, dapat memakai jumlah pias bulat positif dan tidak memerlukan turunan.',
+         'keterbatasan': 'Galat global O(h²) untuk fungsi cukup mulus; kurva melengkung memerlukan lebih banyak pias untuk ketelitian tinggi.',
+         'penggunaan': 'Perhitungan volume dengan pendekatan garis lurus antar titik.', 'bukti': f"Galat pada n={p['jumlah_pias']} adalah {_angka(hasil['ringkasan'][5]['galat_mutlak'])} liter."},
+        {'metode': 'Simpson 1/3', 'kelebihan': 'Galat global O(h⁴) untuk fungsi cukup mulus; eksak secara matematis untuk polinomial hingga derajat tiga.',
+         'keterbatasan': 'Pias harus genap, minimal dua, dengan jarak titik seragam. Pembulatan tetap ada dan orde tinggi tidak menjamin keunggulan pada fungsi tidak mulus.',
+         'penggunaan': 'Volume berdasarkan model debit kuadratik dengan pias seragam.', 'bukti': f"Galat pada n={p['jumlah_pias']} adalah {_angka(hasil['ringkasan'][6]['galat_mutlak'])} liter; TC-17/18 menguji pias tidak valid."},
+    ]
+    bis, nr = hasil['bisection'], hasil['newton']
+    relasi = 'lebih sedikit' if nr['iterasi'] < bis['iterasi'] else 'lebih banyak' if nr['iterasi'] > bis['iterasi'] else 'sama banyak'
+    terlonggar, terketat = toleransi[0], toleransi[-1]
+    rangkum_tol = []
+    for nama in ('Bisection', 'Newton-Raphson'):
+        awal = next(r for r in uji_tol if r['metode'] == nama and r['toleransi'] == terlonggar)
+        akhir = next(r for r in uji_tol if r['metode'] == nama and r['toleransi'] == terketat)
+        angka = lambda x: _angka(x) if x is not None else 'tidak tersedia'
+        rangkum_tol.append(f"{nama}: toleransi {_angka(terlonggar)} menghasilkan galat {angka(awal['galat_mutlak'])} menit dalam {awal['iterasi']} iterasi ({awal['status']}); toleransi {_angka(terketat)} menghasilkan galat {angka(akhir['galat_mutlak'])} menit dalam {akhir['iterasi']} iterasi ({akhir['status']}).")
+    orde_valid = [r['orde_trapezoidal'] for r in variasi if r['orde_trapezoidal'] is not None]
+    orde_teks = f"Orde Trapezoidal teramati sekitar {_angka(float(np.median(orde_valid)))}." if orde_valid else 'Orde tidak diestimasi karena galat terlalu dekat dengan pembulatan atau variasi pias tidak mencukupi.'
+    narasi = [
+        f"Pada parameter aktif, Bisection memperoleh akar {_angka(bis['akar'])} menit dengan {bis['iterasi']} iterasi, sedangkan Newton-Raphson {_angka(nr['akar'])} menit dengan {nr['iterasi']} iterasi. Newton memakai iterasi {relasi}. Kecepatan konvergensi di sini diukur melalui jumlah iterasi dan evaluasi fungsi/turunan, bukan waktu CPU; biaya tiap iterasi kedua metode berbeda.",
+        ' '.join(rangkum_tol) + ' Toleransi adalah kriteria berhenti masing-masing metode, bukan jaminan bahwa residual atau galat sebenarnya identik dengan toleransi. Kurva Newton dapat mendatar setelah mendekati batas ketelitian floating-point.',
+        f"Eksperimen batas iterasi mempertahankan toleransi {p['toleransi']:g} dan tebakan/interval aktif. Iterasi aktual berhenti saat kriteria tercapai; maksimum iterasi yang lebih besar tidak memaksa metode terus berjalan. Baris Belum konvergen tetap menampilkan pendekatan dan galatnya, tanpa dinyatakan sukses.",
+        f"Ketika n meningkat dari {variasi[0]['n']} menjadi {variasi[-1]['n']}, galat Trapezoidal berubah dari {_angka(variasi[0]['galat_trapezoidal'])} menjadi {_angka(variasi[-1]['galat_trapezoidal'])} liter. {orde_teks} Simpson pada model kuadratik ini memiliki galat matematis nol; nilai numeriknya dapat berbeda sangat kecil akibat pembulatan.",
+        f"Akurasi hanya dibandingkan dalam kelompok masalah dan satuan yang sama. Galat Lagrange {_angka(hasil['ringkasan'][3]['galat_mutlak'])} dan regresi {_angka(hasil['ringkasan'][4]['galat_mutlak'])} L/menit mengacu pada model simulasi, bukan validasi lapangan. Residual Gauss kecil memeriksa pemenuhan Ax=b, bukan menjamin model cocok untuk seluruh pengamatan atau matriks berkondisi baik.",
+    ]
+    bab4 = {'waktu_wib': waktu_wib, 'target_debit': target, 'akar_pembanding': eksak,
+            'toleransi': uji_tol, 'batas_iterasi': uji_iter, 'variasi_pias': variasi,
+            'akurasi': akurasi, 'praktis': praktis, 'narasi': narasi,
+            'catatan': 'Eksperimen memakai model, interval, tebakan awal dan parameter aktif Bab III. Tiap baris menghitung ulang algoritma; evaluasi f/df dihitung dengan pembungkus pencatat. Nilai null berarti tidak terdefinisi/tidak tersedia, bukan nol.',
+            'grafik': []}
+    direktori = tujuan / 'hasil/bab4'
+    for nama, baris in [('toleransi_akar', uji_tol), ('batas_iterasi', uji_iter), ('variasi_pias', variasi),
+                         ('perbandingan_akurasi', akurasi), ('kelebihan_keterbatasan', praktis)]:
+        _csv(direktori / f'{nama}.csv', baris)
+    if buat_grafik:
+        g = tujuan / 'grafik'
+        plot_eksperimen_akar(uji_tol, 'toleransi', g / 'toleransi_akar.png')
+        plot_eksperimen_akar(uji_iter, 'batas_iterasi', g / 'batas_iterasi.png')
+        plot_galat([r['n'] for r in variasi], [r['galat_trapezoidal'] for r in variasi],
+                   [r['galat_simpson'] for r in variasi], g / 'galat_bab4.png')
+        bab4['grafik'] = [
+            {'judul': 'Gambar 4.1 Pengaruh toleransi terhadap galat dan iterasi', 'file': g / 'toleransi_akar.png', 'narasi': narasi[1]},
+            {'judul': 'Gambar 4.2 Pengaruh batas iterasi', 'file': g / 'batas_iterasi.png', 'narasi': narasi[2]},
+            {'judul': 'Gambar 4.3 Perbandingan galat integrasi', 'file': g / 'galat_bab4.png', 'narasi': narasi[3]},
+        ]
+    ekspor = {**bab4, 'grafik': [g['file'].name for g in bab4['grafik']]}
+    (direktori / 'analisis.json').write_text(json.dumps(ekspor, ensure_ascii=False, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    md = tujuan / 'laporan/04_analisis_galat/bab_4.md'
+    md.parent.mkdir(parents=True, exist_ok=True)
+    isi = ['# BAB IV. Analisis Galat dan Pembahasan', f"Eksekusi: {waktu_wib}",
+           '## 4.1 Perbandingan Akurasi dan Kecepatan Konvergensi', bab4['catatan'], narasi[0],
+           '### Perubahan toleransi', narasi[1], _tabel_markdown([(k,k.replace('_',' ').title()) for k in uji_tol[0]], uji_tol),
+           '### Pengaruh batas iterasi', narasi[2], _tabel_markdown([(k,k.replace('_',' ').title()) for k in uji_iter[0]], uji_iter),
+           '### Pengaruh jumlah pias', narasi[3], _tabel_markdown([(k,k.replace('_',' ').title()) for k in variasi[0]], variasi),
+           '### Perbandingan akurasi per kelompok masalah', narasi[4], _tabel_markdown([(k,k.replace('_',' ').title()) for k in akurasi[0]], akurasi)]
+    for gambar in bab4['grafik']:
+        isi.extend([f"![{gambar['judul']}](../../grafik/{gambar['file'].name})", gambar['narasi']])
+    if not buat_grafik:
+        isi.append('Grafik dilewati oleh --tanpa-grafik; tabel dan analisis tetap dihitung.')
+    isi.extend(['## 4.2 Kelebihan dan Keterbatasan Tiap Metode', _tabel_markdown([(k,k.title()) for k in praktis[0]], praktis),
+                'Pemilihan metode mengikuti bentuk masalah, kualitas data, syarat matematis dan kebutuhan ketelitian. Tidak ada satu metode yang dinyatakan paling baik untuk seluruh kelompok masalah.'])
+    md.write_text('\n\n'.join(isi) + '\n', encoding='utf-8')
+    bab4['markdown'] = md
+    bab4['unduhan'] = [('Eksperimen toleransi CSV', direktori / 'toleransi_akar.csv'),
+                       ('Eksperimen iterasi CSV', direktori / 'batas_iterasi.csv'),
+                       ('Variasi pias CSV', direktori / 'variasi_pias.csv'),
+                       ('Perbandingan akurasi CSV', direktori / 'perbandingan_akurasi.csv'),
+                       ('Kelebihan/keterbatasan CSV', direktori / 'kelebihan_keterbatasan.csv')]
+    return bab4
+
+
 def lengkapi_bab3(studi: StudiKasus, hasil: dict[str, Any], tujuan: Path,
                   buat_grafik: bool = True, buka: bool = True) -> dict[str, Any]:
     """Susun 3.1–3.3 dari hasil aktif, jalankan skenario, ekspor HTML/MD/CSV/JSON."""
@@ -372,6 +521,8 @@ def lengkapi_bab3(studi: StudiKasus, hasil: dict[str, Any], tujuan: Path,
     md.write_text('\n\n'.join(bagian) + '\n', encoding='utf-8')
     laporan['unduhan'] = [('Hasil perhitungan CSV', data_dir / 'hasil_metode.csv'),
                           ('Pengujian CSV', uji_dir / 'bab3_skenario.csv'), ('Bab III Markdown', md)]
+    laporan['bab4'] = lengkapi_bab4(studi, hasil, tujuan, buat_grafik, uji['waktu_wib'])
+    laporan['unduhan'].append(('Bab IV Markdown', laporan['bab4']['markdown']))
     halaman = tujuan / ('grafik/index.html' if buat_grafik else 'hasil/bab3/index.html')
     tampilkan_bab3(laporan, [tujuan / 'grafik' / nama for nama in GRAFIK_SEMUA] if buat_grafik else [],
                   nama_file=halaman, buka=buka and buat_grafik)
@@ -407,7 +558,7 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool, buka_grafik: bool =
         print("\nSISTEM ANALISIS TANGKI AIR")
         print("1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss")
         print("4. Lagrange           5. Regresi polinomial  6. Trapezoidal")
-        print("7. Simpson 1/3        8. Bab III lengkap: hitung, grafik, pengujian")
+        print("7. Simpson 1/3        8. Bab III dan IV: hasil, grafik, pengujian, analisis")
         print("9. Lihat data         0. Keluar")
         pilihan = input("Pilih menu: ").strip()
         if pilihan == "0":
@@ -517,7 +668,7 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool, buka_grafik: bool =
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Analisis numerik debit dan volume pengisian tangki air.")
-    parser.add_argument("--semua", "--bab3", dest="semua", action="store_true", help="Jalankan semua metode dan susun Bab III lengkap tanpa menu interaktif.")
+    parser.add_argument("--semua", "--bab3", "--bab4", dest="semua", action="store_true", help="Jalankan semua metode dan susun Bab III dan IV lengkap tanpa menu interaktif.")
     parser.add_argument("--tanpa-grafik", action="store_true", help="Hitung dan ekspor tabel tanpa membuat PNG.")
     parser.add_argument("--tanpa-tampilan", action="store_true", help="Simpan PNG dan galeri HTML tanpa membuka browser.")
     parser.add_argument("--data", type=Path, default=ROOT / "data", help="Folder CSV pengamatan dan JSON parameter.")

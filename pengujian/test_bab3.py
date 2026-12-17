@@ -68,8 +68,8 @@ class Bab3Test(unittest.TestCase):
             teks = laporan['halaman'].read_text(encoding='utf-8')
             struktur = Struktur()
             struktur.feed(teks)
-            self.assertTrue({'bab-31', 'bab-32', 'bab-33'}.issubset(struktur.ids))
-            self.assertEqual(len(struktur.gambar), 7)
+            self.assertTrue({'bab-31', 'bab-32', 'bab-33', 'bab-41', 'bab-42'}.issubset(struktur.ids))
+            self.assertEqual(len(struktur.gambar), 10)
             self.assertEqual(len(struktur.status), 22)
             self.assertTrue(all(s == 'LULUS' for s in struktur.status))
             for href in struktur.gambar + struktur.unduhan:

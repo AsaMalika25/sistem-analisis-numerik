@@ -15,15 +15,15 @@ python main.py
 
 Gunakan Python 3.10 atau lebih baru. Di PowerShell, pilih terminal **Command Prompt** untuk memakai perintah aktivasi CMD di atas. Di Linux/macOS, aktivasi memakai `source .venv/bin/activate`.
 
-Menu 1–7 menjalankan tiap metode dan otomatis membuka grafiknya di browser. **Menu 8 menghasilkan Bab III lengkap**: tabel input/hasil, tujuh grafik dengan narasi, dan hasil 22 skenario numerik normal/batas yang benar-benar dijalankan. Halaman Bab III terbuka otomatis di browser. Menu 9 menampilkan data. Tekan Enter untuk menggunakan nilai awal dari PDF. Masukan matriks memakai spasi dan titik desimal. Tidak ada evaluasi kode dari masukan pengguna.
+Menu 1–7 menjalankan tiap metode dan otomatis membuka grafiknya di browser. **Menu 8 menghasilkan Bab III dan IV lengkap**: tabel input/hasil, tujuh grafik dengan narasi, dan hasil 22 skenario numerik normal/batas yang benar-benar dijalankan. Halaman Bab III dan IV terbuka otomatis di browser. Menu 9 menampilkan data. Tekan Enter untuk menggunakan nilai awal dari PDF. Masukan matriks memakai spasi dan titik desimal. Tidak ada evaluasi kode dari masukan pengguna.
 
 Untuk langsung menghitung seluruh studi kasus tanpa menu:
 
 ```cmd
-python main.py --bab3
+python main.py --bab4
 ```
 
-`--semua` tetap didukung sebagai alias perintah yang sama.
+`--semua` dan `--bab3` tetap didukung sebagai alias perintah yang sama; ketiganya menghasilkan Bab III dan IV pada satu halaman.
 
 Pilihan tambahan:
 
@@ -35,7 +35,7 @@ python main.py --semua --data data
 python pengujian/jalankan_uji.py
 ```
 
-`--data` menerima direktori berisi `pengamatan.csv` dan `parameter.json`. `--output` menerima direktori induk tabel dan grafik. Grafik tampil otomatis pada halaman lokal di browser bawaan, tanpa internet atau pemasangan pustaka GUI tambahan. Klik gambar untuk memperbesar. PNG tetap disimpan; halaman Bab III dari menu 8 atau `--bab3` tersimpan pada `grafik/index.html`. Menu individual menampilkan galeri metode yang dipilih dan mengganti halaman tersebut; jalankan menu 8 kembali untuk melihat Bab III lengkap. Jika browser gagal terbuka, program menampilkan lokasi HTML agar bisa dibuka manual. `--tanpa-tampilan` menyimpan grafik/HTML tanpa membuka browser, sedangkan `--tanpa-grafik` melewati pembuatan dan tampilan grafik sepenuhnya. Bila proyek diperoleh melalui Download ZIP, unduh kembali versi terbaru agar kode lokal ikut diperbarui; repositori yang dikloning dapat diperbarui dengan `git pull` setelah perubahan lokal diamankan.
+`--data` menerima direktori berisi `pengamatan.csv` dan `parameter.json`. `--output` menerima direktori induk tabel dan grafik. Grafik tampil otomatis pada halaman lokal di browser bawaan, tanpa internet atau pemasangan pustaka GUI tambahan. Klik gambar untuk memperbesar. PNG tetap disimpan; halaman Bab III dan IV dari menu 8 atau `--bab4` tersimpan pada `grafik/index.html`. Menu individual menampilkan galeri metode yang dipilih dan mengganti halaman tersebut; jalankan menu 8 kembali untuk melihat Bab III dan IV lengkap. Jika browser gagal terbuka, program menampilkan lokasi HTML agar bisa dibuka manual. `--tanpa-tampilan` menyimpan grafik/HTML tanpa membuka browser, sedangkan `--tanpa-grafik` melewati pembuatan dan tampilan grafik sepenuhnya. Bila proyek diperoleh melalui Download ZIP, unduh kembali versi terbaru agar kode lokal ikut diperbarui; repositori yang dikloning dapat diperbarui dengan `git pull` setelah perubahan lokal diamankan.
 
 ## Hasil studi kasus bawaan
 
@@ -65,21 +65,27 @@ Volume analitik 160/3 liter. Galat Simpson yang sangat kecil berasal dari pembul
 | `grafik/` | PNG hasil perhitungan dan galeri offline index.html yang terbuka otomatis |
 | `hasil/perhitungan/` | Enam CSV perhitungan mentah dan metadata model JSON |
 | `hasil/bab3/` | CSV input, parameter dan tabel hasil lengkap Bab III |
+| `hasil/bab4/` | Lima CSV eksperimen/perbandingan dan analisis JSON Bab IV |
 | `hasil/pengujian/` | Log unittest serta bukti aktual 22 skenario Bab III dalam CSV/JSON |
 | `pengujian/` | Suite otomatis dan pelaksana penyimpanan log |
 | `docs/` | Ketentuan PDF, kontrak API, kompleksitas dan pembagian tugas |
-| `laporan/` | Bab III Markdown diisi otomatis; identitas dan bab lainnya tetap bahan kerja kelompok |
+| `laporan/` | Bab III dan IV Markdown diisi otomatis; identitas, Bab I, II dan V tetap bahan kerja kelompok |
 | `notebook/` | Petunjuk notebook Colab opsional; notebook belum dibuat |
 
-## Isi halaman Bab III
+## Isi halaman Bab III dan IV
 
 - **3.1:** pengantar studi kasus, data simulasi, parameter aktif, model dan matriks kalibrasi, input tiap metode, iterasi/pias, pendekatan numerik, pembanding dan galat, variasi pias, serta riwayat akar.
 - **3.2:** tujuh gambar Matplotlib dengan nomor gambar dan narasi yang mengikuti angka hasil eksekusi aktif.
 - **3.3:** 22 skenario dengan input, harapan, keluaran aktual dan status. Skenario menggunakan fixture tetap PDF dan masukan batas; parameter aktif studi kasus ditampilkan terpisah pada 3.1. Input yang ditolak dengan benar diberi status LULUS.
 
-Tombol **Cetak / Simpan PDF** membuka dialog cetak browser; pilih Save as PDF untuk menyimpan. Tombol unduhan menyediakan CSV hasil, CSV pengujian dan draf Bab III Markdown. Saat mencetak, sistem menyertakan seluruh status pengujian dan membuka rincian matriks/riwayat. Draf ditulis ke `laporan/03_hasil_pengujian/bab_3.md` dan mengganti versi keluaran sebelumnya; sunting salinan terpisah jika ingin mempertahankan penyuntingan manual.
+- **4.1:** eksperimen toleransi (1e-2 sampai 1e-10 ditambah toleransi aktif), perubahan batas iterasi (1,2,3,5,10,20,40,80 ditambah maksimum aktif), jumlah evaluasi fungsi/turunan, variasi pias beserta estimasi orde Trapezoidal, serta perbandingan galat menurut kelompok masalah. Tiga grafik tambahan memperlihatkan hasil eksperimen.
+- **4.2:** tabel tujuh metode berisi kelebihan, keterbatasan, penggunaan yang sesuai dan kaitan dengan hasil kasus/pengujian.
+
+Tombol **Cetak / Simpan PDF** membuka dialog cetak browser; pilih Save as PDF untuk menyimpan. Tombol unduhan menyediakan CSV hasil, CSV pengujian dan draf Bab III Markdown. Saat mencetak, sistem menyertakan seluruh status pengujian dan membuka rincian matriks/riwayat. Draf ditulis ke `laporan/03_hasil_pengujian/bab_3.md` dan `laporan/04_analisis_galat/bab_4.md` dan mengganti versi keluaran sebelumnya; sunting salinan terpisah jika ingin mempertahankan penyuntingan manual.
 
 Laporan tidak mencampur nilai koefisien Gauss dengan norma residual. Pembanding koefisien Gauss menggunakan solusi langsung NumPy, sedangkan residual disajikan sebagai pemeriksaan tambahan. Narasi tidak menyatakan bahwa interpolasi/regresi telah divalidasi oleh pengukuran lapangan.
+
+Analisis Bab IV memakai parameter aktif studi kasus. Kecepatan konvergensi dibandingkan melalui jumlah iterasi dan evaluasi, bukan waktu CPU. Iterasi aktual dapat lebih kecil dari batas maksimum; hasil yang belum konvergen tetap ditandai. Perbandingan galat dilakukan dalam kelompok masalah/satuan yang sama. Estimasi orde tidak dipaksakan ketika galat sudah dekat pembulatan.
 
 Jika salah satu skenario Bab III gagal, kegagalan ditampilkan dan perintah `--bab3`/`--semua` keluar dengan kode 1. Mode tanpa grafik tetap menghasilkan tabel, pengujian dan Markdown; HTML disimpan di `hasil/bab3/index.html` tanpa tautan gambar yang tidak dibuat.
 

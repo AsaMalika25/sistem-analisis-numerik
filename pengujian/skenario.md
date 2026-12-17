@@ -15,3 +15,5 @@
 Tambahan regresi: jumlah titik harus lebih besar dari derajat, derajat bilangan bulat nonnegatif, dan titik waktu unik memadai. Jika semua y sama, jelaskan definisi R² yang dipilih. Pastikan data masukan Gauss tidak berubah akibat eliminasi in-place.
 
 Untuk tampilan Bab III, `skenario_bab3.py` mengeksekusi 22 skenario dengan rekaman input/harapan/aktual/status. `test_bab3.py` memeriksa konsistensi angka, perubahan parameter, ekspor dan tautan, keamanan HTML, mode tanpa grafik, serta kegagalan yang harus terlihat dan menghasilkan exit code 1. Skenario dashboard dan suite unittest memiliki tujuan/jumlah berbeda.
+
+`test_bab4.py` memeriksa galat dan evaluasi aktual terhadap perubahan toleransi, status batas iterasi, orde Trapezoidal mendekati 2 pada model kuadratik, penanganan model linear/galat pembulatan, parameter aktif dan duplikat pias, pencatatan kesalahan sebagai null, ekspor dan integrasi halaman Bab III/IV.
