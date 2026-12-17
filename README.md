@@ -15,7 +15,7 @@ python main.py
 
 Gunakan Python 3.10 atau lebih baru. Di PowerShell, pilih terminal **Command Prompt** untuk memakai perintah aktivasi CMD di atas. Di Linux/macOS, aktivasi memakai `source .venv/bin/activate`.
 
-Menu 1–7 menjalankan tiap metode; menu 8 menjalankan semuanya dan menyimpan hasil; menu 9 menampilkan data. Tekan Enter untuk menggunakan nilai awal dari PDF. Masukan matriks memakai spasi dan titik desimal. Tidak ada evaluasi kode dari masukan pengguna.
+Menu 1–7 menjalankan tiap metode dan otomatis membuka grafiknya di browser. Menu 8 menjalankan semuanya, menyimpan hasil dan membuka galeri tujuh grafik. Menu 9 menampilkan data. Tekan Enter untuk menggunakan nilai awal dari PDF. Masukan matriks memakai spasi dan titik desimal. Tidak ada evaluasi kode dari masukan pengguna.
 
 Untuk langsung menghitung seluruh studi kasus tanpa menu:
 
@@ -26,13 +26,14 @@ python main.py --semua
 Pilihan tambahan:
 
 ```cmd
+python main.py --semua --tanpa-tampilan
 python main.py --semua --tanpa-grafik
 python main.py --semua --output keluaran
 python main.py --semua --data data
 python pengujian/jalankan_uji.py
 ```
 
-`--data` menerima direktori berisi `pengamatan.csv` dan `parameter.json`. `--output` menerima direktori induk tabel dan grafik. Grafik disimpan ke PNG, bukan dibuka sebagai jendela. Bila proyek diperoleh melalui Download ZIP, unduh kembali versi terbaru agar kode lokal ikut diperbarui; repositori yang dikloning dapat diperbarui dengan `git pull` setelah perubahan lokal diamankan.
+`--data` menerima direktori berisi `pengamatan.csv` dan `parameter.json`. `--output` menerima direktori induk tabel dan grafik. Grafik tampil otomatis pada halaman lokal di browser bawaan, tanpa internet atau pemasangan pustaka GUI tambahan. Klik gambar untuk memperbesar. PNG tetap disimpan; galeri terakhir tersimpan pada `grafik/index.html`. Jika browser gagal terbuka, program menampilkan lokasi HTML agar bisa dibuka manual. `--tanpa-tampilan` menyimpan grafik/HTML tanpa membuka browser, sedangkan `--tanpa-grafik` melewati pembuatan dan tampilan grafik sepenuhnya. Bila proyek diperoleh melalui Download ZIP, unduh kembali versi terbaru agar kode lokal ikut diperbarui; repositori yang dikloning dapat diperbarui dengan `git pull` setelah perubahan lokal diamankan.
 
 ## Hasil studi kasus bawaan
 
@@ -59,7 +60,7 @@ Volume analitik 160/3 liter. Galat Simpson yang sangat kecil berasal dari pembul
 | `kurva_visual.py` | Lagrange, np.polyfit dan visualisasi Matplotlib 300 dpi |
 | `integrasi_galat.py` | Trapezoidal, Simpson 1/3, galat mutlak/relatif/persen |
 | `data/` | Lima pengamatan simulasi dan parameter JSON |
-| `grafik/` | Tujuh PNG: akar, konvergensi, Gauss, interpolasi, regresi, integrasi, galat |
+| `grafik/` | PNG hasil perhitungan dan galeri offline index.html yang terbuka otomatis |
 | `hasil/perhitungan/` | Enam CSV dan metadata model JSON, dihasilkan otomatis |
 | `hasil/pengujian/` | Log unittest aktual |
 | `pengujian/` | Suite otomatis dan pelaksana penyimpanan log |
@@ -71,4 +72,4 @@ Volume analitik 160/3 liter. Galat Simpson yang sangat kecil berasal dari pembul
 
 Jalankan `python pengujian/jalankan_uji.py` untuk menguji nilai acuan, akar di ujung interval, turunan nol, batas iterasi, pivot nol, singularitas, titik duplikat, pias tidak valid, nilai NaN/Inf, ekspor CSV/JSON, menu dan keluaran tujuh grafik. Log disimpan pada `hasil/pengujian/unittest.log`. Alternatif tanpa penyimpanan log: `python -m unittest discover -s pengujian -p "test_*.py" -v`.
 
-Implementasi memakai Gauss manual agar langkah eliminasi dipelajari, Lagrange langsung untuk lima titik, dan np.polyfit untuk kuadrat terkecil. Kompleksitas tercantum dalam `docs/kontrak_fungsi.md`. Pengujian otomatis dilakukan di Linux; petunjuk CMD disediakan untuk penggunaan Windows.
+Implementasi memakai Gauss manual agar langkah eliminasi dipelajari, Lagrange langsung untuk lima titik, dan np.polyfit untuk kuadrat terkecil. Kompleksitas tercantum dalam `docs/kontrak_fungsi.md`. Pengujian otomatis dilakukan di Linux. Pemanggilan browser bawaan diuji memakai mock (termasuk kegagalan dan pilihan tanpa tampilan); pembukaan pada desktop Windows pengguna belum diuji langsung. Petunjuk CMD disediakan untuk Windows.

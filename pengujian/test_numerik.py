@@ -10,14 +10,17 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from contextlib import redirect_stdout
+import io
 
 import matplotlib.pyplot as plt
 import numpy as np
 
 from akar_spl import bisection, eliminasi_gauss, newton_raphson
 from integrasi_galat import hitung_galat, simpson_13, trapezoidal
-from kurva_visual import interpolasi_lagrange, regresi_polinomial
-from main import ROOT, akar_analitik, jalankan_semua, muat_studi_kasus
+from kurva_visual import interpolasi_lagrange, regresi_polinomial, tampilkan_grafik
+from main import ROOT, akar_analitik, jalankan_semua, muat_studi_kasus, main, menu
 
 
 def f(t: float) -> float:
@@ -221,7 +224,7 @@ class AplikasiTest(unittest.TestCase):
             self.assertIn('Kesalahan:', salah.stderr)
 
     def test_menu_pulih_dari_masukan_salah(self) -> None:
-        proses = subprocess.run([sys.executable, str(ROOT / 'main.py')],
+        proses = subprocess.run([sys.executable, str(ROOT / 'main.py'), '--tanpa-grafik'],
                                 input='7\n\n\n5\n9\n0\n', capture_output=True, text=True, timeout=30)
         self.assertEqual(proses.returncode, 0, proses.stderr)
         self.assertIn('harus bilangan bulat genap', proses.stdout)
@@ -231,8 +234,12 @@ class AplikasiTest(unittest.TestCase):
         masukan = '\n'.join(['1', '', '', '', '', '', '2', '', '', '', '',
                              '3', '', '4', '', '5', '', '', '6', '', '', '',
                              '7', '', '', '', '3', 'n', '2', '0 1', '1 1', '2 3', '0']) + '\n'
-        proses = subprocess.run([sys.executable, str(ROOT / 'main.py')], input=masukan,
-                                capture_output=True, text=True, timeout=30)
+        with tempfile.TemporaryDirectory() as tmp:
+            proses = subprocess.run([sys.executable, str(ROOT / 'main.py'), '--tanpa-tampilan', '--output', tmp], input=masukan,
+                                    capture_output=True, text=True, timeout=30)
+            for nama in ['bisection_akar.png', 'newton-raphson_akar.png', 'solusi_gauss.png',
+                         'interpolasi.png', 'regresi.png', 'trapezoidal.png', 'simpson.png', 'index.html']:
+                self.assertTrue((Path(tmp) / 'grafik' / nama).exists(), nama)
         self.assertEqual(proses.returncode, 0, proses.stderr)
         self.assertNotIn('Kesalahan:', proses.stdout)
         for isi in ['3.123105', '15.125000000', '15.230000000', '53.440000000', '53.333333333', '[1. 2.]']:
@@ -249,6 +256,70 @@ class AplikasiTest(unittest.TestCase):
                     self.assertEqual(citra.shape[:2], (1500, 2400))
                     self.assertGreater(float(np.std(citra)), 0.05)
             self.assertEqual(plt.get_fignums(), [])
+
+
+class TampilanTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory(prefix='grafik uji ')
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+        self.gambar = self.folder / 'grafik uji.png'
+        shutil.copyfile(ROOT / 'grafik/akar.png', self.gambar)
+
+    def test_galeri_offline_portabel_dan_judul_aman(self) -> None:
+        with patch('kurva_visual.webbrowser.open') as browser, redirect_stdout(io.StringIO()):
+            halaman = tampilkan_grafik([self.gambar], '<script>alert(1)</script>', buka=False)
+        browser.assert_not_called()
+        teks = halaman.read_text(encoding='utf-8')
+        self.assertIn('src="grafik%20uji.png"', teks)
+        self.assertIn('&lt;script&gt;', teks)
+        self.assertNotIn('<script>', teks)
+        self.assertNotIn(str(self.folder), teks)
+
+    def test_browser_dibuka_dengan_uri_file(self) -> None:
+        with patch('kurva_visual.webbrowser.open', return_value=True) as browser, redirect_stdout(io.StringIO()):
+            halaman = tampilkan_grafik([self.gambar])
+        browser.assert_called_once_with(halaman.as_uri(), new=2)
+
+    def test_browser_gagal_menawarkan_berkas_manual(self) -> None:
+        for respon in [False, OSError('browser tidak tersedia')]:
+            kwargs = {'side_effect': respon} if isinstance(respon, Exception) else {'return_value': respon}
+            keluaran = io.StringIO()
+            with self.subTest(respon=respon), patch('kurva_visual.webbrowser.open', **kwargs), redirect_stdout(keluaran):
+                halaman = tampilkan_grafik([self.gambar])
+            self.assertTrue(halaman.is_file())
+            self.assertIn('Browser belum terbuka', keluaran.getvalue())
+
+    def test_tidak_ada_gambar_bukan_galeri_kosong(self) -> None:
+        with patch('kurva_visual.webbrowser.open') as browser:
+            with self.assertRaises(ValueError):
+                tampilkan_grafik([])
+            with self.assertRaises(FileNotFoundError):
+                tampilkan_grafik([self.folder / 'hilang.png'])
+        browser.assert_not_called()
+
+    def test_cli_semua_membuka_galeri_tujuh_gambar(self) -> None:
+        with patch('kurva_visual.webbrowser.open', return_value=True) as browser, redirect_stdout(io.StringIO()):
+            status = main(['--semua', '--output', str(self.folder)])
+        self.assertEqual(status, 0)
+        browser.assert_called_once()
+        halaman = self.folder / 'grafik/index.html'
+        self.assertEqual(halaman.read_text().count('<img '), 7)
+        browser.assert_called_with(halaman.as_uri(), new=2)
+
+    def test_menu_volume_interval_nol_tetap_menampilkan_grafik(self) -> None:
+        with patch('builtins.input', side_effect=['7', '1', '1', '', '0']), \
+             patch('kurva_visual.webbrowser.open', return_value=True) as browser, redirect_stdout(io.StringIO()):
+            menu(muat_studi_kasus(), self.folder, True)
+        self.assertTrue((self.folder / 'grafik/simpson.png').exists())
+        browser.assert_called_once()
+
+    def test_cli_tanpa_grafik_tidak_membuka_browser(self) -> None:
+        with patch('kurva_visual.webbrowser.open') as browser, redirect_stdout(io.StringIO()):
+            status = main(['--semua', '--tanpa-grafik', '--output', str(self.folder)])
+        self.assertEqual(status, 0)
+        browser.assert_not_called()
+        self.assertFalse((self.folder / 'grafik').exists())
 
 
 if __name__ == '__main__':

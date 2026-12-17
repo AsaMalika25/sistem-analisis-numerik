@@ -35,3 +35,7 @@ Bisection pada PDF berhenti jika fc=0 atau setengah lebar interval < tol. Newton
 Biaya visualisasi mengikuti jumlah titik dan resolusi gambar. Tabel ini menjelaskan kompleksitas asimtotik, bukan hasil benchmark.
 
 Regresi mengembalikan R²=NaN jika seluruh y konstan atau variasinya terlalu kecil untuk terwakili dalam kuadrat floating-point. Integral generik mendukung batas terbalik dan interval nol; menu pengisian tangki membatasi waktu awal <= waktu akhir. Batas singularitas Gauss relatif terhadap skala matriks. `main.py` hanya menerima parameter/data numerik, bukan ekspresi fungsi bebas; fungsi generik tetap dapat dipanggil dari Python.
+
+## Tampilan grafik
+
+`tampilkan_grafik(berkas, judul, buka=True, nama_file=None)` membuat galeri HTML lokal dan mengembalikan Path halaman. Browser hanya dibuka jika buka=True. Gambar harus ada; daftar kosong ditolak. Kegagalan browser memberi petunjuk membuka HTML manual dan tidak menggagalkan hasil perhitungan. Waktu dan ruang pembuatan galeri O(g) terhadap jumlah gambar (nama/judul diasumsikan terbatas); gambar ditautkan, bukan disalin ke HTML. `plot_area_integral(..., metode="simpson")` menampilkan area kurva dan titik Simpson; default tetap pias trapesium.

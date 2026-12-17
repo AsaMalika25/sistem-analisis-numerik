@@ -1,6 +1,6 @@
 # Grafik hasil
 
-Tujuh gambar dihasilkan otomatis oleh `python main.py --semua` atau menu 8. Simpan PNG otomatis 300 dpi, beri judul, legenda, grid, dan satuan sumbu, lalu tutup figur setelah disimpan.
+Tujuh gambar dihasilkan otomatis oleh `python main.py --semua` atau menu 8, lalu galeri `index.html` terbuka di browser bawaan. Menu 1–7 juga membuat dan membuka grafik metode yang dipilih. Klik gambar pada galeri untuk memperbesar. Gunakan `--tanpa-tampilan` untuk menyimpan PNG dan HTML tanpa membuka browser; `--tanpa-grafik` melewati semuanya. Simpan PNG otomatis 300 dpi, beri judul, legenda, grid, dan satuan sumbu, lalu tutup figur setelah disimpan.
 
 | Nama keluaran | Isi |
 | --- | --- |
@@ -13,3 +13,5 @@ Tujuh gambar dihasilkan otomatis oleh `python main.py --semua` atau menu 8. Simp
 | `galat.png` | Galat integrasi terhadap jumlah pias |
 
 Gunakan sumbu waktu (menit) dan debit (liter/menit) sesuai konteks. Pada log-scale, hindari log(0) dan jelaskan penanganan galat nol. Pias trapesium digambar dengan sisi atas linear, bukan persegi panjang.
+
+Tampilan menu individual: Bisection/Newton menyimpan grafik akar dan konvergensi; Gauss menyimpan pemeriksaan Ax dan b; Lagrange/regresi menyimpan kurva sesuai parameter; Trapezoidal/Simpson menyimpan area integral sesuai masukan. Galeri memakai tautan relatif sehingga folder dapat dipindahkan bersama PNG. Setiap eksekusi mengganti index.html dengan grafik perhitungan terakhir, tanpa mencampur gambar lama yang tidak dipilih.

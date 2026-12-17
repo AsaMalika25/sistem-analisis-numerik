@@ -17,10 +17,12 @@ from integrasi_galat import hitung_galat, simpson_13, trapezoidal
 from kurva_visual import (
     interpolasi_lagrange, plot_akar_fungsi, plot_area_integral,
     plot_galat, plot_konvergensi, plot_kurva_data, plot_solusi_gauss,
-    regresi_polinomial,
+    regresi_polinomial, tampilkan_grafik,
 )
 
 ROOT = Path(__file__).resolve().parent
+GRAFIK_SEMUA = ("akar.png", "konvergensi.png", "solusi_gauss.png", "interpolasi.png",
+                "regresi.png", "integrasi.png", "galat.png")
 
 
 @dataclass
@@ -267,8 +269,9 @@ def _vektor(label: str, n: int) -> list[float]:
     return nilai
 
 
-def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool) -> None:
+def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool, buka_grafik: bool = True) -> None:
     p = studi.parameter
+    grafik_dir = tujuan / "grafik"
     while True:
         print("\nSISTEM ANALISIS TANGKI AIR")
         print("1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss")
@@ -279,6 +282,7 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool) -> None:
         if pilihan == "0":
             return
         try:
+            gambar: list[Path] = []
             if pilihan in {"1", "2"}:
                 target = _masukan("Target debit (liter/menit)", p["target_debit_liter_per_menit"])
                 eksak = akar_analitik(studi, target)
@@ -297,6 +301,13 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool) -> None:
                 _dalam_rentang(studi, hasil["akar"])
                 print(f"Akar: {hasil['akar']:.9f} menit; iterasi: {hasil['iterasi']}; konvergen: {hasil['konvergen']}")
                 print(hasil["alasan"], hitung_galat(eksak, hasil["akar"]))
+                if buat_grafik:
+                    nama = "Bisection" if pilihan == "1" else "Newton-Raphson"
+                    gambar = [grafik_dir / f"{nama.lower()}_akar.png", grafik_dir / f"{nama.lower()}_konvergensi.png"]
+                    status = "konvergen" if hasil["konvergen"] else "belum konvergen"
+                    plot_akar_fungsi(fungsi, hasil["akar"], studi.rentang, f"{nama}: target {target:g} L/menit ({status})", gambar[0])
+                    plot_konvergensi({nama: (hasil["riwayat"], 3 if pilihan == "1" else 4)}, eksak,
+                                     f"Konvergensi {nama} ({status})", gambar[1])
             elif pilihan == "3":
                 if input("Gunakan matriks kalibrasi studi kasus? [Y/n]: ").strip().lower() == "n":
                     n = _masukan("Ukuran matriks", 3, int)
@@ -308,6 +319,9 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool) -> None:
                     A, b = studi.A, studi.b
                 solusi = eliminasi_gauss(A, b)
                 print("Solusi:", solusi, "| Norma residual:", np.linalg.norm(A @ solusi - b))
+                if buat_grafik:
+                    gambar = [grafik_dir / "solusi_gauss.png"]
+                    plot_solusi_gauss(A, b, solusi, gambar[0])
             elif pilihan in {"4", "5"}:
                 t = _masukan("Waktu evaluasi (menit)", p["waktu_evaluasi_menit"])
                 _dalam_rentang(studi, t)
@@ -320,6 +334,18 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool) -> None:
                     print("Koefisien:", reg["koefisien"], "| R²:", reg["r2"])
                 print(f"Debit: {nilai:.9f} liter/menit", hitung_galat(float(studi.model(t)), nilai))
                 print("Pembanding: model kalibrasi simulasi.")
+                if buat_grafik:
+                    grid = np.linspace(*studi.rentang, 400)
+                    if pilihan == "4":
+                        nama = "Interpolasi Lagrange"
+                        kurva = interpolasi_lagrange(studi.waktu, studi.debit, grid)
+                        gambar = [grafik_dir / "interpolasi.png"]
+                    else:
+                        nama = f"Regresi derajat {derajat}"
+                        kurva = reg["model"](grid)
+                        gambar = [grafik_dir / "regresi.png"]
+                    plot_kurva_data(studi.waktu, studi.debit, grid, kurva, nama,
+                                   f"{nama}: Q({t:g}) = {nilai:.6g} L/menit", gambar[0], studi.model)
             elif pilihan in {"6", "7"}:
                 lo, hi = studi.rentang
                 a = _masukan("Waktu awal (menit)", lo)
@@ -333,12 +359,19 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool) -> None:
                 antiturunan = np.polyint(studi.model)
                 eksak = float(antiturunan(b) - antiturunan(a))
                 print(f"Volume: {hasil['hasil']:.9f} liter", hitung_galat(eksak, hasil["hasil"]))
+                if buat_grafik:
+                    nama = "Trapezoidal" if pilihan == "6" else "Simpson 1/3"
+                    gambar = [grafik_dir / ("trapezoidal.png" if pilihan == "6" else "simpson.png")]
+                    plot_area_integral(studi.model, a, b, hasil["x"], hasil["y"],
+                                       f"{nama}: volume {hasil['hasil']:.6g} liter (n={n})", gambar[0],
+                                       metode="trapezoidal" if pilihan == "6" else "simpson")
             elif pilihan == "8":
                 hasil = jalankan_semua(studi, tujuan, buat_grafik)
                 tampilkan_ringkasan(hasil)
                 print(f"Tabel tersimpan: {tujuan / 'hasil/perhitungan'}")
                 if buat_grafik:
                     print(f"Grafik tersimpan: {tujuan / 'grafik'}")
+                    gambar = [grafik_dir / nama for nama in GRAFIK_SEMUA]
             elif pilihan == "9":
                 print("Waktu (menit) | Debit (liter/menit)")
                 for t, q in zip(studi.waktu, studi.debit):
@@ -347,6 +380,8 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool) -> None:
                 print("Asumsi:", "; ".join(p.get("asumsi", [])))
             else:
                 print("Pilih angka 0–9.")
+            if gambar:
+                tampilkan_grafik(gambar, buka=buka_grafik)
         except (ValueError, ZeroDivisionError, np.linalg.LinAlgError, OSError, OverflowError) as exc:
             print(f"Kesalahan: {exc}")
 
@@ -355,6 +390,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Analisis numerik debit dan volume pengisian tangki air.")
     parser.add_argument("--semua", action="store_true", help="Jalankan semua metode tanpa menu interaktif.")
     parser.add_argument("--tanpa-grafik", action="store_true", help="Hitung dan ekspor tabel tanpa membuat PNG.")
+    parser.add_argument("--tanpa-tampilan", action="store_true", help="Simpan PNG dan galeri HTML tanpa membuka browser.")
     parser.add_argument("--data", type=Path, default=ROOT / "data", help="Folder CSV pengamatan dan JSON parameter.")
     parser.add_argument("--output", type=Path, default=ROOT, help="Folder induk hasil/ dan grafik/.")
     args = parser.parse_args(argv)
@@ -367,8 +403,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Tabel tersimpan: {tujuan / 'hasil/perhitungan'}")
             if not args.tanpa_grafik:
                 print(f"Grafik tersimpan: {tujuan / 'grafik'}")
+                tampilkan_grafik([tujuan / "grafik" / nama for nama in GRAFIK_SEMUA], buka=not args.tanpa_tampilan)
         else:
-            menu(studi, tujuan, not args.tanpa_grafik)
+            menu(studi, tujuan, not args.tanpa_grafik, not args.tanpa_tampilan)
     except (ValueError, KeyError, TypeError, ZeroDivisionError, np.linalg.LinAlgError, OSError, OverflowError) as exc:
         print(f"Kesalahan: {exc}", file=sys.stderr)
         return 1

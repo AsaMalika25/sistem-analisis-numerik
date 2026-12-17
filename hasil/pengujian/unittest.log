@@ -1,4 +1,4 @@
-Waktu WIB: 2026-12-17T18:45:50+07:00
+Waktu WIB: 2026-12-17T18:57:44+07:00
 Python: 3.12.16
 Sistem: Linux
 NumPy: 2.3.5
@@ -32,8 +32,15 @@ test_data_tidak_valid (test_numerik.KurvaTest.test_data_tidak_valid) ... ok
 test_derajat_regresi_dan_r2_konstan (test_numerik.KurvaTest.test_derajat_regresi_dan_r2_konstan) ... ok
 test_lagrange_pdf_dan_titik_asli (test_numerik.KurvaTest.test_lagrange_pdf_dan_titik_asli) ... ok
 test_regresi_pdf (test_numerik.KurvaTest.test_regresi_pdf) ... ok
+test_browser_dibuka_dengan_uri_file (test_numerik.TampilanTest.test_browser_dibuka_dengan_uri_file) ... ok
+test_browser_gagal_menawarkan_berkas_manual (test_numerik.TampilanTest.test_browser_gagal_menawarkan_berkas_manual) ... ok
+test_cli_semua_membuka_galeri_tujuh_gambar (test_numerik.TampilanTest.test_cli_semua_membuka_galeri_tujuh_gambar) ... ok
+test_cli_tanpa_grafik_tidak_membuka_browser (test_numerik.TampilanTest.test_cli_tanpa_grafik_tidak_membuka_browser) ... ok
+test_galeri_offline_portabel_dan_judul_aman (test_numerik.TampilanTest.test_galeri_offline_portabel_dan_judul_aman) ... ok
+test_menu_volume_interval_nol_tetap_menampilkan_grafik (test_numerik.TampilanTest.test_menu_volume_interval_nol_tetap_menampilkan_grafik) ... ok
+test_tidak_ada_gambar_bukan_galeri_kosong (test_numerik.TampilanTest.test_tidak_ada_gambar_bukan_galeri_kosong) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 3.873s
+Ran 34 tests in 8.018s
 
 OK

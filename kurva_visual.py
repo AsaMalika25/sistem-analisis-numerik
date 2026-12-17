@@ -2,11 +2,15 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from html import escape
+import os
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
+import webbrowser
 
 import matplotlib
-matplotlib.use("Agg")  # Keluaran berupa berkas; tetap berjalan tanpa layar/GUI.
+matplotlib.use("Agg")  # Render PNG; galeri lokal dibuka memakai browser bawaan.
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -107,6 +111,8 @@ def plot_konvergensi(
         if len(tabel):
             galat = np.abs(tabel[:, kolom] - akar_eksak)
             ax.semilogy(tabel[:, 0], np.maximum(galat, 1e-16), "o-", markersize=4, label=nama)
+        else:
+            ax.semilogy([0], [1e-16], "o", label=f"{nama}: akar ditemukan sebelum iterasi")
     _simpan(fig, ax, nama_file)
 
 
@@ -129,15 +135,21 @@ def plot_kurva_data(
 
 def plot_area_integral(
     f: Callable, a: float, b: float, x_pias: Data, y_pias: Data,
-    judul: str, nama_file: str | Path,
+    judul: str, nama_file: str | Path, metode: str = "trapezoidal",
 ) -> None:
     grid = np.linspace(a, b, 400)
     kurva = _evaluasi(f, grid)
+    if a == b:
+        x_pias, y_pias = [a], [float(f(a))]
     x, y = _data(x_pias, y_pias)
     fig, ax = _figur(judul)
     ax.plot(grid, kurva, label="Model debit", linewidth=2)
-    ax.fill_between(x, y, alpha=0.25, label="Pias trapesium")
-    ax.plot(x, y, "o-", markersize=3, label="Titik dan sisi atas pias")
+    if metode == "simpson":
+        ax.fill_between(grid, kurva, alpha=0.25, label="Area integral (Simpson 1/3)")
+        ax.plot(x, y, "o", markersize=3, label="Titik pias Simpson")
+    else:
+        ax.fill_between(x, y, alpha=0.25, label="Pias trapesium")
+        ax.plot(x, y, "o-", markersize=3, label="Titik dan sisi atas pias")
     ax.vlines(x, 0, y, colors="gray", linewidth=0.6)
     ax.set_ylim(bottom=0)
     _simpan(fig, ax, nama_file)
@@ -151,9 +163,72 @@ def plot_galat(jumlah_pias: Data, galat_trapezoidal: Data, galat_simpson: Data, 
 
 
 def plot_solusi_gauss(A: np.ndarray, b: np.ndarray, solusi: np.ndarray, nama_file: str | Path) -> None:
-    fig, ax = _figur("Pemeriksaan solusi Eliminasi Gauss", "Persamaan ke-", "Debit (liter/menit)")
+    fig, ax = _figur("Pemeriksaan solusi Eliminasi Gauss", "Persamaan ke-", "Nilai ruas kanan")
     baris = np.arange(1, len(b) + 1)
     ax.bar(baris - 0.18, b, 0.36, label="Ruas kanan b")
     ax.bar(baris + 0.18, A @ solusi, 0.36, label="Hasil Ax")
     ax.set_xticks(baris)
     _simpan(fig, ax, nama_file)
+
+
+def tampilkan_grafik(
+    berkas: Sequence[Path], judul: str = "Grafik Analisis Tangki Air", *,
+    buka: bool = True, nama_file: Path | None = None,
+) -> Path:
+    """Buat galeri HTML offline dan buka lewat browser; tidak memerlukan GUI Python.
+
+    Pembukaan browser gagal tidak menghapus PNG/HTML atau menggagalkan hitungan.
+    Tautan relatif menjaga galeri tetap dapat dipindahkan bersama folder grafik.
+    """
+    gambar = [Path(p).resolve() for p in berkas]
+    if not gambar:
+        raise ValueError("Minimal satu gambar diperlukan untuk tampilan grafik.")
+    for p in gambar:
+        if not p.is_file():
+            raise FileNotFoundError(f"Gambar tidak ditemukan: {p}")
+    halaman = Path(nama_file).resolve() if nama_file else gambar[0].parent / "index.html"
+    halaman.parent.mkdir(parents=True, exist_ok=True)
+    kartu = []
+    for nomor, p in enumerate(gambar, 1):
+        sumber = escape(quote(os.path.relpath(p, halaman.parent).replace(os.sep, "/"), safe="/"), quote=True)
+        label = escape(p.stem.replace("_", " ").title())
+        kartu.append(
+            f'<article><h2><span>{nomor:02}</span> {label}</h2>'
+            f'<a href="{sumber}" target="_blank" rel="noopener" aria-label="Perbesar {label}">'
+            f'<img src="{sumber}" alt="{label}"></a>'
+            '<p>Klik gambar untuk memperbesar.</p></article>'
+        )
+    dokumen = '''<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JUDUL</title><style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f0f4f8; color: #172d43; }
+header { padding: 36px max(24px, calc((100% - 1400px)/2)); background: #102e46; color: white; }
+header p { color: #c5dfed; line-height: 1.6; }
+h1 { font-size: clamp(24px, 4vw, 36px); margin: 10px 0; }
+small { text-transform: uppercase; letter-spacing: 2px; color: #83dacf; }
+main { max-width: 1448px; padding: 24px; margin: auto; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,560px),1fr)); gap: 24px; }
+article { background: white; border: 1px solid #d9e3eb; border-radius: 14px; overflow: hidden; }
+h2 { font-size: 18px; margin: 0; padding: 20px 24px 8px; }
+h2 span { color: #237f90; margin-right: 8px; }
+img { display: block; width: 100%; height: auto; }
+article p { color: #526d7e; font-size: 13px; padding: 0 24px 12px; }
+a:focus-visible { outline: 3px solid #147d92; outline-offset: -3px; display: block; }
+footer { max-width: 1400px; padding: 0 24px 32px; margin: auto; color: #526d7e; font-size: 13px; }
+</style></head><body><header><small>Komputasi Numerik</small><h1>JUDUL</h1>
+<p>Visualisasi hasil perhitungan debit dan volume pengisian tangki air.</p>
+</header><main>KARTU</main><footer>Data simulasi akademik. Grafik PNG tetap tersimpan pada folder yang sama.</footer></body></html>'''
+    dokumen = dokumen.replace("JUDUL", escape(judul)).replace("KARTU", "\n".join(kartu))
+    halaman.write_text(dokumen, encoding="utf-8")
+    print(f"Tampilan grafik: {halaman}")
+    if buka:
+        try:
+            diterima = webbrowser.open(halaman.as_uri(), new=2)
+        except (OSError, webbrowser.Error):
+            diterima = False
+        if diterima:
+            print("Tampilan grafik dibuka di browser.")
+        else:
+            print("Browser belum terbuka. Buka berkas HTML di atas untuk melihat grafik.")
+    return halaman
