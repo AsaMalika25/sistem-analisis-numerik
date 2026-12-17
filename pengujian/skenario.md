@@ -1,0 +1,15 @@
+# Rencana pengujian
+
+**Status: belum dijalankan; algoritma masih berupa kerangka.** Implementasikan pengujian otomatis setelah fungsi tersedia. Gunakan toleransi numerik (`isclose`/`allclose`), bukan kesamaan float mentah.
+
+| Kelompok | Masukan / kondisi | Hasil yang diharapkan |
+| --- | --- | --- |
+| Normal terpadu | Data CSV; f(t)=t²+2t−16; [3,4]; x0=3; tol=1e-6 | Bisection mendekati √17−1 (20 iterasi sesuai syarat berhenti PDF); Newton mendekati akar yang sama (~3 iterasi); status konvergen |
+| Normal terpadu | Gauss titik 0,2,4; Lagrange dan regresi seluruh data | Koefisien Gauss [1,2,4], residual mendekati nol; P(2,5)=15,125; regresi [1.0, 1.96, 4.08] dalam urutan a,b,c; prediksi 15,23; R²≈0,99982669 |
+| Normal terpadu | Integrasi Q pada [0,4], n=10 dan n=2,4,20,100 | Trapezoidal n=10: 53,44 L; Simpson ≈160/3 L; galat Trapezoidal turun sebanding 1/n² |
+| Batas akar | Bisection [0,2]; akar tepat di ujung; tol≤0; max_iter≤0; batas iterasi habis | Interval tanpa perubahan tanda ditolak; akar ujung diterima; parameter tidak valid ditolak; kegagalan konvergensi dilaporkan |
+| Batas Newton | x0=−1; fungsi/turunan NaN/Inf | Turunan nol ditolak dengan ZeroDivisionError; nilai tidak hingga ditolak; tidak menampilkan akar seolah sudah konvergen |
+| Batas SPL dan data | Matriks singular, dimensi salah, pivot pertama nol; titik Lagrange duplikat; panjang x/y berbeda | Singular ditolak dengan LinAlgError; bentuk/titik tidak valid ditolak dengan ValueError; pivot nol yang masih dapat ditukar berhasil diselesaikan |
+| Batas integrasi dan galat | Simpson n=5; n=0; n pecahan; eksak=0; masukan NaN | Pias tidak valid ditolak; galat relatif/persen untuk eksak nol menjadi NaN; masukan tidak hingga ditolak |
+
+Tambahan regresi: jumlah titik harus lebih besar dari derajat, derajat bilangan bulat nonnegatif, dan titik waktu unik memadai. Jika semua y sama, jelaskan definisi R² yang dipilih. Pastikan data masukan Gauss tidak berubah akibat eliminasi in-place.

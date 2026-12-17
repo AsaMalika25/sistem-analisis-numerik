@@ -1,0 +1,35 @@
+{
+  "rentang_waktu_menit": [
+    0,
+    4
+  ],
+  "target_debit_liter_per_menit": 20,
+  "titik_kalibrasi_menit": [
+    0,
+    2,
+    4
+  ],
+  "interval_bisection_menit": [
+    3,
+    4
+  ],
+  "tebakan_awal_newton_menit": 3,
+  "toleransi": 1e-06,
+  "maksimum_iterasi": 100,
+  "waktu_evaluasi_menit": 2.5,
+  "derajat_regresi": 2,
+  "jumlah_pias": 10,
+  "variasi_pias": [
+    2,
+    4,
+    10,
+    20,
+    100
+  ],
+  "asumsi": [
+    "Data simulasi akademik",
+    "Kapasitas tangki memadai",
+    "Tidak ada aliran keluar",
+    "Model hanya pada 0–4 menit"
+  ]
+}

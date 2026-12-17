@@ -1,0 +1,33 @@
+# Kontrak fungsi yang akan diimplementasikan
+
+**Status: rancangan API; semua fungsi algoritma dan plotting masih NotImplementedError.** Pertahankan empat modul sesuai PDF. Validasi masukan numerik hingga, dimensi, toleransi positif, dan jumlah iterasi/pias bilangan bulat positif. Jangan menggunakan `eval` mentah untuk menerima fungsi dari CLI.
+
+| Modul / fungsi | Keluaran yang disepakati | Kondisi penting |
+| --- | --- | --- |
+| akar_spl.bisection(f,a,b,tol,max_iter) | dict akar, iterasi, riwayat, konvergen | f kontinu; a<b; akar ujung ditangani; tanda berlawanan; gagal konvergen dilaporkan |
+| akar_spl.newton_raphson(f,df,x0,tol,max_iter) | dict akar, iterasi, riwayat, konvergen | Turunan mendekati nol: ZeroDivisionError; langkah/nilai tidak hingga ditolak |
+| akar_spl.eliminasi_gauss(A,b) | ndarray solusi | A persegi tidak kosong, b sesuai, partial pivoting; singular: np.linalg.LinAlgError |
+| kurva_visual.interpolasi_lagrange(x_data,y_data,x_eval) | float atau ndarray sesuai x_eval | x/y satu dimensi, panjang sama, tidak kosong, x unik |
+| kurva_visual.regresi_polinomial(x_data,y_data,derajat) | dict koefisien, model, r2 | np.polyfit; jumlah titik > derajat; koefisien urutan pangkat turun |
+| integrasi_galat.trapezoidal(f,a,b,n) | dict hasil, x, y, n, h | n bulat >=1; fungsi dapat dievaluasi pada seluruh pias |
+| integrasi_galat.simpson_13(f,a,b,n) | dict hasil, x, y, n, h | n bulat genap >=2 |
+| integrasi_galat.hitung_galat(eksak,numerik) | dict galat_mutlak, galat_relatif, galat_persen | Jika eksak=0, relatif dan persen NaN |
+| kurva_visual.plot_* | None; berkas PNG | Buat parent folder jika belum ada, simpan 300 dpi dan tutup figur |
+
+Riwayat Bisection: baris `(iterasi, a, b, c, fc, galat_perkiraan)`. Riwayat Newton: `(iterasi, x, fx, dfx, x_baru, galat_perkiraan)`. Untuk grafik galat aktual, ambil c (kolom 3) atau x_baru (kolom 4) dan bandingkan dengan akar analitik; galat_perkiraan adalah ukuran yang berbeda. Gunakan riwayat kosong berbentuk (0,6) jika akar ditemukan sebelum iterasi.
+
+Bisection pada PDF berhenti jika fc=0 atau setengah lebar interval < tol. Newton memakai selisih langkah < tol atau residual sangat kecil. Penambahan `konvergen` adalah penyempurnaan kontrak agar hasil yang mencapai batas iterasi tidak disalahartikan sebagai solusi yang sudah memenuhi toleransi. Setiap hasil dari model harus ditafsirkan hanya pada rentang waktu 0–4 menit.
+
+## Kompleksitas yang diharapkan setelah implementasi
+
+| Metode | Waktu | Ruang tambahan |
+| --- | --- | --- |
+| Bisection | O(k), k=O(log((b−a)/tol)) | O(k), menyimpan riwayat |
+| Newton-Raphson | O(k), evaluasi fungsi diasumsikan O(1) | O(k), riwayat |
+| Eliminasi Gauss | O(m³), m ukuran matriks | O(m²), matriks augmented |
+| Lagrange langsung | O(m²p), m titik, p evaluasi | O(m+p), tanpa tabel basis penuh |
+| Regresi polinomial | O(md²+d³), m titik, d derajat, pendekatan least squares padat | O(md+d²) |
+| Trapezoidal / Simpson | O(n), n pias | O(n), menyimpan x dan y |
+| Hitung galat | O(1) | O(1) |
+
+Biaya visualisasi mengikuti jumlah titik dan resolusi gambar. Tabel ini menjelaskan target algoritma, bukan pengukuran performa kerangka.
