@@ -9,14 +9,21 @@ const TangkiExport = (() => {
   function rows(result, key) {
     if (key !== 'semua') {
       if (!Array.isArray(result[key])) throw new Error('Tabel ekspor tidak ditemukan.');
+      if(result.mode==='umum'){
+        return result[key].map(r=>key==='pengamatan'?{
+          studi:result.judul,x:r.waktu,y:r.debit,kalibrasi:r.kalibrasi,...result.identitas
+        }:{studi:result.judul,...r});
+      }
       return result[key];
     }
     const names = ['pengamatan', 'hasil', 'validasi', 'variasi_pias', 'eksperimen_toleransi', 'eksperimen_iterasi', 'perbandingan'];
-    return [...names.flatMap(name => result[name].map(r => ({
+    return [...names.flatMap(name => rows(result,name).map(r => ({
       tabel: name, ...r
     }
     ))), {
-      tabel: 'parameter', ...result.parameter
+      tabel: 'parameter', studi:result.judul, ...result.parameter
+    }, {
+      tabel:'identitas',studi:result.judul,mode:result.mode||'tangki',...result.identitas
     }
     ];
   }

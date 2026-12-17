@@ -106,4 +106,22 @@ O((d+1)³) waktu dan O((d+1)²) ruang secara umum.
 
 Jalankan `python -m unittest pengujian.test_studi_umum -v` atau suite lengkap
 `python pengujian/jalankan_uji.py`. Grafik studi umum memakai PNG/HTML statis;
-animasi browser `--web` tetap berada pada mode khusus tangki air.
+animasi browser `--web` juga dapat memakai studi umum.
+
+## Penghubung dengan web
+
+Gunakan `python main.py --studi-baru --web` untuk mengisi studi lewat terminal lalu
+membukanya di browser. `python main.py --studi data/studi_suhu.json --web` memilih
+JSON tertentu. Tanpa pilihan itu, `--web` memuat snapshot studi terakhir jika ada.
+
+Studi umum yang diterima menu atau dijalankan memperbarui
+`hasil/studi_kasus/aktif.json` dengan penulisan sementara dan penggantian atomik.
+Server menyajikan payload valid melalui `/api/study`, dengan SHA-256 sebagai revisi.
+Web memeriksa revisi sekitar setiap 3 detik dan menghitung ulang kasus baru.
+Jika form sedang disunting atau perhitungan berlangsung, studi ditawarkan melalui
+tombol penerapan agar draft tetap ada. Respons lama tidak boleh mengganti input baru.
+
+Server dan CLI harus memakai direktori `--output` yang sama. Hasil ekspor dan
+Matplotlib CLI tetap tersedia di folder per run; mode web menyediakan grafik SVG
+animasi dan CSV/PDF dari hasil aktif. Impor JSON dan mode studi umum tersedia
+langsung di form, termasuk nama/satuan besaran dan titik kalibrasi sesuai derajat.

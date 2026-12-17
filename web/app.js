@@ -1,9 +1,10 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
-const fields = ['target','evaluasi','batas_bawah','batas_atas','tebakan_awal','toleransi','maksimum_iterasi','pias','derajat'];
+const fields = ['target','evaluasi','batas_bawah','batas_atas','tebakan_awal','toleransi','maksimum_iterasi','pias','derajat','derajat_model'];
+const identityFields = ['label_x','satuan_x','label_y','satuan_y','satuan_integral'];
 const state = {
-  result:null,dirty:true,busy:false,request:0,abort:null,charts:[],progress:0,playing:false,raf:0,last:0,source:'Data contoh bawaan'
+  result:null,dirty:true,busy:false,request:0,abort:null,charts:[],progress:0,playing:false,raf:0,last:0,source:'Data contoh bawaan',activeRevision:null,pendingStudy:null,pollBusy:false,pollRequest:0
 }
 ;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -54,21 +55,49 @@ function observations(){
   }
   ));
 }
+function identity(data=null){
+  const umum=data?data.mode==='umum':$('study-mode').value==='umum';
+  return umum?(data?data.identitas:Object.fromEntries(identityFields.map(k=>[k,$(k).value]))):{
+    label_x:'Waktu',satuan_x:'menit',label_y:'Debit',satuan_y:'L/menit',satuan_integral:'liter'
+  };
+}
+function syncLabels(){
+  const umum=$('study-mode').value==='umum',m=identity();
+  $('identity-fields').hidden=!umum;
+  $('model-degree-label').hidden=!umum;
+  $('column-x').textContent=`${m.label_x} (${m.satuan_x})`;
+  $('column-y').textContent=`${m.label_y} (${m.satuan_y})`;
+  $('target-label').textContent=`Target ${m.label_y} (${m.satuan_y})`;
+  $('evaluation-label').textContent=`${m.label_x} evaluasi (${m.satuan_x})`;
+  $('lower-label').textContent=`Batas bawah akar (${m.satuan_x})`;
+  $('upper-label').textContent=`Batas atas akar (${m.satuan_x})`;
+  $('input-description').textContent=umum?'Masukkan 3–30 titik x unik. Nilai x/y dapat negatif. Model polinomial dibentuk dari titik kalibrasi pilihan Anda.':'Waktu dalam menit, debit dalam liter/menit. Gunakan 3–30 waktu unik; debit tidak negatif.';
+  $('calibration-help').textContent=umum?'Jumlah titik kalibrasi = derajat model + 1. Interpolasi/regresi memakai seluruh data.':'Model debit kuadratik dihitung dari tiga titik. Interpolasi dan regresi memakai seluruh data.';
+  $('observation-rows').querySelectorAll('input').forEach(inp=>inp.setAttribute('aria-label',inp.dataset.field==='waktu'?m.label_x:m.label_y));
+}
 function calibration(reset=false){
   const rows=observations();
+  const umum=$('study-mode').value==='umum';
+  const degree=num($('derajat_model').value);
+  const count=umum&&Number.isInteger(degree)&&degree>=0&&degree<=5?degree+1:3;
+  const oldValues=Array.from($('calibration-fields').querySelectorAll('select')).map(s=>s.value);
+  $('calibration-fields').replaceChildren();
   for(let k=0;
-  k<3;
+  k<count;
   k++){
-    const select=$('cal-'+k),old=select.value;
-    select.replaceChildren();
+    const label=node('label','Titik kalibrasi '+(k+1)),select=node('select'),old=oldValues[k];
+    select.id='cal-'+k;
+    label.append(select);
+    $('calibration-fields').append(label);
+    select.addEventListener('change',markDirty);
     rows.forEach((r,i)=>{
-      const o=node('option',`${i+1}: t=${r.waktu || '?'} · Q=${r.debit || '?'}`);
+      const o=node('option',`${i+1}: x=${r.waktu || '?'} · y=${r.debit || '?'}`);
       o.value=i;
       select.append(o);
     }
     );
-    const defaults=[0,Math.floor(rows.length/2),rows.length-1];
-    select.value=(!reset&&old!==''&&Number(old)<rows.length)?old:String(defaults[k]);
+    const selected=count===1?0:Math.round(k*(rows.length-1)/(count-1));
+    select.value=(!reset&&old!==undefined&&old!==''&&Number(old)<rows.length)?old:String(selected);
   }
   document.querySelectorAll('.delete-row').forEach(b=>b.disabled=rows.length<=3);
   $('add-row').disabled=rows.length>=30;
@@ -108,10 +137,11 @@ function drawRows(rows){
   }
   );
   calibration(true);
+  syncLabels();
 }
 function autoParameters(){
   const rows=observations(),x=rows.map(r=>num(r.waktu)),q=rows.map(r=>num(r.debit));
-  if(x.some(v=>!Number.isFinite(v))||q.some(v=>!Number.isFinite(v)))return error('Isi semua waktu dan debit dengan angka sebelum menyesuaikan parameter.');
+  if(x.some(v=>!Number.isFinite(v))||q.some(v=>!Number.isFinite(v)))return error('Isi semua nilai x dan y dengan angka sebelum menyesuaikan parameter.');
   const lo=Math.min(...x),hi=Math.max(...x);
   $('batas_bawah').value=lo;
   $('batas_atas').value=hi;
@@ -124,22 +154,26 @@ function autoParameters(){
   markDirty();
 }
 function populate(data,source){
-  drawRows(data.pengamatan);
+  $('study-mode').value=data.mode==='umum'?'umum':'tangki';
+  identityFields.forEach(k=>{if(data.identitas?.[k]!==undefined)$(k).value=data.identitas[k];});
+  $('derajat_model').value=data.parameter?.derajat_model??2;
   $('analysis-title').value=data.judul||'Hasil dan Analisis Numerik';
   if(data.parameter){
     fields.forEach(k=>{
       if(data.parameter[k]!==undefined)$(k).value=data.parameter[k];
     }
     );
-    if(data.parameter.kalibrasi)data.parameter.kalibrasi.forEach((v,i)=>$('cal-'+i).value=v);
   }
+  drawRows(data.pengamatan);
+  if(data.parameter?.kalibrasi)data.parameter.kalibrasi.forEach((v,i)=>{if($('cal-'+i))$('cal-'+i).value=v;});
+  syncLabels();
   markDirty();
   state.source=source;
   $('source-hint').textContent=source;
 }
 function payload(){
   return {
-    judul:$('analysis-title').value,pengamatan:observations(),parameter:Object.fromEntries([...fields.map(k=>[k,$(k).value]),['kalibrasi',[0,1,2].map(i=>Number($('cal-'+i).value))]])
+    mode:$('study-mode').value,identitas:identity(),judul:$('analysis-title').value,pengamatan:observations(),parameter:Object.fromEntries([...fields.map(k=>[k,$(k).value]),['kalibrasi',Array.from($('calibration-fields').querySelectorAll('select')).map(s=>Number(s.value))]])
   }
   ;
 }
@@ -176,12 +210,13 @@ async function calculate(){
     }
     );
     if(id!==state.request)return;
-    state.result=data;
     state.dirty=false;
-    state.busy=false;
     render(data);
+    state.result=data;
+    state.busy=false;
     try{
       localStorage.setItem('tangki-input-v1',JSON.stringify(payload()));
+      localStorage.setItem('tangki-study-revision-v1',state.activeRevision||'');
     }
     catch{
     }
@@ -193,6 +228,7 @@ async function calculate(){
   }
   catch(e){
     if(e.name!=='AbortError'&&id===state.request){
+      state.dirty=true;
       error(e.message);
       $('compute-status').className='';
       $('compute-status').textContent='Belum ada hasil baru. Periksa input di atas.';
@@ -237,16 +273,18 @@ function table(target,columns,rows){
   $(target).replaceChildren(wrap);
 }
 function render(r){
+  const m=identity(r),sx=m.satuan_x,sy=m.satuan_y,si=m.satuan_integral;
   $('results').hidden=false;
   $('empty-message').hidden=true;
   $('page-title').textContent=r.judul;
   document.title=r.judul;
-  $('page-subtitle').textContent=`Analisis ${r.pengamatan.length} pengamatan pada rentang ${fmt(r.rentang[0])}–${fmt(r.rentang[1])} menit, berdasarkan data input dan parameter aktif Anda.`;
-  $('summary-chips').replaceChildren(...[`${r.pengamatan.length} titik pengamatan`,`Target ${fmt(r.parameter.target)} L/menit`,`Integral model ${fmt(r.volume)} liter`].map(t=>node('span',t)));
+  $('page-category').textContent=r.mode==='umum'?'KOMPUTASI NUMERIK · STUDI KASUS':'KOMPUTASI NUMERIK · ANALISIS TANGKI AIR';
+  $('page-subtitle').textContent=`Analisis ${m.label_y} terhadap ${m.label_x}: ${r.pengamatan.length} pengamatan pada rentang ${fmt(r.rentang[0])}–${fmt(r.rentang[1])} ${sx}, berdasarkan data dan parameter aktif Anda.`;
+  $('summary-chips').replaceChildren(...[`${r.pengamatan.length} titik pengamatan`,`Target ${fmt(r.parameter.target)} ${sy}`,`Integral model ${fmt(r.volume)} ${si}`].map(t=>node('span',t)));
   $('result-intro').textContent=r.sumber;
-  $('model-label').textContent=r.model+' · Q dalam L/menit, t dalam menit';
+  $('model-label').textContent=r.model+` · ${m.label_y} dalam ${sy}, ${m.label_x} dalam ${sx}`;
   $('warnings').replaceChildren(...r.peringatan.map(t=>node('p',t,'warning')));
-  table('input-table',[['waktu','Waktu (menit)'],['debit','Debit (L/menit)'],['pilihan','Kalibrasi model']],r.pengamatan.map(p=>({
+  table('input-table',[['waktu',`${m.label_x} (${sx})`],['debit',`${m.label_y} (${sy})`],['pilihan','Kalibrasi model']],r.pengamatan.map(p=>({
     ...p,pilihan:p.kalibrasi?'Ya':'—'
   }
   )));
@@ -256,9 +294,9 @@ function render(r){
   )));
   table('result-table',[['metode','Metode'],['input','Input'],['hasil','Hasil numerik'],['pembanding','Pembanding'],['galat_mutlak','Galat mutlak / residual'],['satuan','Satuan'],['iterasi','Iterasi'],['pias','Pias'],['status','Status'],['pesan','Keterangan']],r.hasil);
   table('validation-table',[['pemeriksaan','Pemeriksaan'],['hasil','Hasil aktual'],['status','Status']],r.validasi);
-  table('tolerance-table',[['metode','Metode'],['toleransi','Toleransi'],['akar','Akar (menit)'],['galat_mutlak','Galat mutlak (menit)'],['iterasi','Iterasi'],['status','Status'],['pesan','Keterangan']],r.eksperimen_toleransi);
-  table('iteration-table',[['metode','Metode'],['batas_iterasi','Batas iterasi'],['iterasi','Iterasi aktual'],['galat_mutlak','Galat mutlak (menit)'],['evaluasi_f','Evaluasi f'],['evaluasi_df','Evaluasi turunan'],['status','Status']],r.eksperimen_iterasi);
-  table('integration-table',[['pias','Pias'],['trapezoidal','Trapezoidal (L)'],['simpson','Simpson (L)'],['galat_trapezoidal','Galat Trapezoidal (L)'],['galat_simpson','Galat Simpson (L)']],r.variasi_pias);
+  table('tolerance-table',[['metode','Metode'],['toleransi','Toleransi'],['akar',`Akar (${sx})`],['galat_mutlak',`Galat mutlak (${sx})`],['iterasi','Iterasi'],['status','Status'],['pesan','Keterangan']],r.eksperimen_toleransi);
+  table('iteration-table',[['metode','Metode'],['batas_iterasi','Batas iterasi'],['iterasi','Iterasi aktual'],['galat_mutlak',`Galat mutlak (${sx})`],['evaluasi_f','Evaluasi f'],['evaluasi_df','Evaluasi turunan'],['status','Status']],r.eksperimen_iterasi);
+  table('integration-table',[['pias','Pias'],['trapezoidal',`Trapezoidal (${si})`],['simpson',`Simpson (${si})`],['galat_trapezoidal',`Galat Trapezoidal (${si})`],['galat_simpson',`Galat Simpson (${si})`]],r.variasi_pias);
   table('comparison-table',[['metode','Metode'],['kelebihan','Kelebihan'],['keterbatasan','Keterbatasan'],['kaitan','Hasil kasus aktif']],r.perbandingan);
   const a=r.hasil[0],b=r.hasil[1];
   $('accuracy-narrative').textContent=`Bisection: ${a.status}${a.iterasi===null?'':', '+a.iterasi+' iterasi'}. Newton-Raphson: ${b.status}${b.iterasi===null?'':', '+b.iterasi+' iterasi'}. Tabel di bawah dihitung ulang dari data aktif; hasil yang tidak tersedia tidak diganti dengan nol.`;
@@ -537,8 +575,10 @@ $('data-form').addEventListener('submit',e=>{
 }
 );
 fields.forEach(k=>$(k).addEventListener('input',markDirty));
+identityFields.forEach(k=>$(k).addEventListener('input',()=>{syncLabels();markDirty();}));
+$('study-mode').addEventListener('change',()=>{syncLabels();calibration(true);markDirty();});
+$('derajat_model').addEventListener('input',()=>calibration(true));
 $('analysis-title').addEventListener('input',markDirty);
-[0,1,2].forEach(i=>$('cal-'+i).addEventListener('change',markDirty));
 $('add-row').addEventListener('click',()=>{
   const rows=observations();
   if(rows.length>=30)return;
@@ -565,6 +605,8 @@ $('load-demo').addEventListener('click',async()=>{
 $('csv-file').addEventListener('change',async e=>{
   const file=e.target.files[0];
   if(!file)return;
+  markDirty();
+  const request=state.request;
   try{
     if(file.size>256000)throw new Error('Ukuran CSV maksimal 256 KB.');
     const data=await jsonFetch('/api/import',{
@@ -577,6 +619,7 @@ $('csv-file').addEventListener('change',async e=>{
       )
     }
     );
+    if(request!==state.request)return;
     drawRows(data.pengamatan);
     autoParameters();
     state.source='CSV: '+file.name;
@@ -591,6 +634,48 @@ $('csv-file').addEventListener('change',async e=>{
   }
 }
 );
+$('study-file').addEventListener('change',async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  markDirty();
+  const request=state.request;
+  try{
+    if(file.size>256000)throw new Error('Ukuran JSON maksimal 256 KB.');
+    const config=JSON.parse(await file.text());
+    const data=await jsonFetch('/api/import-study',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)});
+    if(request!==state.request)return;
+    populate(data,'JSON: '+file.name);
+    await calculate();
+  }catch(e){if(request===state.request)error(e.message);}
+  finally{e.target.value='';}
+});
+async function adoptStudy(study){
+  state.activeRevision=study.versi;
+  state.pendingStudy=null;
+  $('study-update').hidden=true;
+  populate(study.payload,'Studi aktif dari terminal');
+  await calculate();
+}
+async function pollStudy(force=false){
+  if(state.pollBusy&&!force)return;
+  state.pollBusy=true;
+  const generation=++state.pollRequest;
+  const request=state.request;
+  try{
+    const study=await jsonFetch('/api/study');
+    if(generation!==state.pollRequest)return;
+    if(!study.payload){if(force)error('Belum ada studi dari terminal. Masukkan studi baru atau muat studi.json.');return;}
+    if(!force&&study.versi===state.activeRevision)return;
+    if((state.dirty||state.busy)&&(!force||request!==state.request)){
+      state.pendingStudy=study;
+      $('study-update-text').textContent=`Studi baru dari terminal: ${study.payload.judul}. Input Anda belum ditimpa.`;
+      $('study-update').hidden=false;
+    }else await adoptStudy(study);
+  }catch(e){if(force)error(e.message);}
+  finally{if(generation===state.pollRequest)state.pollBusy=false;}
+}
+$('load-active').addEventListener('click',()=>pollStudy(true));
+$('apply-study').addEventListener('click',()=>{if(state.pendingStudy)adoptStudy(state.pendingStudy);});
 $('play').addEventListener('click',()=>setPlaying(!state.playing));
 $('replay').addEventListener('click',()=>{
   state.progress=0;
@@ -644,15 +729,23 @@ window.addEventListener('afterprint',()=>{
   }
 }
 );
-(async()=>{
+async function initialize(){
   try{
-    let stored;
+    let stored,storedRevision;
     try{
       stored=JSON.parse(localStorage.getItem('tangki-input-v1'));
+      storedRevision=localStorage.getItem('tangki-study-revision-v1');
     }
     catch{
     }
-    populate(stored&&Array.isArray(stored.pengamatan)?stored:await jsonFetch('/api/defaults'),stored?'Input terakhir di perangkat ini':'Data contoh bawaan');
+    let active;
+    try{active=await jsonFetch('/api/study');}catch{}
+    const validStored=stored&&Array.isArray(stored.pengamatan);
+    if(active?.payload){
+      state.activeRevision=active.versi;
+      populate(validStored&&storedRevision===active.versi?stored:active.payload,
+        validStored&&storedRevision===active.versi?'Input terakhir untuk studi terminal ini':'Studi aktif dari terminal');
+    }else populate(validStored?stored:await jsonFetch('/api/defaults'),validStored?'Input terakhir di perangkat ini':'Data contoh bawaan');
     await calculate();
     await linuxProof();
   }
@@ -660,5 +753,6 @@ window.addEventListener('afterprint',()=>{
     error(e.message);
     $('empty-message').textContent='Data awal tidak dapat dimuat. Periksa terminal Python atau impor CSV Anda.';
   }
+  finally{setInterval(()=>pollStudy(),3000);}
 }
-)();
+initialize();

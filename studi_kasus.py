@@ -7,6 +7,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+import json
+import os
+from pathlib import Path
+import tempfile
 from typing import Any
 
 import numpy as np
@@ -92,6 +96,24 @@ class StudiUmum:
         roots = np.roots(p)
         return sorted(float(r.real * self.skala + self.pusat) for r in roots
                       if abs(r.imag) <= 1e-8 and lo <= r.real * self.skala + self.pusat <= hi)
+
+
+def simpan_studi_aktif(studi: StudiUmum, tujuan: Path) -> Path:
+    """Ganti snapshot secara atomik agar server tidak membaca JSON setengah jadi."""
+    folder = tujuan / "hasil/studi_kasus"
+    folder.mkdir(parents=True,exist_ok=True)
+    path = folder / "aktif.json"
+    sementara: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=folder,delete=False) as f:
+            sementara = f.name
+            json.dump(studi.konfigurasi,f,ensure_ascii=False,allow_nan=False,indent=2)
+            f.write("\n")
+        os.replace(sementara,path)
+    finally:
+        if sementara and Path(sementara).exists():
+            Path(sementara).unlink()
+    return path
 
 
 def buat_studi_umum(data: Any) -> StudiUmum:

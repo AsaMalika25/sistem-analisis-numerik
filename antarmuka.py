@@ -5,12 +5,16 @@ import csv
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
+import hashlib
 from pathlib import Path
 import threading
 from typing import Any
 import webbrowser
+from numpy.linalg import LinAlgError
 
 from web.analisis import InputError, analisis, baca_csv, bersihkan_json
+from studi_kasus import buat_studi_umum
+from web.studi import ke_payload
 
 ROOT = Path(__file__).resolve().parent
 
@@ -30,8 +34,9 @@ def data_awal(root: Path = ROOT) -> dict[str, Any]:
 class Server(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, alamat: tuple[str,int], root: Path = ROOT) -> None:
+    def __init__(self, alamat: tuple[str,int], root: Path = ROOT, *, studi_path: Path | None = None) -> None:
         self.root = root
+        self.studi_path = studi_path or root / 'hasil/studi_kasus/aktif.json'
         self.perhitungan = threading.BoundedSemaphore(1)
         super().__init__(alamat, Handler)
 
@@ -64,6 +69,18 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(200, data_awal(self.server.root))
             except (OSError, ValueError, KeyError, StopIteration) as exc:
                 self.json(422, {'error': f'Data awal tidak dapat dibaca: {exc}'})
+        elif path == '/api/study':
+            try:
+                if not self.server.studi_path.exists():
+                    self.json(200,{'versi':None,'payload':None})
+                    return
+                if self.server.studi_path.stat().st_size > 256000:
+                    raise ValueError('Ukuran studi aktif maksimal 256 KB.')
+                raw = self.server.studi_path.read_bytes()
+                studi = buat_studi_umum(json.loads(raw.decode('utf-8-sig')))
+                self.json(200,{'versi':hashlib.sha256(raw).hexdigest(),'payload':ke_payload(studi)})
+            except (OSError,ValueError,TypeError,OverflowError,LinAlgError) as exc:
+                self.json(422,{'error':f'Studi aktif tidak dapat dibaca: {exc}'})
         elif path == '/api/linux':
             from pengujian.uji_linux import muat_bukti_linux
             bukti = muat_bukti_linux(self.server.root)
@@ -99,7 +116,12 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeDecodeError):
             self.json(400,{'error':'JSON masukan tidak valid.'})
             return
-        if self.path == '/api/import':
+        if self.path == '/api/import-study':
+            try:
+                self.json(200,ke_payload(buat_studi_umum(payload)))
+            except (ValueError,TypeError,OverflowError,LinAlgError) as exc:
+                self.json(422,{'error':f'Studi JSON tidak valid: {exc}','field':'studi'})
+        elif self.path == '/api/import':
             try:
                 self.json(200,{'pengamatan':baca_csv(payload.get('csv'))})
             except (InputError, AttributeError) as exc:
@@ -120,12 +142,12 @@ class Handler(BaseHTTPRequestHandler):
             self.json(404,{'error':'Alamat tidak ditemukan.'})
 
 
-def jalankan_web(port: int = 8765, buka: bool = True) -> int:
+def jalankan_web(port: int = 8765, buka: bool = True, *, studi_path: Path | None = None) -> int:
     if not 1 <= port <= 65535:
         raise ValueError('Port harus berada pada 1–65535.')
-    with Server(('127.0.0.1',port)) as server:
+    with Server(('127.0.0.1',port),studi_path=studi_path) as server:
         url = f'http://127.0.0.1:{server.server_port}'
-        print(f'Analisis tangki air: {url}',flush=True)
+        print(f'Analisis studi kasus: {url}',flush=True)
         print('Masukkan data di browser. Tekan Ctrl+C pada terminal untuk menghentikan server.',flush=True)
         if buka:
             try:
