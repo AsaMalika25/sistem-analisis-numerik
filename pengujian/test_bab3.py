@@ -75,6 +75,8 @@ class Bab3Test(unittest.TestCase):
             for href in struktur.gambar + struktur.unduhan:
                 self.assertTrue((laporan['halaman'].parent / unquote(href)).is_file(), href)
             self.assertNotIn('__RIWAYAT', teks)
+            self.assertNotRegex(teks, r'\bBab\s+(?:III|IV|3|4)\b')
+            self.assertNotIn('3.1 Input dan hasil', teks)
             self.assertIn('3.12310504913', teks)
             self.assertIn('53.3333333333', teks)
             self.assertIn('window.print()', teks)

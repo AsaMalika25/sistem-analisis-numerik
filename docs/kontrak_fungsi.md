@@ -59,3 +59,11 @@ Untuk E eksperimen akar masing-masing maksimal k iterasi dan variasi pias n_i, b
 `main.bukti_linux_laporan` memilih bukti direktori keluaran jika ada, jika tidak memakai bukti repositori; salinan JSON/CSV/log disertakan bila laporan ditulis ke direktori lain. Status pengujian Linux terpisah dari filter 22 skenario numerik. Pembacaan hash O(B) terhadap jumlah byte sumber, ruang O(F) untuk F sidik file, di luar JSON/log. Lima smoke test berjalan berurutan; waktu total adalah penjumlahan biaya proses dan render yang benar-benar dieksekusi.
 
 Sidik sumber menormalisasi CRLF menjadi LF sebelum SHA-256, sehingga bukti tetap cocok untuk checkout Windows dengan isi kode yang sama. Perubahan isi kode/data tetap membatalkan kecocokan.
+
+## Antarmuka input dinamis
+
+`web.analisis.analisis(payload)` memvalidasi data dan menjalankan metode numerik inti secara independen. Kegagalan satu metode akar tidak diubah menjadi hasil nol dan tidak menggagalkan metode data/integrasi lainnya. Kurva dan narasi, eksperimen toleransi/batas iterasi, serta pemeriksaan data dikembalikan sebagai satu JSON dengan NaN/Inf diganti null. `antarmuka.Server` menyajikan aset dan endpoint lokal tanpa framework tambahan.
+
+Dengan m≤30 titik, p=181 evaluasi kurva, k≤1000 iterasi dan n≤10000 pias, biaya interpolasi langsung O(m²p); regresi O(md²+d³); eksperimen akar O(Ek); integrasi O(Σn). Ruang tambahan O(mp + k + max n + E) untuk seri, riwayat dan tabel. Browser menggambar SVG berdasarkan seri aktif, tanpa menghitung ulang algoritma numerik. CSV dibentuk dari respons aktif, dengan satu schema gabungan untuk semua tabel. Hasil lama tidak boleh diekspor saat input sudah berubah.
+
+Label judul dan navigasi HTML dibuat netral tanpa nomor bab. Arsip berkas laporan CLI tetap memakai jalur lama agar integrasi/pengujian kompatibel; mode --web menyediakan alur input dan animasi yang diminta.

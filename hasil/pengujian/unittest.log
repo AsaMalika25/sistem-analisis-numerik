@@ -1,4 +1,4 @@
-Waktu WIB: 2026-12-17T19:38:56+07:00
+Waktu WIB: 2026-12-17T22:05:28+07:00
 Python: 3.12.16
 Sistem: Linux
 NumPy: 2.3.5
@@ -58,8 +58,21 @@ test_cli_tanpa_grafik_tidak_membuka_browser (test_numerik.TampilanTest.test_cli_
 test_galeri_offline_portabel_dan_judul_aman (test_numerik.TampilanTest.test_galeri_offline_portabel_dan_judul_aman) ... ok
 test_menu_volume_interval_nol_tetap_menampilkan_grafik (test_numerik.TampilanTest.test_menu_volume_interval_nol_tetap_menampilkan_grafik) ... ok
 test_tidak_ada_gambar_bukan_galeri_kosong (test_numerik.TampilanTest.test_tidak_ada_gambar_bukan_galeri_kosong) ... ok
+test_acuan_bawaan_dan_seluruh_grafik (test_web.DataWebTest.test_acuan_bawaan_dan_seluruh_grafik) ... ok
+test_csv_browser_menggunakan_nilai_input_sendiri (test_web.DataWebTest.test_csv_browser_menggunakan_nilai_input_sendiri) ... ok
+test_dua_akar_dan_data_diurutkan (test_web.DataWebTest.test_dua_akar_dan_data_diurutkan) ... ok
+test_impor_csv_bom_titik_koma_dan_desimal_koma (test_web.DataWebTest.test_impor_csv_bom_titik_koma_dan_desimal_koma) ... ok
+test_input_sendiri_mengubah_hasil_narasi_dan_grafik (test_web.DataWebTest.test_input_sendiri_mengubah_hasil_narasi_dan_grafik) ... ok
+test_target_nol_dan_pembanding_tidak_tunggal (test_web.DataWebTest.test_target_nol_dan_pembanding_tidak_tunggal) ... ok
+test_target_tidak_tercapai_tidak_memalsukan_metode_lain (test_web.DataWebTest.test_target_tidak_tercapai_tidak_memalsukan_metode_lain) ... ok
+test_validasi_batas_input (test_web.DataWebTest.test_validasi_batas_input) ... ok
+test_waktu_bukan_nol_sampai_empat_dan_debit_menurun (test_web.DataWebTest.test_waktu_bukan_nol_sampai_empat_dan_debit_menurun) ... ok
+test_analyze_json_dan_data_contoh_tidak_berubah (test_web.EndpointWebTest.test_analyze_json_dan_data_contoh_tidak_berubah) ... ok
+test_error_terstruktur_dan_origin_asing_ditolak (test_web.EndpointWebTest.test_error_terstruktur_dan_origin_asing_ditolak) ... ok
+test_halaman_aset_dan_judul_tanpa_label_bab (test_web.EndpointWebTest.test_halaman_aset_dan_judul_tanpa_label_bab) ... ok
+test_kunci_perhitungan_dan_impor (test_web.EndpointWebTest.test_kunci_perhitungan_dan_impor) ... ok
 
 ----------------------------------------------------------------------
-Ran 53 tests in 17.451s
+Ran 66 tests in 17.265s
 
 OK

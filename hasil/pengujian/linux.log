@@ -7,7 +7,7 @@
   "python": "3.12.16",
   "numpy": "2.3.5",
   "matplotlib": "3.10.8",
-  "waktu_wib": "2026-12-17T19:38:56+07:00",
+  "waktu_wib": "2026-12-17T22:05:56+07:00",
   "headless": true,
   "normalisasi_baris": "LF",
   "lulus": 5,
@@ -16,12 +16,12 @@
 }
 
 === LINUX-01 CLI lengkap dari folder lain dengan spasi ===
-Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-tampilan --output '/tmp/uji linux tangki vrnyvbhj/hasil lengkap'
-CWD: /tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-tampilan --output '/tmp/uji linux tangki vckgqmjn/hasil lengkap'
+CWD: /tmp/uji linux tangki vckgqmjn/direktori kerja dengan spasi
 Input: ''
 Exit harapan/aktual: 0/0
 Status: LULUS
-Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 10 PNG sesuai mode.
+Hasil dan analisis lengkap, tujuh metode, 22 skenario numerik serta ringkasan tersedia; 10 PNG sesuai mode.
 STDOUT:
 
 HASIL STUDI KASUS TANGKI AIR
@@ -39,21 +39,21 @@ R² regresi: 0.99982669
 Iterasi: Bisection 20; Newton-Raphson 3.
 Pembanding interpolasi/regresi: model simulasi, bukan pengukuran independen.
 Galat relatif residual Gauss dengan pembanding nol ditulis nan (tidak terdefinisi).
-Tabel tersimpan: /tmp/uji linux tangki vrnyvbhj/hasil lengkap/hasil/perhitungan
-Tampilan hasil dan analisis: /tmp/uji linux tangki vrnyvbhj/hasil lengkap/grafik/index.html
-Pengujian Bab III: 22/22 lulus; 0 gagal.
+Tabel tersimpan: /tmp/uji linux tangki vckgqmjn/hasil lengkap/hasil/perhitungan
+Tampilan hasil dan analisis: /tmp/uji linux tangki vckgqmjn/hasil lengkap/grafik/index.html
+Pengujian numerik: 22/22 lulus; 0 gagal.
 
 STDERR:
 
 
 
 === LINUX-02 Mode tanpa grafik/headless ===
-Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --semua --tanpa-grafik --output '/tmp/uji linux tangki vrnyvbhj/hasil tanpa grafik'
-CWD: /tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --semua --tanpa-grafik --output '/tmp/uji linux tangki vckgqmjn/hasil tanpa grafik'
+CWD: /tmp/uji linux tangki vckgqmjn/direktori kerja dengan spasi
 Input: ''
 Exit harapan/aktual: 0/0
 Status: LULUS
-Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 0 PNG sesuai mode.
+Hasil dan analisis lengkap, tujuh metode, 22 skenario numerik serta ringkasan tersedia; 0 PNG sesuai mode.
 STDOUT:
 
 HASIL STUDI KASUS TANGKI AIR
@@ -71,27 +71,27 @@ R² regresi: 0.99982669
 Iterasi: Bisection 20; Newton-Raphson 3.
 Pembanding interpolasi/regresi: model simulasi, bukan pengukuran independen.
 Galat relatif residual Gauss dengan pembanding nol ditulis nan (tidak terdefinisi).
-Tabel tersimpan: /tmp/uji linux tangki vrnyvbhj/hasil tanpa grafik/hasil/perhitungan
-Tampilan hasil dan analisis: /tmp/uji linux tangki vrnyvbhj/hasil tanpa grafik/hasil/bab3/index.html
-Pengujian Bab III: 22/22 lulus; 0 gagal.
+Tabel tersimpan: /tmp/uji linux tangki vckgqmjn/hasil tanpa grafik/hasil/perhitungan
+Tampilan hasil dan analisis: /tmp/uji linux tangki vckgqmjn/hasil tanpa grafik/hasil/bab3/index.html
+Pengujian numerik: 22/22 lulus; 0 gagal.
 
 STDERR:
 
 
 
 === LINUX-03 Menu interaktif data dan laporan ===
-Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-tampilan --output '/tmp/uji linux tangki vrnyvbhj/hasil menu'
-CWD: /tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-tampilan --output '/tmp/uji linux tangki vckgqmjn/hasil menu'
+CWD: /tmp/uji linux tangki vckgqmjn/direktori kerja dengan spasi
 Input: '9\n8\n0\n'
 Exit harapan/aktual: 0/0
 Status: LULUS
-Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 10 PNG sesuai mode.
+Hasil dan analisis lengkap, tujuh metode, 22 skenario numerik serta ringkasan tersedia; 10 PNG sesuai mode.
 STDOUT:
 
 SISTEM ANALISIS TANGKI AIR
 1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss
 4. Lagrange           5. Regresi polinomial  6. Trapezoidal
-7. Simpson 1/3        8. Bab III dan IV: hasil, grafik, pengujian, analisis
+7. Simpson 1/3        8. Semua hasil: grafik, pengujian dan analisis
 9. Lihat data         0. Keluar
 Pilih menu: Waktu (menit) | Debit (liter/menit)
             0 | 4
@@ -107,7 +107,7 @@ Asumsi: Data simulasi akademik; Kapasitas tangki memadai; Tidak ada aliran kelua
 SISTEM ANALISIS TANGKI AIR
 1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss
 4. Lagrange           5. Regresi polinomial  6. Trapezoidal
-7. Simpson 1/3        8. Bab III dan IV: hasil, grafik, pengujian, analisis
+7. Simpson 1/3        8. Semua hasil: grafik, pengujian dan analisis
 9. Lihat data         0. Keluar
 Pilih menu: 
 HASIL STUDI KASUS TANGKI AIR
@@ -125,14 +125,14 @@ R² regresi: 0.99982669
 Iterasi: Bisection 20; Newton-Raphson 3.
 Pembanding interpolasi/regresi: model simulasi, bukan pengukuran independen.
 Galat relatif residual Gauss dengan pembanding nol ditulis nan (tidak terdefinisi).
-Tabel tersimpan: /tmp/uji linux tangki vrnyvbhj/hasil menu/hasil/perhitungan
-Tampilan hasil dan analisis: /tmp/uji linux tangki vrnyvbhj/hasil menu/grafik/index.html
-Pengujian Bab III: 22/22 lulus; 0 gagal.
+Tabel tersimpan: /tmp/uji linux tangki vckgqmjn/hasil menu/hasil/perhitungan
+Tampilan hasil dan analisis: /tmp/uji linux tangki vckgqmjn/hasil menu/grafik/index.html
+Pengujian numerik: 22/22 lulus; 0 gagal.
 
 SISTEM ANALISIS TANGKI AIR
 1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss
 4. Lagrange           5. Regresi polinomial  6. Trapezoidal
-7. Simpson 1/3        8. Bab III dan IV: hasil, grafik, pengujian, analisis
+7. Simpson 1/3        8. Semua hasil: grafik, pengujian dan analisis
 9. Lihat data         0. Keluar
 Pilih menu: 
 STDERR:
@@ -140,8 +140,8 @@ STDERR:
 
 
 === LINUX-04 Data tidak ditemukan ===
-Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-grafik --data '/tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi/data hilang'
-CWD: /tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-grafik --data '/tmp/uji linux tangki vckgqmjn/direktori kerja dengan spasi/data hilang'
+CWD: /tmp/uji linux tangki vckgqmjn/direktori kerja dengan spasi
 Input: ''
 Exit harapan/aktual: 1/1
 Status: LULUS
@@ -149,13 +149,13 @@ Data tidak ditemukan ditolak dengan exit 1 dan pesan Kesalahan, tanpa traceback.
 STDOUT:
 
 STDERR:
-Kesalahan: [Errno 2] No such file or directory: '/tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi/data hilang/pengamatan.csv'
+Kesalahan: [Errno 2] No such file or directory: '/tmp/uji linux tangki vckgqmjn/direktori kerja dengan spasi/data hilang/pengamatan.csv'
 
 
 
 === LINUX-05 Penutupan stdin/EOF ===
 Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-grafik
-CWD: /tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi
+CWD: /tmp/uji linux tangki vckgqmjn/direktori kerja dengan spasi
 Input: ''
 Exit harapan/aktual: 0/0
 Status: LULUS
@@ -165,7 +165,7 @@ STDOUT:
 SISTEM ANALISIS TANGKI AIR
 1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss
 4. Lagrange           5. Regresi polinomial  6. Trapezoidal
-7. Simpson 1/3        8. Bab III dan IV: hasil, grafik, pengujian, analisis
+7. Simpson 1/3        8. Semua hasil: grafik, pengujian dan analisis
 9. Lihat data         0. Keluar
 Pilih menu: 
 Program ditutup.

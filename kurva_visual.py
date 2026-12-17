@@ -409,6 +409,14 @@ tbody tr:nth-child(even){background:#f8fafc}.uji td:first-child{min-width:200px}
     # Satu substitusi mencegah teks masukan dibaca sebagai penanda template baru.
     import re
     dokumen = re.sub(r'__([A-Z_]+)__', lambda cocok: nilai[cocok.group(1)], template)
+    # Label navigasi netral; struktur dan arsip laporan tetap kompatibel.
+    dokumen = dokumen.replace('Bab III Markdown', 'Ringkasan hasil Markdown').replace('Bab IV Markdown', 'Analisis akurasi Markdown')
+    dokumen = dokumen.replace('Bab III dan IV — Hasil dan Analisis Numerik', 'Hasil dan Analisis Numerik')
+    dokumen = dokumen.replace('Bab III — Hasil Implementasi, Visualisasi dan Pengujian', 'Hasil dan Analisis Numerik')
+    dokumen = dokumen.replace('Bab III/IV', 'hasil dan analisis')
+    dokumen = dokumen.replace('Bab III dan IV', 'hasil dan analisis').replace('Bab III', 'hasil perhitungan').replace('Bab IV', 'analisis akurasi')
+    dokumen = re.sub(r'\b(?:Gambar|Tabel)\s+[34]\.\d+\s*', '', dokumen)
+    dokumen = re.sub(r'(?<=>)[34]\.\d+\s+', '', dokumen)
     halaman.write_text(dokumen, encoding='utf-8')
     buka_halaman(halaman, buka)
     return halaman
