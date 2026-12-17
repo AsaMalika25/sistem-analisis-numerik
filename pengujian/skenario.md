@@ -29,3 +29,7 @@ Untuk tampilan Bab III, `skenario_bab3.py` mengeksekusi 22 skenario dengan rekam
 | LINUX-05 | Stdin ditutup/EOF pada menu | Exit 0, tanpa hang/traceback |
 
 Runner: `uji_linux.py`; bukti: linux.json/csv/log. `test_linux.py` memeriksa pembacaan bukti, perubahan sidik kode, bukti rusak/hilang, exit bukan nol yang diharapkan, timeout proses, penjagaan OS non-Linux dan penyajian bukti pada Bab III.
+
+## Data input sendiri dan antarmuka lokal
+
+`test_web.py` menguji 13 skenario: acuan awal, data linear sendiri, waktu di luar 0–4/debit menurun, target tidak tercapai, target nol/data konstan, dua akar/data diurutkan, batas masukan, impor CSV, utilitas ekspor CSV (Node opsional), aset/judul netral, endpoint data dengan isolasi contoh, respons validasi/origin dan kunci perhitungan. Pemeriksaan animasi pada browser desktop belum dilakukan karena browser jarak jauh tidak dapat menjangkau server loopback; endpoint dan sintaks/ekspor JavaScript diuji secara langsung.

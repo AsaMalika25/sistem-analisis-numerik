@@ -29,6 +29,9 @@ def sidik_sumber(root: Path) -> dict[str, str]:
     paths = [root / p for p in ['main.py', 'akar_spl.py', 'kurva_visual.py', 'integrasi_galat.py',
                                'requirements.txt', 'data/pengamatan.csv', 'data/parameter.json']]
     paths.extend(sorted((root / 'pengujian').glob('*.py')))
+    if (root / 'antarmuka.py').is_file():
+        paths.append(root / 'antarmuka.py')
+    paths.extend(sorted(p for p in (root / 'web').glob('*') if p.is_file() and p.suffix in {'.py','.js','.css','.html'}))
     return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n')).hexdigest() for p in paths}
 
 
@@ -124,7 +127,7 @@ def _periksa_laporan(tujuan: Path, grafik: bool) -> str:
                 raise ValueError(f'Resolusi PNG terlalu kecil: {p.name}')
     elif (tujuan / 'grafik').exists() or '<img ' in teks:
         raise ValueError('Mode tanpa grafik masih membuat/merujuk gambar.')
-    return f'Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; {10 if grafik else 0} PNG sesuai mode.'
+    return f'Hasil dan analisis lengkap, tujuh metode, 22 skenario numerik serta ringkasan tersedia; {10 if grafik else 0} PNG sesuai mode.'
 
 
 def jalankan_linux(root: Path = ROOT, tujuan: Path | None = None) -> int:

@@ -7,13 +7,13 @@
   "python": "3.12.16",
   "numpy": "2.3.5",
   "matplotlib": "3.10.8",
-  "waktu_wib": "2026-12-17T19:38:56+07:00",
+  "waktu_wib": "2026-12-17T22:05:56+07:00",
   "headless": true,
   "normalisasi_baris": "LF",
   "sidik_sumber": {
-    "main.py": "be832c93edaaf8455ffbc7d3935e462d0b283d716cfb6fd2f69fe92bfc5deca4",
+    "main.py": "3a3111eeb12fc120c4e3f158780367becf065c0f1048c24d7051b53cc817c2bd",
     "akar_spl.py": "e268d902f35a8facb4219763ccd40f2bbd10bcb706bb9f7e5c249a13e34d88dc",
-    "kurva_visual.py": "88f47cc5944d52ee73d50fa008541a9c2c4d94938100ac33288a98d29a83756c",
+    "kurva_visual.py": "b0b8676c58a8342df018ec535fa80c8c10edbd386ba5c555d4dabe695e40b9de",
     "integrasi_galat.py": "e2b506e2e8c3c16ba5d09df26968175561977db2aecae404d228d0f73561aaec",
     "requirements.txt": "a5b743f043931b9c946aa9a447166b78b228430d9d9a1fb1c91758b2755cfda3",
     "data/pengamatan.csv": "03af28369b8b72b4984f96fedaab2b0a7b77beac886c3b10099b459e18f97a01",
@@ -21,47 +21,55 @@
     "pengujian/__init__.py": "416423db2b53b45a26f2eb01e3f97816b9f44874b641ed1222a3eceb81cd93c3",
     "pengujian/jalankan_uji.py": "f5ac2adbc655bba92053d1c9a3d1a9021821054baed16e7cf8ead20568270d74",
     "pengujian/skenario_bab3.py": "e9f57756ddccebeb8cb5b3d222598943477f9f879a2493a3a63f3370acd89f12",
-    "pengujian/test_bab3.py": "08e5a69766291a8fd5b3381b422052429c49b2372d7640d792d0ae9369066751",
-    "pengujian/test_bab4.py": "6f023102e651d73fc5c67c92fa9010b917f98097bc46efec761d4d76fab3ac51",
+    "pengujian/test_bab3.py": "71895ff095221ba60810a73a2a0cedc57f9174bf3417a9ec507636ebb6a5ea8e",
+    "pengujian/test_bab4.py": "5503b06c5377966231fbdd5c92f00607f8674bf9561d2aa37a5766c9c0a4fe87",
     "pengujian/test_linux.py": "5a19ed8649e1ab136ed9e1098795764c9e143e740d746e9aa8de245b4210b08d",
     "pengujian/test_numerik.py": "2cd7726c6a3070438c83348dbdff000a179ee2303320420068fd400f67c3d8b1",
-    "pengujian/uji_linux.py": "bb2c42b5fa224fb857cc3953623808607ee5b3dbf59f171e22ce298c3b461cb8"
+    "pengujian/test_web.py": "1069f62a248174af9b1bf3beaf94ad9b47927b0a9360e3831ddfd8ea8dd8f87b",
+    "pengujian/uji_linux.py": "9362a0fd967783fe7d04be3f1b455d0761dd0c78699d660e8a3ed542634d0341",
+    "antarmuka.py": "c4e56fd7b72d86c4adc53045add060a0bc79e3a53c8f8951d2927e57ce6e28e1",
+    "web/__init__.py": "2a57ccbf6ad9f87e1e7d99f6e9b817bda02055cf9f52976508c77b8e08684e18",
+    "web/analisis.py": "9450c3d2243d3811a675f9c0625c3797d6372fa33d35cdacee15608f80b1d1c5",
+    "web/app.js": "ab5827a9797dbe9f28cf92326e7c0327f1b05cd44317823975b6fd67556bbd84",
+    "web/ekspor.js": "97bf7292f34e3a537bd7b7f0347a3f7ff947bfb63fb3b05d078e3bf982d56e44",
+    "web/index.html": "8b9ac08f8319eaed9aac317b6a6673f2855315b6134a8b172d7bb39e4cbf83ff",
+    "web/style.css": "cc5629a0a511ef1a31c6357a85a9e889bd8b2a3d983c32381456a2b60e0737b6"
   },
   "kasus": [
     {
       "skenario": "LINUX-01 CLI lengkap dari folder lain dengan spasi",
-      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-tampilan --output '/tmp/uji linux tangki vrnyvbhj/hasil lengkap'",
+      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-tampilan --output '/tmp/uji linux tangki vckgqmjn/hasil lengkap'",
       "exit_diharapkan": 0,
       "exit_aktual": 0,
       "status": "LULUS",
-      "durasi_detik": 3.417924,
-      "aktual": "Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 10 PNG sesuai mode."
+      "durasi_detik": 3.790896,
+      "aktual": "Hasil dan analisis lengkap, tujuh metode, 22 skenario numerik serta ringkasan tersedia; 10 PNG sesuai mode."
     },
     {
       "skenario": "LINUX-02 Mode tanpa grafik/headless",
-      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --semua --tanpa-grafik --output '/tmp/uji linux tangki vrnyvbhj/hasil tanpa grafik'",
+      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --semua --tanpa-grafik --output '/tmp/uji linux tangki vckgqmjn/hasil tanpa grafik'",
       "exit_diharapkan": 0,
       "exit_aktual": 0,
       "status": "LULUS",
-      "durasi_detik": 0.459342,
-      "aktual": "Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 0 PNG sesuai mode."
+      "durasi_detik": 0.409873,
+      "aktual": "Hasil dan analisis lengkap, tujuh metode, 22 skenario numerik serta ringkasan tersedia; 0 PNG sesuai mode."
     },
     {
       "skenario": "LINUX-03 Menu interaktif data dan laporan",
-      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-tampilan --output '/tmp/uji linux tangki vrnyvbhj/hasil menu'",
+      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-tampilan --output '/tmp/uji linux tangki vckgqmjn/hasil menu'",
       "exit_diharapkan": 0,
       "exit_aktual": 0,
       "status": "LULUS",
-      "durasi_detik": 4.435152,
-      "aktual": "Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 10 PNG sesuai mode."
+      "durasi_detik": 3.673164,
+      "aktual": "Hasil dan analisis lengkap, tujuh metode, 22 skenario numerik serta ringkasan tersedia; 10 PNG sesuai mode."
     },
     {
       "skenario": "LINUX-04 Data tidak ditemukan",
-      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-grafik --data '/tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi/data hilang'",
+      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-grafik --data '/tmp/uji linux tangki vckgqmjn/direktori kerja dengan spasi/data hilang'",
       "exit_diharapkan": 1,
       "exit_aktual": 1,
       "status": "LULUS",
-      "durasi_detik": 0.619728,
+      "durasi_detik": 0.425942,
       "aktual": "Data tidak ditemukan ditolak dengan exit 1 dan pesan Kesalahan, tanpa traceback."
     },
     {
@@ -70,7 +78,7 @@
       "exit_diharapkan": 0,
       "exit_aktual": 0,
       "status": "LULUS",
-      "durasi_detik": 0.540645,
+      "durasi_detik": 0.414901,
       "aktual": "Menu menerima EOF tanpa hang atau traceback; exit 0."
     }
   ],

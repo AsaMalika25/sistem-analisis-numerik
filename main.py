@@ -552,7 +552,7 @@ def lengkapi_bab3(studi: StudiKasus, hasil: dict[str, Any], tujuan: Path,
     halaman = tujuan / ('grafik/index.html' if buat_grafik else 'hasil/bab3/index.html')
     tampilkan_bab3(laporan, [tujuan / 'grafik' / nama for nama in GRAFIK_SEMUA] if buat_grafik else [],
                   nama_file=halaman, buka=buka and buat_grafik)
-    print(f"Pengujian Bab III: {uji['lulus']}/{uji['total']} lulus; {uji['gagal']} gagal.")
+    print(f"Pengujian numerik: {uji['lulus']}/{uji['total']} lulus; {uji['gagal']} gagal.")
     return {**laporan, 'halaman': halaman, 'markdown': md}
 
 
@@ -584,7 +584,7 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool, buka_grafik: bool =
         print("\nSISTEM ANALISIS TANGKI AIR")
         print("1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss")
         print("4. Lagrange           5. Regresi polinomial  6. Trapezoidal")
-        print("7. Simpson 1/3        8. Bab III dan IV: hasil, grafik, pengujian, analisis")
+        print("7. Simpson 1/3        8. Semua hasil: grafik, pengujian dan analisis")
         print("9. Lihat data         0. Keluar")
         pilihan = input("Pilih menu: ").strip()
         if pilihan == "0":
@@ -694,7 +694,9 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool, buka_grafik: bool =
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Analisis numerik debit dan volume pengisian tangki air.")
-    parser.add_argument("--semua", "--bab3", "--bab4", dest="semua", action="store_true", help="Jalankan semua metode dan susun Bab III dan IV lengkap tanpa menu interaktif.")
+    parser.add_argument("--semua", "--bab3", "--bab4", dest="semua", action="store_true", help="Jalankan semua metode dan susun hasil analisis tanpa menu interaktif.")
+    parser.add_argument("--web", action="store_true", help="Buka form data dinamis dan grafik animasi di browser lokal.")
+    parser.add_argument("--port", type=int, default=8765, help="Port server lokal untuk --web (default 8765).")
     parser.add_argument("--uji-linux", action="store_true", help="Jalankan lima pengujian eksekusi Linux dan simpan bukti/log aktual.")
     parser.add_argument("--tanpa-grafik", action="store_true", help="Hitung dan ekspor tabel tanpa membuat PNG.")
     parser.add_argument("--tanpa-tampilan", action="store_true", help="Simpan PNG dan galeri HTML tanpa membuka browser.")
@@ -705,6 +707,9 @@ def main(argv: list[str] | None = None) -> int:
         from pengujian.uji_linux import jalankan_linux
         return jalankan_linux(ROOT, args.output.resolve() / "hasil/pengujian")
     try:
+        if args.web:
+            from antarmuka import jalankan_web
+            return jalankan_web(args.port, not args.tanpa_tampilan)
         studi = muat_studi_kasus(args.data)
         tujuan = args.output.resolve()
         if args.semua:

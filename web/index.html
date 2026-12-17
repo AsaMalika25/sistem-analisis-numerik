@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hasil dan Analisis Numerik</title><link rel="stylesheet" href="/style.css"><script src="/ekspor.js" defer></script><script src="/app.js" defer></script></head>
+<body><header><small>KOMPUTASI NUMERIK · ANALISIS TANGKI AIR</small><h1 id="page-title">Hasil dan Analisis Numerik</h1>
+<p id="page-subtitle">Masukkan waktu dan debit pengamatan Anda. Bandingkan model, prediksi, volume, serta perkembangan galat dari hasil perhitungan aktual.</p>
+<div class="chips" id="summary-chips"><span>Data dan parameter dapat diubah</span><span>CSV sesuai hasil aktif</span><span>Grafik pertumbuhan interaktif</span></div></header>
+<nav aria-label="Navigasi analisis"><a href="#input">Input data</a><a href="#hasil">Input dan hasil</a><a href="#grafik">Grafik dan pembahasan</a><a href="#pengujian">Pengujian program</a><a href="#akurasi">Akurasi dan konvergensi</a><a href="#perbandingan">Perbandingan metode</a></nav>
+<main><section id="input"><div class="section-heading"><div><span class="eyebrow">DATA ANDA</span><h2>Masukkan data pengamatan</h2></div><span id="source-hint" class="tag">Memuat data awal…</span></div>
+<p>Waktu dalam menit, debit dalam liter/menit. Gunakan 3–30 waktu yang berbeda. Data diurutkan otomatis saat dihitung.</p>
+<form id="data-form" novalidate><label class="title-label">Judul analisis<input id="analysis-title" maxlength="120" value="Hasil dan Analisis Numerik" autocomplete="off"></label>
+<div class="columns"><div><div class="toolbar"><button type="button" id="add-row" class="secondary">+ Tambah baris</button><label class="button secondary file-label">Impor CSV<input id="csv-file" type="file" accept=".csv,text/csv" hidden></label><button type="button" id="load-demo" class="text-button">Muat data contoh</button></div>
+<div class="table-wrap"><table id="observation-table"><thead><tr><th scope="col">No.</th><th scope="col">Waktu (menit)</th><th scope="col">Debit (L/menit)</th><th scope="col">Aksi</th></tr></thead><tbody id="observation-rows"></tbody></table></div>
+<p class="help">Header CSV: <code>waktu_menit,debit_liter_per_menit</code>. Pemisah koma, titik koma, atau tab didukung. Data input tidak mengganti berkas contoh proyek.</p>
+<details><summary>Pilih titik kalibrasi model</summary><p class="help">Model debit kuadratik dihitung dari tiga titik. Interpolasi dan regresi memakai seluruh data.</p><div class="calibration"><label>Titik pertama<select id="cal-0"></select></label><label>Titik kedua<select id="cal-1"></select></label><label>Titik ketiga<select id="cal-2"></select></label></div></details></div>
+<div><h3>Parameter perhitungan</h3><div class="parameter-grid">
+<label>Target debit (L/menit)<input id="target" inputmode="decimal" value="20"></label>
+<label>Waktu evaluasi (menit)<input id="evaluasi" inputmode="decimal" value="2.5"></label>
+<label>Batas bawah akar (menit)<input id="batas_bawah" inputmode="decimal" value="3"></label>
+<label>Batas atas akar (menit)<input id="batas_atas" inputmode="decimal" value="4"></label>
+<label>Tebakan awal Newton<input id="tebakan_awal" inputmode="decimal" value="3"></label>
+<label>Toleransi akar<input id="toleransi" inputmode="decimal" value="0.000001"></label>
+<label>Maksimum iterasi<input id="maksimum_iterasi" inputmode="numeric" value="100"></label>
+<label>Jumlah pias (genap)<input id="pias" inputmode="numeric" value="10"></label>
+<label>Derajat regresi<input id="derajat" inputmode="numeric" value="2"></label></div>
+<button type="button" class="text-button" id="auto-parameters">Sesuaikan interval dan kalibrasi dengan data</button>
+<p class="help">Jika target tidak tercapai atau metode akar gagal, metode lain tetap dihitung dan alasannya ditampilkan.</p></div></div>
+<div id="form-error" class="error" role="alert" hidden></div><div class="actions"><button id="calculate" type="submit">Hitung dan perbarui hasil</button><span id="compute-status" role="status" aria-live="polite"></span></div></form></section>
+<div id="dirty-banner" class="note no-print" role="status" hidden>Input berubah. Tabel dan grafik di bawah masih hasil sebelumnya. Hitung ulang untuk mengaktifkan ekspor data terbaru.</div>
+<div class="actions no-print" id="export-toolbar"><button id="print-report" type="button" data-export disabled>Cetak / Simpan PDF</button><button type="button" data-csv="hasil" data-export disabled>Hasil perhitungan CSV</button><button type="button" data-csv="pengamatan" data-export disabled>Data input CSV</button><button type="button" data-csv="validasi" data-export disabled>Pengujian data CSV</button><button type="button" data-csv="semua" data-export disabled>Semua tabel CSV</button></div>
+<div id="warnings" role="status"></div><div id="results" hidden>
+<section id="hasil"><h2>Studi Kasus dan Hasil Perhitungan</h2><p id="result-intro"></p><p id="model-label" class="model"></p><div class="columns"><div><h3>Data pengamatan aktif</h3><div id="input-table"></div></div><div><h3>Parameter aktif</h3><div id="parameter-table"></div></div></div><h3>Hasil numerik dan pembanding</h3><div id="result-table"></div><p class="note">Pembanding akar dan volume berasal dari model kalibrasi. Pembanding interpolasi/regresi adalah model yang sama, bukan pengukuran independen. Residual Gauss memeriksa pemenuhan Ax = b. Hasil yang tidak terdefinisi ditandai “—”, bukan nol.</p></section>
+<section id="grafik"><div class="section-heading"><div><h2>Visualisasi Hasil dan Pembahasan</h2><p>Kurva digambar bertahap dari titik hasil perhitungan. Nilai yang ditampilkan tetap sama dengan tabel.</p></div></div>
+<div class="animation-controls no-print"><button id="play" type="button">Jeda animasi</button><button id="replay" type="button" class="secondary">Putar ulang</button><label>Kecepatan<select id="speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label><label class="timeline-label">Perkembangan<input id="timeline" type="range" min="0" max="100" value="0"><output id="timeline-output">0%</output></label></div>
+<div id="chart-grid" class="figures"></div><p class="help">Skala logaritmik digunakan untuk galat/toleransi bila sesuai. Grafik menghormati pengaturan pengurangan gerak perangkat. Saat dicetak, semua kurva ditampilkan lengkap.</p></section>
+<section id="pengujian"><h2>Pengujian Data dan Hasil Perhitungan</h2><p>Pemeriksaan berikut memakai data yang baru Anda hitung. Pemeriksaan yang perlu ditinjau tidak dinyatakan lulus secara otomatis.</p><div id="validation-table"></div><details><summary>Bukti pengujian eksekusi Linux</summary><div id="linux-proof"></div></details></section>
+<section id="akurasi"><h2>Perbandingan Akurasi dan Kecepatan Konvergensi</h2><p id="accuracy-narrative"></p><h3>Perubahan toleransi</h3><div class="actions no-print"><button type="button" data-csv="eksperimen_toleransi" data-export>Eksperimen toleransi CSV</button></div><div id="tolerance-table"></div><h3>Pengaruh batas iterasi</h3><div class="actions no-print"><button type="button" data-csv="eksperimen_iterasi" data-export>Eksperimen iterasi CSV</button></div><div id="iteration-table"></div><h3>Perubahan jumlah pias</h3><div class="actions no-print"><button type="button" data-csv="variasi_pias" data-export>Variasi pias CSV</button></div><div id="integration-table"></div><p class="note">Galat dibandingkan dalam kelompok masalah dan satuan yang sama. Kecepatan dibahas melalui jumlah iterasi, bukan pengukuran waktu CPU.</p></section>
+<section id="perbandingan"><h2>Kelebihan dan Keterbatasan Tiap Metode</h2><div id="comparison-table"></div></section>
+</div><p id="empty-message" class="empty">Memuat contoh awal. Anda dapat menggantinya dengan data pengamatan sendiri.</p></main>
+<footer>Hasil dan Analisis Numerik · Data input dan hasil perhitungan aktif · Berjalan lokal di perangkat Anda</footer>
+</body></html>

@@ -1,6 +1,6 @@
 # BAB IV. Analisis Galat dan Pembahasan
 
-Eksekusi: 2026-12-17T19:39:20+07:00
+Eksekusi: 2026-12-17T22:06:34+07:00
 
 ## 4.1 Perbandingan Akurasi dan Kecepatan Konvergensi
 

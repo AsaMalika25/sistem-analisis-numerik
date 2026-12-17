@@ -110,8 +110,8 @@ class Bab4Test(unittest.TestCase):
         self.assertEqual(status, 0)
         browser.assert_not_called()
         teks = (self.root / 'hasil/bab3/index.html').read_text(encoding='utf-8')
-        self.assertIn('4.1 Perbandingan', teks)
-        self.assertIn('4.2 Kelebihan', teks)
+        self.assertIn('Perbandingan Akurasi', teks)
+        self.assertIn('Kelebihan dan Keterbatasan', teks)
         self.assertEqual(teks.count('<img '), 0)
         self.assertFalse((self.root / 'grafik').exists())
 

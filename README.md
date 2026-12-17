@@ -2,6 +2,30 @@
 
 Implementasi tujuh metode komputasi numerik sesuai dua PDF tugas: Bisection, Newton-Raphson, Eliminasi Gauss, interpolasi Lagrange, regresi polinomial, Trapezoidal dan Simpson 1/3. Empat modul utama tetap berada di akar repositori.
 
+## Input data sendiri dan grafik animasi
+
+Mode interaktif dinamis mempertahankan gaya tampilan biru tua/putih, dengan judul **Hasil dan Analisis Numerik** serta navigasi tanpa penomoran bab.
+
+**Linux:**
+
+```bash
+.venv/bin/python main.py --web
+```
+
+**Windows CMD atau PowerShell:**
+
+```powershell
+.venv\Scripts\python.exe main.py --web
+```
+
+Biarkan terminal terbuka. Halaman lokal terbuka di `http://127.0.0.1:8765`. Jika port sudah dipakai, tambahkan `--port 8766`. Ctrl+C menghentikan server.
+
+Edit baris pengamatan atau impor CSV, sesuaikan parameter/tiga titik kalibrasi, lalu klik **Hitung dan perbarui hasil**. Tabel, narasi, grafik dan unduhan CSV mengikuti input aktif. Gunakan **Sesuaikan interval dan kalibrasi dengan data** setelah mengganti seluruh dataset. Pilih **Muat data contoh** untuk kembali ke contoh bawaan. Input terakhir yang berhasil dihitung dapat dimuat ulang oleh browser pada perangkat yang sama; berkas contoh proyek tidak ditimpa.
+
+Grafik SVG digambar bertahap, termasuk pertumbuhan debit dan volume, dengan putar/jeda, ulang, pengaturan kecepatan, penggeser perkembangan, nilai titik dan unduh SVG. Cetak/PDF menampilkan grafik lengkap. Ekspor dinonaktifkan ketika input sudah berubah tetapi belum dihitung ulang. Metode akar yang tidak tersedia tidak menghilangkan hasil metode lain.
+
+Petunjuk CSV dan batas input ada di [web/README.md](web/README.md). Tidak ada dependensi Python baru untuk server web. Node hanya dipakai untuk pengujian utilitas CSV bila tersedia, bukan untuk menjalankan aplikasi.
+
 ## Menjalankan pada Windows CMD
 
 Buka terminal pada folder proyek. Jika `.venv` sudah dibuat, lewati baris pertama.
@@ -42,6 +66,8 @@ python pengujian/jalankan_uji.py
 Dari akar proyek, siapkan lingkungan Python:
 
 ```bash
+sudo apt update
+sudo apt install python3-venv
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -86,7 +112,8 @@ Volume analitik 160/3 liter. Galat Simpson yang sangat kecil berasal dari pembul
 
 | Lokasi | Isi |
 | --- | --- |
-| `main.py` | Menu, masukan parameter/matriks, pemodelan, ekspor dan studi kasus terpadu |
+| `main.py` | Menu, mode --web, pemodelan, ekspor dan studi kasus terpadu |
+| `antarmuka.py` dan `web/` | Form data sendiri, API lokal, CSV dinamis dan animasi SVG |
 | `akar_spl.py` | Bisection, Newton-Raphson, Gauss dengan partial pivoting |
 | `kurva_visual.py` | Lagrange, np.polyfit dan visualisasi Matplotlib 300 dpi |
 | `integrasi_galat.py` | Trapezoidal, Simpson 1/3, galat mutlak/relatif/persen |
