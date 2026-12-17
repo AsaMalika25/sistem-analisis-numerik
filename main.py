@@ -5,6 +5,7 @@ import argparse
 import csv
 import json
 import math
+import shutil
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -413,6 +414,25 @@ def lengkapi_bab4(studi: StudiKasus, hasil: dict[str, Any], tujuan: Path,
     return bab4
 
 
+
+def bukti_linux_laporan(tujuan: Path) -> dict[str, Any]:
+    """Gunakan bukti tersimpan yang diverifikasi terhadap sumber aktif, tanpa menjalankan ulang OS test."""
+    from pengujian.uji_linux import muat_bukti_linux
+    direktori = tujuan / 'hasil/pengujian'
+    asal = direktori if (direktori / 'linux.json').exists() else ROOT / 'hasil/pengujian'
+    bukti = muat_bukti_linux(ROOT, asal)
+    bukti['unduhan'] = []
+    if bukti['tersedia']:
+        direktori.mkdir(parents=True, exist_ok=True)
+        for nama, label in [('linux.json', 'Bukti Linux JSON'), ('linux.csv', 'Hasil Linux CSV'), ('linux.log', 'Log eksekusi Linux')]:
+            sumber, target = asal / nama, direktori / nama
+            if sumber.is_file():
+                if sumber.resolve() != target.resolve():
+                    shutil.copyfile(sumber, target)
+                bukti['unduhan'].append((label, target))
+    return bukti
+
+
 def lengkapi_bab3(studi: StudiKasus, hasil: dict[str, Any], tujuan: Path,
                   buat_grafik: bool = True, buka: bool = True) -> dict[str, Any]:
     """Susun 3.1–3.3 dari hasil aktif, jalankan skenario, ekspor HTML/MD/CSV/JSON."""
@@ -485,10 +505,11 @@ def lengkapi_bab3(studi: StudiKasus, hasil: dict[str, Any], tujuan: Path,
          f"Galat Trapezoidal pada n={kecil['n']} adalah {_angka(kecil['galat_trapezoidal_liter'])} liter; pada n={besar['n']} sebesar {_angka(besar['galat_trapezoidal_liter'])} liter. Untuk model kuadratik ini, galat Trapezoidal berorde 1/n². Simpson 1/3 eksak secara matematis untuk polinomial sampai derajat tiga; galat sangat kecil dapat berasal dari pembulatan floating-point. Lantai tampilan galat adalah 1e−16."},
     ]
     uji = jalankan_skenario_bab3()
+    linux = bukti_linux_laporan(tujuan)
     laporan = {'latar': f"Studi simulasi pengisian tangki selama {lo:g}–{hi:g} menit untuk menentukan waktu target debit, model debit, nilai antara pengamatan dan volume air masuk.",
                'asumsi': 'Asumsi studi kasus: ' + '; '.join(p.get('asumsi', [])) + '.',
                'model_teks': model_teks, 'data': data, 'parameter': parameter, 'hasil': tabel,
-               'matriks': matriks, 'variasi': variasi, 'grafik': grafik, 'pengujian': uji, 'buat_grafik': buat_grafik,
+               'matriks': matriks, 'variasi': variasi, 'grafik': grafik, 'pengujian': uji, 'linux': linux, 'buat_grafik': buat_grafik,
                'koefisien_teks': f"Koefisien Gauss [{a}, {b}, {c}]; residual {_angka(meta['residual_gauss'])}. Koefisien regresi (pangkat menurun): [{koef_reg}]; R²={r2}.",
                'catatan': 'Pembanding akar dan integral berasal dari bentuk analitik model kalibrasi. Pembanding Lagrange/regresi adalah model simulasi, bukan pengukuran independen. Pembanding koefisien Gauss dihitung memakai np.linalg.solve; norma residual ||Ax−b||₂ ditampilkan sebagai pemeriksaan tambahan dalam liter/menit. Tanda tidak terdefinisi digunakan bila pembanding galat relatif nol.',
                'riwayat_bis': [{'iterasi': int(r[0]), 'nilai': _angka(r[3]), 'residual': _angka(r[4]), 'galat': _angka(r[5])} for r in bis['riwayat']],
@@ -518,6 +539,11 @@ def lengkapi_bab3(studi: StudiKasus, hasil: dict[str, Any], tujuan: Path,
     bagian.extend(['## 3.3 Pengujian Program', f"Eksekusi {uji['waktu_wib']} (WIB); Python {uji['python']}; NumPy {uji['numpy']}; sistem {uji['sistem']}.",
                    uji['catatan'], _tabel_markdown([(k,k.title()) for k in uji['skenario'][0]], uji['skenario']),
                    f"Hasil aktual: {uji['lulus']} dari {uji['total']} skenario lulus; {uji['gagal']} gagal. Penolakan input yang sesuai harapan berarti validasi bekerja."])
+    bagian.extend(['### Pengujian menjalankan program di Linux', f"Status bukti Linux: {linux['status']}", linux['narasi']])
+    if linux['tersedia']:
+        bagian.append(f"Eksekusi {linux['waktu_wib']}; {linux.get('distribusi', 'Linux')}; Python {linux['python']}; NumPy {linux['numpy']}; Matplotlib {linux['matplotlib']}; mode headless.")
+        bagian.append(_tabel_markdown([('skenario','Skenario'),('perintah','Perintah aktual'),('exit_diharapkan','Exit harapan'),('exit_aktual','Exit aktual'),('aktual','Hasil aktual'),('status','Status kasus')], linux['kasus']))
+        bagian.extend(f"[{label}](../../hasil/pengujian/{path.name})" for label, path in linux['unduhan'])
     md.write_text('\n\n'.join(bagian) + '\n', encoding='utf-8')
     laporan['unduhan'] = [('Hasil perhitungan CSV', data_dir / 'hasil_metode.csv'),
                           ('Pengujian CSV', uji_dir / 'bab3_skenario.csv'), ('Bab III Markdown', md)]
@@ -669,11 +695,15 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool, buka_grafik: bool =
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Analisis numerik debit dan volume pengisian tangki air.")
     parser.add_argument("--semua", "--bab3", "--bab4", dest="semua", action="store_true", help="Jalankan semua metode dan susun Bab III dan IV lengkap tanpa menu interaktif.")
+    parser.add_argument("--uji-linux", action="store_true", help="Jalankan lima pengujian eksekusi Linux dan simpan bukti/log aktual.")
     parser.add_argument("--tanpa-grafik", action="store_true", help="Hitung dan ekspor tabel tanpa membuat PNG.")
     parser.add_argument("--tanpa-tampilan", action="store_true", help="Simpan PNG dan galeri HTML tanpa membuka browser.")
     parser.add_argument("--data", type=Path, default=ROOT / "data", help="Folder CSV pengamatan dan JSON parameter.")
     parser.add_argument("--output", type=Path, default=ROOT, help="Folder induk hasil/ dan grafik/.")
     args = parser.parse_args(argv)
+    if args.uji_linux:
+        from pengujian.uji_linux import jalankan_linux
+        return jalankan_linux(ROOT, args.output.resolve() / "hasil/pengujian")
     try:
         studi = muat_studi_kasus(args.data)
         tujuan = args.output.resolve()

@@ -1,4 +1,4 @@
-Waktu WIB: 2026-12-17T19:26:10+07:00
+Waktu WIB: 2026-12-17T19:38:56+07:00
 Python: 3.12.16
 Sistem: Linux
 NumPy: 2.3.5
@@ -18,6 +18,12 @@ test_laporan_dan_ekspor_bab4_terintegrasi (test_bab4.Bab4Test.test_laporan_dan_e
 test_orde_pias_dan_kondisi_galat_pembulatan (test_bab4.Bab4Test.test_orde_pias_dan_kondisi_galat_pembulatan) ... ok
 test_parameter_aktif_dan_kesalahan_tetap_tercatat (test_bab4.Bab4Test.test_parameter_aktif_dan_kesalahan_tetap_tercatat) ... ok
 test_toleransi_galat_dan_evaluasi_dihitung_ulang (test_bab4.Bab4Test.test_toleransi_galat_dan_evaluasi_dihitung_ulang) ... ok
+test_bukti_hilang_rusak_dan_gagal (test_linux.LinuxTest.test_bukti_hilang_rusak_dan_gagal) ... ok
+test_bukti_linux_tampil_terpisah_dari_uji_numerik (test_linux.LinuxTest.test_bukti_linux_tampil_terpisah_dari_uji_numerik) ... ok
+test_bukti_valid_dan_perubahan_sumber (test_linux.LinuxTest.test_bukti_valid_dan_perubahan_sumber) ... ok
+test_exit_bukan_nol_yang_memang_diharapkan (test_linux.LinuxTest.test_exit_bukan_nol_yang_memang_diharapkan) ... ok
+test_non_linux_tidak_menimpa_bukti (test_linux.LinuxTest.test_non_linux_tidak_menimpa_bukti) ... ok
+test_timeout_dicatat_dan_tidak_dianggap_lulus (test_linux.LinuxTest.test_timeout_dicatat_dan_tidak_dianggap_lulus) ... ok
 test_akar_tepat_di_kedua_ujung (test_numerik.AkarTest.test_akar_tepat_di_kedua_ujung) ... ok
 test_batas_iterasi_bukan_sukses (test_numerik.AkarTest.test_batas_iterasi_bukan_sukses) ... ok
 test_interval_tanpa_akar_dan_terbalik (test_numerik.AkarTest.test_interval_tanpa_akar_dan_terbalik) ... ok
@@ -54,6 +60,6 @@ test_menu_volume_interval_nol_tetap_menampilkan_grafik (test_numerik.TampilanTes
 test_tidak_ada_gambar_bukan_galeri_kosong (test_numerik.TampilanTest.test_tidak_ada_gambar_bukan_galeri_kosong) ... ok
 
 ----------------------------------------------------------------------
-Ran 47 tests in 15.587s
+Ran 53 tests in 17.451s
 
 OK

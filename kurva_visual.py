@@ -284,6 +284,24 @@ def tampilkan_bab3(laporan: dict[str, Any], berkas: Sequence[Path], *, nama_file
         skenario.append({**r, 'nama': f"{r['id']} · {r['kategori']} · {r['metode']} — {r['skenario']}"})
     tabel_uji = _tabel_bab3([('nama', 'Skenario'), ('input', 'Input pengujian'), ('diharapkan', 'Hasil yang diharapkan'),
                              ('aktual', 'Keluaran aktual'), ('status', 'Status')], skenario, 'uji')
+    linux = laporan.get('linux')
+    linux_html = ''
+    if linux:
+        linux_html = (f'<h3 id="uji-linux">Pengujian menjalankan program di Linux</h3>'
+                      f'<p class="note"><strong>Status bukti: {escape(linux["status"])}</strong><br>{escape(linux["narasi"])}</p>')
+        if linux['tersedia']:
+            lingkungan_linux = (f"Eksekusi {linux['waktu_wib']}; {linux.get('distribusi', 'Linux')}; kernel {linux['kernel']}; "
+                                 f"Python {linux['python']}; NumPy {linux['numpy']}; Matplotlib {linux['matplotlib']}; tanpa DISPLAY/Wayland.")
+            baris_linux = [{**r, 'status_linux': r['status']} for r in linux['kasus']]
+            # Status OS terpisah dari filter 22 skenario algoritma.
+            for r in baris_linux:
+                r.pop('status', None)
+            linux_html += f'<p>{escape(lingkungan_linux)}</p>'
+            linux_html += _tabel_bab3([('skenario','Skenario Linux'),('perintah','Perintah aktual'),
+                                       ('exit_diharapkan','Exit harapan'),('exit_aktual','Exit aktual'),
+                                       ('aktual','Hasil aktual'),('status_linux','Status kasus')], baris_linux, 'linux')
+            unduh_linux = ''.join(f'<a class="button" href="{tautan(Path(p))}" download>{escape(label)}</a>' for label, p in linux['unduhan'])
+            linux_html += f'<details><summary>Unduh bukti pengujian Linux</summary><div class="actions">{unduh_linux}</div></details>'
     gambar = [Path(p).resolve() for p in berkas]
     if len(gambar) != (len(laporan['grafik']) if laporan['buat_grafik'] else 0):
         raise ValueError('Jumlah grafik tidak sesuai narasi Bab III.')
@@ -375,11 +393,11 @@ tbody tr:nth-child(even){background:#f8fafc}.uji td:first-child{min-width:200px}
 <section id="bab-32"><h2>3.2 Visualisasi Hasil dan Narasi Pembacaan</h2><p>Gambar dihasilkan oleh Matplotlib pada eksekusi ini. Klik gambar untuk memperbesar.</p><div class="figures">__GRAFIK__</div></section>
 <section id="bab-33"><h2>3.3 Pengujian Program</h2><p>__LINGKUNGAN__</p><p class="note">__CATATAN_UJI__</p>
 <div class="controls"><label for="filter-uji">Tampilkan status:</label><select id="filter-uji"><option value="SEMUA">Semua</option><option value="LULUS">Lulus</option><option value="GAGAL">Gagal</option></select><span id="jumlah-uji">__TOTAL__ skenario ditampilkan</span></div>__UJI__
-<p><strong>Hasil eksekusi: __LULUS__ dari __TOTAL__ skenario lulus; __GAGAL__ gagal.</strong> Penolakan input yang sesuai harapan berarti mekanisme validasi bekerja.</p></section>__BAB_IV__</main>
+<p><strong>Hasil eksekusi: __LULUS__ dari __TOTAL__ skenario lulus; __GAGAL__ gagal.</strong> Penolakan input yang sesuai harapan berarti mekanisme validasi bekerja.</p>__LINUX__</section>__BAB_IV__</main>
 <footer>Data simulasi akademik · Dihasilkan otomatis dari perhitungan dan pengujian aktual</footer>
 <script>const filter=document.getElementById('filter-uji');function saring(){let n=0;document.querySelectorAll('.uji tbody tr').forEach(r=>{r.hidden=filter.value!=='SEMUA'&&r.dataset.status!==filter.value;if(!r.hidden)n++;});document.getElementById('jumlah-uji').textContent=n+' skenario ditampilkan';}filter.addEventListener('change',saring);let sebelumnya='SEMUA';window.addEventListener('beforeprint',()=>{sebelumnya=filter.value;filter.value='SEMUA';saring();document.querySelectorAll('details').forEach(d=>{d.dataset.semula=d.open?'1':'0';d.open=true;});});window.addEventListener('afterprint',()=>{filter.value=sebelumnya;saring();document.querySelectorAll('details').forEach(d=>{d.open=d.dataset.semula==='1';});});</script>
 </body></html>'''
-    nilai = {'BAB_IV': bab4_html, 'NAV_BAB_IV': '<a href="#bab-41">4.1 Akurasi dan konvergensi</a><a href="#bab-42">4.2 Perbandingan metode</a>' if bab4 else '', 'JUDUL': escape(judul), 'LATAR': escape(laporan['latar']), 'ASUMSI': escape(laporan['asumsi']),
+    nilai = {'LINUX': linux_html, 'BAB_IV': bab4_html, 'NAV_BAB_IV': '<a href="#bab-41">4.1 Akurasi dan konvergensi</a><a href="#bab-42">4.2 Perbandingan metode</a>' if bab4 else '', 'JUDUL': escape(judul), 'LATAR': escape(laporan['latar']), 'ASUMSI': escape(laporan['asumsi']),
              'MODEL': model, 'DATA': data, 'PARAMETER': parameter, 'HASIL': hasil, 'MATRIKS': matriks,
              'KOEFISIEN': escape(laporan['koefisien_teks']), 'CATATAN': escape(laporan['catatan']),
              'VARIASI': variasi, 'GRAFIK': ''.join(kartu), 'UJI': tabel_uji, 'UNDUHAN': unduhan,

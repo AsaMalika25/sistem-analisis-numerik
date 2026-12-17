@@ -1,0 +1,80 @@
+{
+  "versi_format": 1,
+  "sistem": "Linux",
+  "distribusi": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "6.18.64",
+  "arsitektur": "x86_64",
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "matplotlib": "3.10.8",
+  "waktu_wib": "2026-12-17T19:38:56+07:00",
+  "headless": true,
+  "normalisasi_baris": "LF",
+  "sidik_sumber": {
+    "main.py": "be832c93edaaf8455ffbc7d3935e462d0b283d716cfb6fd2f69fe92bfc5deca4",
+    "akar_spl.py": "e268d902f35a8facb4219763ccd40f2bbd10bcb706bb9f7e5c249a13e34d88dc",
+    "kurva_visual.py": "88f47cc5944d52ee73d50fa008541a9c2c4d94938100ac33288a98d29a83756c",
+    "integrasi_galat.py": "e2b506e2e8c3c16ba5d09df26968175561977db2aecae404d228d0f73561aaec",
+    "requirements.txt": "a5b743f043931b9c946aa9a447166b78b228430d9d9a1fb1c91758b2755cfda3",
+    "data/pengamatan.csv": "03af28369b8b72b4984f96fedaab2b0a7b77beac886c3b10099b459e18f97a01",
+    "data/parameter.json": "1beae6a0b4d0f36eb6b7ec728bdd716bcbf65187463f4c76adf05b5319ac27e3",
+    "pengujian/__init__.py": "416423db2b53b45a26f2eb01e3f97816b9f44874b641ed1222a3eceb81cd93c3",
+    "pengujian/jalankan_uji.py": "f5ac2adbc655bba92053d1c9a3d1a9021821054baed16e7cf8ead20568270d74",
+    "pengujian/skenario_bab3.py": "e9f57756ddccebeb8cb5b3d222598943477f9f879a2493a3a63f3370acd89f12",
+    "pengujian/test_bab3.py": "08e5a69766291a8fd5b3381b422052429c49b2372d7640d792d0ae9369066751",
+    "pengujian/test_bab4.py": "6f023102e651d73fc5c67c92fa9010b917f98097bc46efec761d4d76fab3ac51",
+    "pengujian/test_linux.py": "5a19ed8649e1ab136ed9e1098795764c9e143e740d746e9aa8de245b4210b08d",
+    "pengujian/test_numerik.py": "2cd7726c6a3070438c83348dbdff000a179ee2303320420068fd400f67c3d8b1",
+    "pengujian/uji_linux.py": "bb2c42b5fa224fb857cc3953623808607ee5b3dbf59f171e22ce298c3b461cb8"
+  },
+  "kasus": [
+    {
+      "skenario": "LINUX-01 CLI lengkap dari folder lain dengan spasi",
+      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-tampilan --output '/tmp/uji linux tangki vrnyvbhj/hasil lengkap'",
+      "exit_diharapkan": 0,
+      "exit_aktual": 0,
+      "status": "LULUS",
+      "durasi_detik": 3.417924,
+      "aktual": "Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 10 PNG sesuai mode."
+    },
+    {
+      "skenario": "LINUX-02 Mode tanpa grafik/headless",
+      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --semua --tanpa-grafik --output '/tmp/uji linux tangki vrnyvbhj/hasil tanpa grafik'",
+      "exit_diharapkan": 0,
+      "exit_aktual": 0,
+      "status": "LULUS",
+      "durasi_detik": 0.459342,
+      "aktual": "Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 0 PNG sesuai mode."
+    },
+    {
+      "skenario": "LINUX-03 Menu interaktif data dan laporan",
+      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-tampilan --output '/tmp/uji linux tangki vrnyvbhj/hasil menu'",
+      "exit_diharapkan": 0,
+      "exit_aktual": 0,
+      "status": "LULUS",
+      "durasi_detik": 4.435152,
+      "aktual": "Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 10 PNG sesuai mode."
+    },
+    {
+      "skenario": "LINUX-04 Data tidak ditemukan",
+      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-grafik --data '/tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi/data hilang'",
+      "exit_diharapkan": 1,
+      "exit_aktual": 1,
+      "status": "LULUS",
+      "durasi_detik": 0.619728,
+      "aktual": "Data tidak ditemukan ditolak dengan exit 1 dan pesan Kesalahan, tanpa traceback."
+    },
+    {
+      "skenario": "LINUX-05 Penutupan stdin/EOF",
+      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-grafik",
+      "exit_diharapkan": 0,
+      "exit_aktual": 0,
+      "status": "LULUS",
+      "durasi_detik": 0.540645,
+      "aktual": "Menu menerima EOF tanpa hang atau traceback; exit 0."
+    }
+  ],
+  "lulus": 5,
+  "gagal": 0,
+  "catatan": "Subprocess nyata tanpa DISPLAY/Wayland. Pengujian tidak membuka browser desktop dan tidak menjalankan ulang suite unittest secara rekursif."
+}

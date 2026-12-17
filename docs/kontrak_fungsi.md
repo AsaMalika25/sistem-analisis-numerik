@@ -51,3 +51,11 @@ Regresi mengembalikan R²=NaN jika seluruh y konstan atau variasinya terlalu kec
 `main.lengkapi_bab4(studi, hasil, tujuan, buat_grafik, waktu_wib)` menghitung ulang eksperimen toleransi/batas iterasi, mencatat panggilan f/df, mengintegrasikan ulang variasi pias dan mengestimasi orde bila galat cukup di atas pembulatan. Keluaran numerik, status, narasi, lima CSV, JSON dan Markdown berasal dari data yang sama. Fungsi dipanggil pipeline `lengkapi_bab3` agar kompatibel dengan antarmuka sebelumnya; renderer menampilkan bagian 3.1–3.3 dan 4.1–4.2 dalam satu halaman.
 
 Untuk E eksperimen akar masing-masing maksimal k iterasi dan variasi pias n_i, biaya tambahan O(Ek + Σ n_i) (evaluasi fungsi diasumsikan O(1)), di luar grafik dan penyelesaian SPL pembanding. Ruang tambahan O(E + k + max n_i) karena riwayat tiap percobaan dilepas setelah nilai akhirnya dicatat. Tidak mengukur waktu CPU karena biaya fungsi, turunan dan lingkungan dapat berbeda. Estimasi orde menggunakan p=log(e_lama/e_baru)/log(n_baru/n_lama), bukan pembagian dengan galat nol.
+
+## Bukti eksekusi Linux
+
+`pengujian.uji_linux.jalankan_linux` menjalankan lima proses dengan interpreter Python aktif, masukan stdin eksplisit, cwd sementara berspasi, batas waktu 120 detik per proses dan tanpa display. Runner tidak menjalankan suite unittest secara rekursif. `muat_bukti_linux` memvalidasi metadata/kasus dan membandingkan `sidik_sumber` terhadap kode/requirements/data aktif; loader tidak menjalankan ulang program. Bukti hilang/rusak/berubah tidak disajikan sebagai LULUS untuk revisi aktif.
+
+`main.bukti_linux_laporan` memilih bukti direktori keluaran jika ada, jika tidak memakai bukti repositori; salinan JSON/CSV/log disertakan bila laporan ditulis ke direktori lain. Status pengujian Linux terpisah dari filter 22 skenario numerik. Pembacaan hash O(B) terhadap jumlah byte sumber, ruang O(F) untuk F sidik file, di luar JSON/log. Lima smoke test berjalan berurutan; waktu total adalah penjumlahan biaya proses dan render yang benar-benar dieksekusi.
+
+Sidik sumber menormalisasi CRLF menjadi LF sebelum SHA-256, sehingga bukti tetap cocok untuk checkout Windows dengan isi kode yang sama. Perubahan isi kode/data tetap membatalkan kecocokan.

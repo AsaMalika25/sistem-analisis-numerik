@@ -1,0 +1,174 @@
+{
+  "versi_format": 1,
+  "sistem": "Linux",
+  "distribusi": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "6.18.64",
+  "arsitektur": "x86_64",
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "matplotlib": "3.10.8",
+  "waktu_wib": "2026-12-17T19:38:56+07:00",
+  "headless": true,
+  "normalisasi_baris": "LF",
+  "lulus": 5,
+  "gagal": 0,
+  "catatan": "Subprocess nyata tanpa DISPLAY/Wayland. Pengujian tidak membuka browser desktop dan tidak menjalankan ulang suite unittest secara rekursif."
+}
+
+=== LINUX-01 CLI lengkap dari folder lain dengan spasi ===
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-tampilan --output '/tmp/uji linux tangki vrnyvbhj/hasil lengkap'
+CWD: /tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi
+Input: ''
+Exit harapan/aktual: 0/0
+Status: LULUS
+Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 10 PNG sesuai mode.
+STDOUT:
+
+HASIL STUDI KASUS TANGKI AIR
+Metode                              Hasil    Galat mutlak  Satuan
+Bisection                     3.123105049     5.76484e-07  menit
+Newton-Raphson                3.123105626     2.26485e-14  menit
+Gauss (norma residual)        0.000000000               0  liter/menit
+Lagrange                     15.125000000           0.125  liter/menit
+Regresi polinomial           15.230000000            0.02  liter/menit
+Trapezoidal                  53.440000000        0.106667  liter
+Simpson 1/3                  53.333333333     7.10543e-15  liter
+Koefisien model [a, b, c]: [1.0, 2.0, 4.0]
+Koefisien regresi: [1.0000000000000007, 1.9599999999999955, 4.079999999999999]
+R² regresi: 0.99982669
+Iterasi: Bisection 20; Newton-Raphson 3.
+Pembanding interpolasi/regresi: model simulasi, bukan pengukuran independen.
+Galat relatif residual Gauss dengan pembanding nol ditulis nan (tidak terdefinisi).
+Tabel tersimpan: /tmp/uji linux tangki vrnyvbhj/hasil lengkap/hasil/perhitungan
+Tampilan hasil dan analisis: /tmp/uji linux tangki vrnyvbhj/hasil lengkap/grafik/index.html
+Pengujian Bab III: 22/22 lulus; 0 gagal.
+
+STDERR:
+
+
+
+=== LINUX-02 Mode tanpa grafik/headless ===
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --semua --tanpa-grafik --output '/tmp/uji linux tangki vrnyvbhj/hasil tanpa grafik'
+CWD: /tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi
+Input: ''
+Exit harapan/aktual: 0/0
+Status: LULUS
+Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 0 PNG sesuai mode.
+STDOUT:
+
+HASIL STUDI KASUS TANGKI AIR
+Metode                              Hasil    Galat mutlak  Satuan
+Bisection                     3.123105049     5.76484e-07  menit
+Newton-Raphson                3.123105626     2.26485e-14  menit
+Gauss (norma residual)        0.000000000               0  liter/menit
+Lagrange                     15.125000000           0.125  liter/menit
+Regresi polinomial           15.230000000            0.02  liter/menit
+Trapezoidal                  53.440000000        0.106667  liter
+Simpson 1/3                  53.333333333     7.10543e-15  liter
+Koefisien model [a, b, c]: [1.0, 2.0, 4.0]
+Koefisien regresi: [1.0000000000000007, 1.9599999999999955, 4.079999999999999]
+R² regresi: 0.99982669
+Iterasi: Bisection 20; Newton-Raphson 3.
+Pembanding interpolasi/regresi: model simulasi, bukan pengukuran independen.
+Galat relatif residual Gauss dengan pembanding nol ditulis nan (tidak terdefinisi).
+Tabel tersimpan: /tmp/uji linux tangki vrnyvbhj/hasil tanpa grafik/hasil/perhitungan
+Tampilan hasil dan analisis: /tmp/uji linux tangki vrnyvbhj/hasil tanpa grafik/hasil/bab3/index.html
+Pengujian Bab III: 22/22 lulus; 0 gagal.
+
+STDERR:
+
+
+
+=== LINUX-03 Menu interaktif data dan laporan ===
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-tampilan --output '/tmp/uji linux tangki vrnyvbhj/hasil menu'
+CWD: /tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi
+Input: '9\n8\n0\n'
+Exit harapan/aktual: 0/0
+Status: LULUS
+Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 10 PNG sesuai mode.
+STDOUT:
+
+SISTEM ANALISIS TANGKI AIR
+1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss
+4. Lagrange           5. Regresi polinomial  6. Trapezoidal
+7. Simpson 1/3        8. Bab III dan IV: hasil, grafik, pengujian, analisis
+9. Lihat data         0. Keluar
+Pilih menu: Waktu (menit) | Debit (liter/menit)
+            0 | 4
+            1 | 7.2
+            2 | 12
+            3 | 18.8
+            4 | 28
+Model kalibrasi:
+    2
+1 x + 2 x + 4
+Asumsi: Data simulasi akademik; Kapasitas tangki memadai; Tidak ada aliran keluar; Model hanya pada 0–4 menit
+
+SISTEM ANALISIS TANGKI AIR
+1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss
+4. Lagrange           5. Regresi polinomial  6. Trapezoidal
+7. Simpson 1/3        8. Bab III dan IV: hasil, grafik, pengujian, analisis
+9. Lihat data         0. Keluar
+Pilih menu: 
+HASIL STUDI KASUS TANGKI AIR
+Metode                              Hasil    Galat mutlak  Satuan
+Bisection                     3.123105049     5.76484e-07  menit
+Newton-Raphson                3.123105626     2.26485e-14  menit
+Gauss (norma residual)        0.000000000               0  liter/menit
+Lagrange                     15.125000000           0.125  liter/menit
+Regresi polinomial           15.230000000            0.02  liter/menit
+Trapezoidal                  53.440000000        0.106667  liter
+Simpson 1/3                  53.333333333     7.10543e-15  liter
+Koefisien model [a, b, c]: [1.0, 2.0, 4.0]
+Koefisien regresi: [1.0000000000000007, 1.9599999999999955, 4.079999999999999]
+R² regresi: 0.99982669
+Iterasi: Bisection 20; Newton-Raphson 3.
+Pembanding interpolasi/regresi: model simulasi, bukan pengukuran independen.
+Galat relatif residual Gauss dengan pembanding nol ditulis nan (tidak terdefinisi).
+Tabel tersimpan: /tmp/uji linux tangki vrnyvbhj/hasil menu/hasil/perhitungan
+Tampilan hasil dan analisis: /tmp/uji linux tangki vrnyvbhj/hasil menu/grafik/index.html
+Pengujian Bab III: 22/22 lulus; 0 gagal.
+
+SISTEM ANALISIS TANGKI AIR
+1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss
+4. Lagrange           5. Regresi polinomial  6. Trapezoidal
+7. Simpson 1/3        8. Bab III dan IV: hasil, grafik, pengujian, analisis
+9. Lihat data         0. Keluar
+Pilih menu: 
+STDERR:
+
+
+
+=== LINUX-04 Data tidak ditemukan ===
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-grafik --data '/tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi/data hilang'
+CWD: /tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi
+Input: ''
+Exit harapan/aktual: 1/1
+Status: LULUS
+Data tidak ditemukan ditolak dengan exit 1 dan pesan Kesalahan, tanpa traceback.
+STDOUT:
+
+STDERR:
+Kesalahan: [Errno 2] No such file or directory: '/tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi/data hilang/pengamatan.csv'
+
+
+
+=== LINUX-05 Penutupan stdin/EOF ===
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-grafik
+CWD: /tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi
+Input: ''
+Exit harapan/aktual: 0/0
+Status: LULUS
+Menu menerima EOF tanpa hang atau traceback; exit 0.
+STDOUT:
+
+SISTEM ANALISIS TANGKI AIR
+1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss
+4. Lagrange           5. Regresi polinomial  6. Trapezoidal
+7. Simpson 1/3        8. Bab III dan IV: hasil, grafik, pengujian, analisis
+9. Lihat data         0. Keluar
+Pilih menu: 
+Program ditutup.
+
+STDERR:
+

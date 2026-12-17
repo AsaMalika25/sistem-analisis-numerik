@@ -113,7 +113,7 @@ Galat Trapezoidal pada n=2 adalah 2.66666666667 liter; pada n=100 sebesar 0.0010
 
 ## 3.3 Pengujian Program
 
-Eksekusi 2026-12-17T19:25:58+07:00 (WIB); Python 3.12.16; NumPy 2.3.5; sistem Linux.
+Eksekusi 2026-12-17T19:39:20+07:00 (WIB); Python 3.12.16; NumPy 2.3.5; sistem Linux.
 
 Skenario memakai fixture tetap dari PDF dan masukan batas, bukan parameter aktif pada bagian 3.1. Penolakan input yang sesuai harapan diberi status LULUS.
 
@@ -143,3 +143,25 @@ Skenario memakai fixture tetap dari PDF dan masukan batas, bukan parameter aktif
 | TC-22 | Batas | Simpson 1/3 | Interval berdurasi nol | Q=t²+2t+4; [1,1]; n=10 | Volume=0 liter | {"hasil": 0.0, "n": 10, "h": 0.0} | LULUS |
 
 Hasil aktual: 22 dari 22 skenario lulus; 0 gagal. Penolakan input yang sesuai harapan berarti validasi bekerja.
+
+### Pengujian menjalankan program di Linux
+
+Status bukti Linux: LULUS
+
+Bukti berasal dari eksekusi subprocess nyata pada Linux tanpa DISPLAY/Wayland. Ini menguji CLI dan pembuatan berkas/grafik, bukan membuka browser desktop.
+
+Eksekusi 2026-12-17T19:38:56+07:00; Debian GNU/Linux 13 (trixie); Python 3.12.16; NumPy 2.3.5; Matplotlib 3.10.8; mode headless.
+
+| Skenario | Perintah aktual | Exit harapan | Exit aktual | Hasil aktual | Status kasus |
+| --- | --- | --- | --- | --- | --- |
+| LINUX-01 CLI lengkap dari folder lain dengan spasi | /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-tampilan --output '/tmp/uji linux tangki vrnyvbhj/hasil lengkap' | 0 | 0 | Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 10 PNG sesuai mode. | LULUS |
+| LINUX-02 Mode tanpa grafik/headless | /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --semua --tanpa-grafik --output '/tmp/uji linux tangki vrnyvbhj/hasil tanpa grafik' | 0 | 0 | Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 0 PNG sesuai mode. | LULUS |
+| LINUX-03 Menu interaktif data dan laporan | /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-tampilan --output '/tmp/uji linux tangki vrnyvbhj/hasil menu' | 0 | 0 | Bab III/IV, tujuh metode, 22 skenario numerik dan draf laporan lengkap; 10 PNG sesuai mode. | LULUS |
+| LINUX-04 Data tidak ditemukan | /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-grafik --data '/tmp/uji linux tangki vrnyvbhj/direktori kerja dengan spasi/data hilang' | 1 | 1 | Data tidak ditemukan ditolak dengan exit 1 dan pesan Kesalahan, tanpa traceback. | LULUS |
+| LINUX-05 Penutupan stdin/EOF | /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-grafik | 0 | 0 | Menu menerima EOF tanpa hang atau traceback; exit 0. | LULUS |
+
+[Bukti Linux JSON](../../hasil/pengujian/linux.json)
+
+[Hasil Linux CSV](../../hasil/pengujian/linux.csv)
+
+[Log eksekusi Linux](../../hasil/pengujian/linux.log)

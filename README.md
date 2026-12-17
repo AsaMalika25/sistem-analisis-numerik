@@ -37,6 +37,35 @@ python pengujian/jalankan_uji.py
 
 `--data` menerima direktori berisi `pengamatan.csv` dan `parameter.json`. `--output` menerima direktori induk tabel dan grafik. Grafik tampil otomatis pada halaman lokal di browser bawaan, tanpa internet atau pemasangan pustaka GUI tambahan. Klik gambar untuk memperbesar. PNG tetap disimpan; halaman Bab III dan IV dari menu 8 atau `--bab4` tersimpan pada `grafik/index.html`. Menu individual menampilkan galeri metode yang dipilih dan mengganti halaman tersebut; jalankan menu 8 kembali untuk melihat Bab III dan IV lengkap. Jika browser gagal terbuka, program menampilkan lokasi HTML agar bisa dibuka manual. `--tanpa-tampilan` menyimpan grafik/HTML tanpa membuka browser, sedangkan `--tanpa-grafik` melewati pembuatan dan tampilan grafik sepenuhnya. Bila proyek diperoleh melalui Download ZIP, unduh kembali versi terbaru agar kode lokal ikut diperbarui; repositori yang dikloning dapat diperbarui dengan `git pull` setelah perubahan lokal diamankan.
 
+## Menjalankan dan menguji di Linux
+
+Dari akar proyek, siapkan lingkungan Python:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python main.py --bab4
+```
+
+Untuk menguji eksekusi Linux tanpa membuka browser:
+
+```bash
+python main.py --uji-linux
+```
+
+Alternatif tanpa mengaktifkan venv lebih dahulu, jika dependensi sudah tersedia pada Python yang dipilih:
+
+```bash
+python3 pengujian/uji_linux.py
+```
+
+Runner menjalankan lima proses nyata: laporan lengkap dari direktori lain dengan spasi, mode tanpa grafik, menu interaktif, penolakan direktori data yang tidak ada (exit 1 diharapkan), serta penutupan stdin/EOF. DISPLAY dan WAYLAND_DISPLAY dihapus hanya pada proses anak. Sepuluh PNG, tabel, draf laporan dan keluaran numerik diperiksa. Pengujian ini memverifikasi CLI/headless; pembukaan browser desktop Linux belum diuji langsung.
+
+Bukti disimpan ke `hasil/pengujian/linux.json`, `linux.csv` dan `linux.log`. Setelah uji selesai, jalankan `python main.py --bab4` untuk menampilkan bukti tersebut pada bagian 3.3 dan menyertakannya di Markdown/cetakan. Tambahkan `--tanpa-tampilan` saat membuat laporan pada server tanpa desktop.
+
+Bukti menyimpan distribusi/kernel, versi Python/NumPy/Matplotlib, perintah, stdout/stderr, exit code dan sidik SHA-256 kode/data dengan normalisasi akhir baris LF agar checkout Windows CRLF tidak dianggap perubahan logika. Perubahan sumber menandai bukti **PERLU DIUJI ULANG**, bukan tetap LULUS. Jika belum ada bukti atau bukti rusak, status ditampilkan apa adanya. Menjalankan `--uji-linux` pada OS selain Linux memberi exit 2 dan mempertahankan bukti yang sudah ada. WSL dapat digunakan jika Python berjalan di sisi Linux.
+
 ## Hasil studi kasus bawaan
 
 Data merupakan simulasi akademik pada 0–4 menit, bukan pengukuran lapangan. Kalibrasi tiga titik t=0,2,4 menghasilkan Q(t)=t²+2t+4. Lagrange dan regresi memakai seluruh lima pengamatan. Tidak ada aliran keluar, kapasitas tangki memadai, dan penafsiran model dibatasi pada rentang pengamatan.
