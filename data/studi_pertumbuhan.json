@@ -1,0 +1,22 @@
+{
+  "versi": 1,
+  "nama": "Pertumbuhan tanaman",
+  "label_x": "Waktu",
+  "satuan_x": "hari",
+  "label_y": "Tinggi tanaman",
+  "satuan_y": "cm",
+  "satuan_integral": "cm × hari",
+  "x": [0, 1, 2, 3, 4],
+  "y": [3, 5, 7, 9, 11],
+  "derajat_model": 2,
+  "kalibrasi": [0, 2, 4],
+  "target": 9,
+  "evaluasi": 1.5,
+  "batas_bawah": 0,
+  "batas_atas": 4,
+  "tebakan_awal": 2,
+  "toleransi": 0.000001,
+  "maksimum_iterasi": 100,
+  "pias": 10,
+  "derajat_regresi": 2
+}

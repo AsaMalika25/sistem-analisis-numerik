@@ -31,6 +31,9 @@ def sidik_sumber(root: Path) -> dict[str, str]:
     paths.extend(sorted((root / 'pengujian').glob('*.py')))
     if (root / 'antarmuka.py').is_file():
         paths.append(root / 'antarmuka.py')
+    if (root / 'studi_kasus.py').is_file():
+        paths.append(root / 'studi_kasus.py')
+    paths.extend(sorted((root / 'data').glob('studi_*.json')))
     paths.extend(sorted(p for p in (root / 'web').glob('*') if p.is_file() and p.suffix in {'.py','.js','.css','.html'}))
     return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n')).hexdigest() for p in paths}
 

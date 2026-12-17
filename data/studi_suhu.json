@@ -1,0 +1,22 @@
+{
+  "versi": 1,
+  "nama": "Perubahan suhu",
+  "label_x": "Waktu relatif pengamatan",
+  "satuan_x": "detik",
+  "label_y": "Suhu",
+  "satuan_y": "°C",
+  "satuan_integral": "°C × detik",
+  "x": [-2, -1, 0, 1, 2],
+  "y": [-4, -2, 0, 2, 4],
+  "derajat_model": 2,
+  "kalibrasi": [0, 2, 4],
+  "target": 2,
+  "evaluasi": 0.5,
+  "batas_bawah": -2,
+  "batas_atas": 2,
+  "tebakan_awal": 0,
+  "toleransi": 0.000001,
+  "maksimum_iterasi": 100,
+  "pias": 10,
+  "derajat_regresi": 2
+}

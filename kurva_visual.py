@@ -24,7 +24,7 @@ def _data(x_data: Data, y_data: Data) -> tuple[np.ndarray, np.ndarray]:
     if not np.isfinite(x).all() or not np.isfinite(y).all():
         raise ValueError("Seluruh data harus berupa bilangan hingga.")
     if len(np.unique(x)) != len(x):
-        raise ValueError("Titik waktu duplikat tidak diperbolehkan.")
+        raise ValueError("Titik x duplikat tidak diperbolehkan.")
     return x, y
 
 
@@ -91,22 +91,24 @@ def _evaluasi(f: Callable, x: np.ndarray) -> np.ndarray:
     return y
 
 
-def plot_akar_fungsi(f: Callable, akar: float, rentang: tuple[float, float], judul: str, nama_file: str | Path) -> None:
+def plot_akar_fungsi(f: Callable, akar: float, rentang: tuple[float, float], judul: str, nama_file: str | Path,
+                     *, xlabel: str = "Waktu (menit)", ylabel: str = "Q(t) − target (liter/menit)",
+                     label_fungsi: str = "Q(t) − target", satuan_akar: str = "menit") -> None:
     x = np.linspace(*rentang, 400)
     y = _evaluasi(f, x)
-    fig, ax = _figur(judul, ylabel="Q(t) − target (liter/menit)")
-    ax.plot(x, y, label="Q(t) − target", linewidth=2)
+    fig, ax = _figur(judul, xlabel, ylabel)
+    ax.plot(x, y, label=label_fungsi, linewidth=2)
     ax.axhline(0, color="black", linestyle="--", linewidth=0.8)
-    ax.scatter([akar], [float(f(akar))], color="crimson", zorder=4, label=f"Akar ≈ {akar:.6f} menit")
+    ax.scatter([akar], [float(f(akar))], color="crimson", zorder=4, label=f"Akar ≈ {akar:.6f} {satuan_akar}")
     _simpan(fig, ax, nama_file)
 
 
 def plot_konvergensi(
     riwayat: dict[str, tuple[np.ndarray, int]], akar_eksak: float,
-    judul: str, nama_file: str | Path,
+    judul: str, nama_file: str | Path, *, satuan: str = "menit",
 ) -> None:
     """Setiap metode dipasangkan dengan riwayat dan indeks kolom akarnya."""
-    fig, ax = _figur(judul, "Iterasi", "Galat mutlak (menit); lantai 1e−16")
+    fig, ax = _figur(judul, "Iterasi", f"Galat mutlak ({satuan}); lantai 1e−16")
     for nama, (tabel, kolom) in riwayat.items():
         if len(tabel):
             galat = np.abs(tabel[:, kolom] - akar_eksak)
@@ -119,14 +121,15 @@ def plot_konvergensi(
 def plot_kurva_data(
     x_data: Data, y_data: Data, x_grid: Data, y_grid: Data,
     label_kurva: str, judul: str, nama_file: str | Path,
-    model_acuan: Callable | None = None,
+    model_acuan: Callable | None = None, *, xlabel: str = "Waktu (menit)",
+    ylabel: str = "Debit (liter/menit)", label_data: str = "Data simulasi",
 ) -> None:
     x, y = _data(x_data, y_data)
     grid, kurva = np.asarray(x_grid), np.asarray(y_grid)
     if grid.shape != kurva.shape or grid.ndim != 1 or not np.isfinite([grid, kurva]).all():
         raise ValueError("Grid dan kurva harus vektor hingga dengan bentuk sama.")
-    fig, ax = _figur(judul)
-    ax.scatter(x, y, label="Data simulasi", color="black", zorder=4)
+    fig, ax = _figur(judul, xlabel, ylabel)
+    ax.scatter(x, y, label=label_data, color="black", zorder=4)
     ax.plot(grid, kurva, label=label_kurva, linewidth=2)
     if model_acuan is not None:
         ax.plot(grid, _evaluasi(model_acuan, grid), "--", label="Model kalibrasi", alpha=0.8)
@@ -135,15 +138,17 @@ def plot_kurva_data(
 
 def plot_area_integral(
     f: Callable, a: float, b: float, x_pias: Data, y_pias: Data,
-    judul: str, nama_file: str | Path, metode: str = "trapezoidal",
+    judul: str, nama_file: str | Path, metode: str = "trapezoidal", *,
+    xlabel: str = "Waktu (menit)", ylabel: str = "Debit (liter/menit)",
+    label_model: str = "Model debit",
 ) -> None:
     grid = np.linspace(a, b, 400)
     kurva = _evaluasi(f, grid)
     if a == b:
         x_pias, y_pias = [a], [float(f(a))]
     x, y = _data(x_pias, y_pias)
-    fig, ax = _figur(judul)
-    ax.plot(grid, kurva, label="Model debit", linewidth=2)
+    fig, ax = _figur(judul, xlabel, ylabel)
+    ax.plot(grid, kurva, label=label_model, linewidth=2)
     if metode == "simpson":
         ax.fill_between(grid, kurva, alpha=0.25, label="Area integral (Simpson 1/3)")
         ax.plot(x, y, "o", markersize=3, label="Titik pias Simpson")
@@ -151,7 +156,8 @@ def plot_area_integral(
         ax.fill_between(x, y, alpha=0.25, label="Pias trapesium")
         ax.plot(x, y, "o-", markersize=3, label="Titik dan sisi atas pias")
     ax.vlines(x, 0, y, colors="gray", linewidth=0.6)
-    ax.set_ylim(bottom=0)
+    if np.min(kurva) >= 0 and np.min(y) >= 0:
+        ax.set_ylim(bottom=0)
     _simpan(fig, ax, nama_file)
 
 
@@ -174,6 +180,8 @@ def plot_solusi_gauss(A: np.ndarray, b: np.ndarray, solusi: np.ndarray, nama_fil
 def tampilkan_grafik(
     berkas: Sequence[Path], judul: str = "Grafik Analisis Tangki Air", *,
     buka: bool = True, nama_file: Path | None = None,
+    deskripsi: str = "Visualisasi hasil perhitungan debit dan volume pengisian tangki air.",
+    catatan: str = "Data simulasi akademik.",
 ) -> Path:
     """Buat galeri HTML offline dan buka lewat browser; tidak memerlukan GUI Python.
 
@@ -217,9 +225,13 @@ article p { color: #526d7e; font-size: 13px; padding: 0 24px 12px; }
 a:focus-visible { outline: 3px solid #147d92; outline-offset: -3px; display: block; }
 footer { max-width: 1400px; padding: 0 24px 32px; margin: auto; color: #526d7e; font-size: 13px; }
 </style></head><body><header><small>Komputasi Numerik</small><h1>JUDUL</h1>
-<p>Visualisasi hasil perhitungan debit dan volume pengisian tangki air.</p>
-</header><main>KARTU</main><footer>Data simulasi akademik. Grafik PNG tetap tersimpan pada folder yang sama.</footer></body></html>'''
-    dokumen = dokumen.replace("JUDUL", escape(judul)).replace("KARTU", "\n".join(kartu))
+<p>DESKRIPSI</p>
+</header><main>KARTU</main><footer>CATATAN Grafik PNG tetap tersimpan pada folder yang sama.</footer></body></html>'''
+    # Satu substitusi mencegah isi judul dianggap placeholder berikutnya.
+    import re
+    isi = {"JUDUL": escape(judul), "KARTU": "\n".join(kartu),
+           "DESKRIPSI": escape(deskripsi), "CATATAN": escape(catatan)}
+    dokumen = re.sub(r"JUDUL|KARTU|DESKRIPSI|CATATAN", lambda m: isi[m[0]], dokumen)
     halaman.write_text(dokumen, encoding="utf-8")
     print(f"Tampilan grafik: {halaman}")
     if buka:

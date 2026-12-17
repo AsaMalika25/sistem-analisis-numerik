@@ -1,4 +1,4 @@
-Waktu WIB: 2026-12-17T22:05:28+07:00
+Waktu WIB: 2026-12-17T23:08:29+07:00
 Python: 3.12.16
 Sistem: Linux
 NumPy: 2.3.5
@@ -58,6 +58,17 @@ test_cli_tanpa_grafik_tidak_membuka_browser (test_numerik.TampilanTest.test_cli_
 test_galeri_offline_portabel_dan_judul_aman (test_numerik.TampilanTest.test_galeri_offline_portabel_dan_judul_aman) ... ok
 test_menu_volume_interval_nol_tetap_menampilkan_grafik (test_numerik.TampilanTest.test_menu_volume_interval_nol_tetap_menampilkan_grafik) ... ok
 test_tidak_ada_gambar_bukan_galeri_kosong (test_numerik.TampilanTest.test_tidak_ada_gambar_bukan_galeri_kosong) ... ok
+test_batal_dan_gagal_muat_mempertahankan_studi (test_studi_umum.StudiUmumTest.test_batal_dan_gagal_muat_mempertahankan_studi) ... ok
+test_cli_impor_json_dan_menu_utama (test_studi_umum.StudiUmumTest.test_cli_impor_json_dan_menu_utama) ... ok
+test_cli_wizard_dari_folder_lain_dengan_input_salah (test_studi_umum.StudiUmumTest.test_cli_wizard_dari_folder_lain_dengan_input_salah) ... ok
+test_dua_akar_dan_turunan_nol_tidak_menghentikan_integrasi (test_studi_umum.StudiUmumTest.test_dua_akar_dan_turunan_nol_tidak_menghentikan_integrasi) ... ok
+test_ekspor_terpisah_dan_csv_sesuai_input (test_studi_umum.StudiUmumTest.test_ekspor_terpisah_dan_csv_sesuai_input) ... ok
+test_grafik_suhu_negatif_dan_label_tanpa_air (test_studi_umum.StudiUmumTest.test_grafik_suhu_negatif_dan_label_tanpa_air) ... ok
+test_input_batas_dan_json_rusak (test_studi_umum.StudiUmumTest.test_input_batas_dan_json_rusak) ... ok
+test_konstan_target_tidak_tercapai (test_studi_umum.StudiUmumTest.test_konstan_target_tidak_tercapai) ... ok
+test_normalisasi_x_besar_dan_urutan_input (test_studi_umum.StudiUmumTest.test_normalisasi_x_besar_dan_urutan_input) ... ok
+test_pertumbuhan_dan_model_derajat_tiga (test_studi_umum.StudiUmumTest.test_pertumbuhan_dan_model_derajat_tiga) ... ok
+test_suhu_negatif_tujuh_metode_dan_satuan (test_studi_umum.StudiUmumTest.test_suhu_negatif_tujuh_metode_dan_satuan) ... ok
 test_acuan_bawaan_dan_seluruh_grafik (test_web.DataWebTest.test_acuan_bawaan_dan_seluruh_grafik) ... ok
 test_csv_browser_menggunakan_nilai_input_sendiri (test_web.DataWebTest.test_csv_browser_menggunakan_nilai_input_sendiri) ... ok
 test_dua_akar_dan_data_diurutkan (test_web.DataWebTest.test_dua_akar_dan_data_diurutkan) ... ok
@@ -73,6 +84,6 @@ test_halaman_aset_dan_judul_tanpa_label_bab (test_web.EndpointWebTest.test_halam
 test_kunci_perhitungan_dan_impor (test_web.EndpointWebTest.test_kunci_perhitungan_dan_impor) ... ok
 
 ----------------------------------------------------------------------
-Ran 66 tests in 17.265s
+Ran 77 tests in 19.570s
 
 OK
