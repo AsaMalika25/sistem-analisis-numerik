@@ -52,7 +52,7 @@ const context=vm.createContext({document,window,Intl,console,Blob,URL,AbortContr
 for(const file of ['ekspor.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'web',file),'utf8'),context,{filename:file});
 const run=code=>vm.runInContext(code,context),get=id=>document.getElementById(id);
 async function until(fn){const end=Date.now()+10000;while(!fn()){if(Date.now()>end)throw Error('Timeout: '+get('form-error').textContent);await new Promise(r=>setTimeout(r,10));}}
-function publish(name,change){const config=JSON.parse(fs.readFileSync(path.join(root,'data',`studi_${name}.json`),'utf8'));if(change)Object.assign(config,change);const file=path.join(output,'incoming.json');fs.writeFileSync(file,JSON.stringify(config));execFileSync(python,[path.join(root,'main.py'),'--studi',file,'--semua','--tanpa-grafik','--output',output],{timeout:15000});}
+function publish(name,change){const config=JSON.parse(fs.readFileSync(path.join(root,'pengujian','fixtures',`studi_${name}.json`),'utf8'));if(change)Object.assign(config,change);const file=path.join(output,'incoming.json');fs.writeFileSync(file,JSON.stringify(config));execFileSync(python,[path.join(root,'main.py'),'--studi',file,'--semua','--tanpa-grafik','--output',output],{timeout:15000});}
 (async()=>{
   await until(()=>run('state.result!==null&&!state.busy'));
   assert.equal(get('page-title').textContent,'Pertumbuhan tanaman');
@@ -101,7 +101,7 @@ function publish(name,change){const config=JSON.parse(fs.readFileSync(path.join(
   await run('initialize()');
   assert.equal(get('page-title').textContent,'Suhu setelah reload','New CLI case takes priority over stale localStorage');
   // Impor JSON melalui handler produksi, tanpa mengubah berkas contoh.
-  const imported=JSON.parse(fs.readFileSync(path.join(root,'data/studi_pertumbuhan.json'),'utf8'));
+  const imported=JSON.parse(fs.readFileSync(path.join(root,'pengujian/fixtures/studi_pertumbuhan.json'),'utf8'));
   imported.nama='Kasus impor JSON';
   get('study-file').files=[{name:'input.json',size:500,text:async()=>JSON.stringify(imported)}];
   await get('study-file').dispatch('change');

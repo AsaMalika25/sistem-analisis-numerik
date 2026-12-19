@@ -41,7 +41,8 @@ integral suhu terhadap waktu bukan jumlah kalor. Tidak ada validasi fisik otomat
 
 ## Berkas JSON
 
-Gunakan `data/studi_pertumbuhan.json` atau `data/studi_suhu.json` sebagai contoh.
+Data acuan internal berada di `pengujian/fixtures/`. Untuk penggunaan aplikasi,
+isi studi sendiri atau muat `studi.json` hasil eksekusi sebelumnya.
 Setiap run mengekspor `studi.json` yang bisa langsung dimuat ulang:
 
 ```bash
@@ -111,7 +112,7 @@ animasi browser `--web` juga dapat memakai studi umum. Tanpa studi pengguna, web
 ## Penghubung dengan web
 
 Gunakan `python main.py --studi-baru --web` untuk mengisi studi lewat terminal lalu
-membukanya di browser. `python main.py --studi data/studi_suhu.json --web` memilih
+membukanya di browser. `python main.py --studi LOKASI/studi.json --web` memilih
 JSON tertentu. Tanpa pilihan itu, `--web` memuat snapshot studi terakhir jika ada.
 
 Studi umum yang diterima menu atau dijalankan memperbarui

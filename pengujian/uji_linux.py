@@ -27,14 +27,14 @@ ROOT = Path(__file__).resolve().parents[1]
 def sidik_sumber(root: Path) -> dict[str, str]:
     """Hash kode, dependensi dan input; keluaran/log tidak ikut di-hash."""
     paths = [root / p for p in ['main.py', 'akar_spl.py', 'kurva_visual.py', 'integrasi_galat.py',
-                               'requirements.txt', 'data/pengamatan.csv', 'data/parameter.json']]
+                               'requirements.txt', 'pengujian/fixtures/tangki/pengamatan.csv', 'pengujian/fixtures/tangki/parameter.json']]
     paths.extend(sorted((root / 'pengujian').glob('*.py')))
     paths.extend(sorted((root / 'pengujian').glob('*.js')))
     if (root / 'antarmuka.py').is_file():
         paths.append(root / 'antarmuka.py')
     if (root / 'studi_kasus.py').is_file():
         paths.append(root / 'studi_kasus.py')
-    paths.extend(sorted((root / 'data').glob('studi_*.json')))
+    paths.extend(sorted((root / 'pengujian/fixtures').glob('studi_*.json')))
     paths.extend(sorted(p for p in (root / 'web').glob('*') if p.is_file() and p.suffix in {'.py','.js','.css','.html'}))
     return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n')).hexdigest() for p in paths}
 

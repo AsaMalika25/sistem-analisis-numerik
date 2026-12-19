@@ -43,7 +43,7 @@ class StudiKasus:
         return tuple(self.parameter["rentang_waktu_menit"])
 
 
-def muat_studi_kasus(direktori: Path = ROOT / "data") -> StudiKasus:
+def muat_studi_kasus(direktori: Path = ROOT / "pengujian/fixtures/tangki") -> StudiKasus:
     """Baca CSV/JSON dan bentuk model dari tiga titik kalibrasi menggunakan Gauss."""
     with (direktori / "pengamatan.csv").open(encoding="utf-8-sig", newline="") as berkas:
         pembaca = csv.DictReader(berkas)

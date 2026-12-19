@@ -21,7 +21,7 @@ from web.studi import ke_payload
 
 
 def contoh(nama: str = "suhu") -> dict:
-    return json.loads((ROOT/f"data/studi_{nama}.json").read_text())
+    return json.loads((ROOT/f"pengujian/fixtures/studi_{nama}.json").read_text())
 
 
 class StudiWebDataTest(unittest.TestCase):
@@ -103,7 +103,7 @@ class StudiWebEndpointTest(unittest.TestCase):
         self.assertIsNone(self.request("/api/study")[1]["payload"])
         versi = []
         for nama,total in [("pertumbuhan",28),("suhu",0)]:
-            cmd = [sys.executable,str(ROOT/"main.py"),"--studi",str(ROOT/f"data/studi_{nama}.json"),
+            cmd = [sys.executable,str(ROOT/"main.py"),"--studi",str(ROOT/f"pengujian/fixtures/studi_{nama}.json"),
                    "--semua","--tanpa-grafik","--output",str(self.output)]
             run = subprocess.run(cmd,text=True,capture_output=True,timeout=20)
             self.assertEqual(run.returncode,0,run.stderr)
@@ -132,7 +132,7 @@ class StudiWebEndpointTest(unittest.TestCase):
         from unittest.mock import patch
         from main import main
         with patch("antarmuka.jalankan_web",return_value=0) as web:
-            self.assertEqual(main(["--web","--studi",str(ROOT/"data/studi_suhu.json"),"--output",str(self.output)]),0)
+            self.assertEqual(main(["--web","--studi",str(ROOT/"pengujian/fixtures/studi_suhu.json"),"--output",str(self.output)]),0)
             self.assertEqual(json.loads(self.active.read_text())["nama"],"Perubahan suhu")
             self.assertEqual(web.call_args.kwargs["studi_path"],self.active)
         with patch("main.masukkan_studi_umum",return_value=buat_studi_umum(contoh("pertumbuhan"))), patch("antarmuka.jalankan_web",return_value=0):
