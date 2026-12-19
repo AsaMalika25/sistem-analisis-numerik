@@ -200,34 +200,68 @@ def _buka_jendela_grafik(berkas: Sequence[Path], judul: str) -> None:
             frames.append(frame)
         aktif: dict[str, Any] = {}
 
+        def lepas_grafik() -> None:
+            canvas = aktif.get("canvas")
+            if canvas is not None:
+                widget = canvas.get_tk_widget()
+                for nama in ("_idle_draw_id", "_event_loop_id"):
+                    identitas = getattr(canvas,nama,None)
+                    if identitas is not None:
+                        try:
+                            widget.after_cancel(identitas)
+                        except tk.TclError:
+                            pass
+                        setattr(canvas,nama,None)
+                # Figure.clear() memanggil canvas.toolbar.update(). Lepaskan
+                # referensi ini sebelum tombol Tk toolbar dihancurkan.
+                canvas.toolbar = None
+            if "figure" in aktif:
+                aktif["figure"].clear()
+            if "toolbar" in aktif:
+                aktif["toolbar"].destroy()
+            if canvas is not None:
+                canvas.get_tk_widget().destroy()
+            if "error" in aktif:
+                aktif["error"].destroy()
+            aktif.clear()
+
         def pilih(event: Any = None) -> None:
+            if event is not None and event.widget is not tabs:
+                return
             indeks = tabs.index(tabs.select())
             if aktif.get("indeks") == indeks:
                 return
-            if "canvas" in aktif:
-                aktif["toolbar"].destroy()
-                aktif["canvas"].get_tk_widget().destroy()
-                aktif["figure"].clear()
-                aktif.clear()
-            fig = Figure(figsize=(10,6),dpi=100)
-            ax = fig.add_axes((0,0,1,1))
-            ax.imshow(imread(berkas[indeks]))
-            ax.set_axis_off()
-            canvas = FigureCanvasTkAgg(fig,master=frames[indeks])
-            toolbar = NavigationToolbar2Tk(canvas,frames[indeks],pack_toolbar=False)
-            toolbar.update()
-            toolbar.pack(side="bottom",fill="x")
-            canvas.get_tk_widget().pack(fill="both",expand=True)
-            canvas.draw()
-            aktif.update(indeks=indeks,figure=fig,canvas=canvas,toolbar=toolbar)
+            lepas_grafik()
+            try:
+                gambar = imread(berkas[indeks])
+                fig = Figure(figsize=(10,6),dpi=100)
+                aktif.update(indeks=indeks,figure=fig)
+                ax = fig.add_axes((0,0,1,1))
+                ax.imshow(gambar)
+                ax.set_axis_off()
+                canvas = FigureCanvasTkAgg(fig,master=frames[indeks])
+                aktif["canvas"] = canvas
+                toolbar = NavigationToolbar2Tk(canvas,frames[indeks],pack_toolbar=False)
+                aktif["toolbar"] = toolbar
+                toolbar.update()
+                toolbar.pack(side="bottom",fill="x")
+                canvas.get_tk_widget().pack(fill="both",expand=True)
+                canvas.draw()
+            except (OSError,ValueError,RuntimeError,SyntaxError,tk.TclError) as exc:
+                lepas_grafik()
+                pesan = f"Grafik {Path(berkas[indeks]).name} tidak dapat ditampilkan: {exc}"
+                label = ttk.Label(frames[indeks],text=pesan,wraplength=900)
+                label.pack(padx=24,pady=24)
+                aktif.update(indeks=indeks,error=label)
+                print(pesan,file=sys.stderr)
 
         tabs.bind("<<NotebookTabChanged>>",pilih)
-        pilih()
+        root.after_idle(pilih)
         print("Jendela Matplotlib dibuka. Pilih tab grafik; tutup jendela untuk kembali ke menu.")
         root.mainloop()
     finally:
-        if "aktif" in locals() and "figure" in aktif:
-            aktif["figure"].clear()
+        if "lepas_grafik" in locals():
+            lepas_grafik()
         root.destroy()
 
 

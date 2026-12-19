@@ -221,13 +221,13 @@ Jalankan kembali `main.py`. Jika memakai web, restart server dan muat ulang hala
 .venv/bin/python main.py --uji-linux
 ```
 
-Revisi ini telah melewati **91 pengujian otomatis** dan **5 uji eksekusi Linux**. Perubahan README saja tidak mengubah hasil perhitungan maupun sidik sumber pengujian.
+Revisi ini telah melewati **95 pengujian otomatis** dan **5 uji eksekusi Linux**. Perubahan README saja tidak mengubah hasil perhitungan maupun sidik sumber pengujian.
 
 Suite memeriksa matematika inti, input langsung, batas data, pembatalan, studi baru, CSV/JSON, grafik, pemanggilan GUI, fallback headless, endpoint, dan logika JavaScript dengan DOM simulasi. Node hanya diperlukan untuk sebagian pengujian.
 
 Lima uji Linux menjalankan studi melalui JSON dan stdin dari folder lain, mode tanpa grafik, menu setelah input, berkas hilang, dan EOF. Log suite berada di `hasil/pengujian/unittest.log`; bukti Linux berada di `hasil/pengujian/linux.json`, `hasil/pengujian/linux.csv`, dan `hasil/pengujian/linux.log`. Sidik sumber mendeteksi bukti yang perlu diuji ulang.
 
-Jendela desktop asli dan render browser belum diverifikasi end-to-end pada lingkungan tanpa layar. Pengujian GUI memakai mock; pembuatan PNG dan eksekusi CLI diuji secara nyata.
+Jendela desktop asli dan render browser belum diverifikasi end-to-end pada lingkungan tanpa layar. Pengujian widget GUI memakai mock, sedangkan Figure, proses clear/draw, dan pembacaan PNG Matplotlib pada uji regresi dijalankan nyata. Uji tersebut mencakup pergantian tab berulang, callback tertunda, penutupan jendela, serta gambar rusak. Pembuatan PNG dan eksekusi CLI juga diuji secara nyata.
 
 ## Pemecahan masalah
 
@@ -236,6 +236,7 @@ Jendela desktop asli dan render browser belum diverifikasi end-to-end pada lingk
 | `ensurepip is not available` | Pasang paket `python3-venv` sesuai versi Python, lalu buat ulang venv. |
 | `externally-managed-environment` | Gunakan pip milik `.venv`, bukan Python sistem. |
 | Aktivasi PowerShell diblokir | Panggil `.\.venv\Scripts\python.exe` langsung. |
+| Tab grafik kosong dengan `invalid command name ...navigationtoolbar2tk...` | Perbarui dari `main`, tutup program lama, lalu jalankan ulang. Perbaikan mengatur ulang pelepasan canvas/toolbar saat berganti tab. |
 | Grafik tidak terbuka | Pastikan sesi desktop tersedia dan Tk terpasang. PNG tetap tersimpan. |
 | Hanya hasil teks | Jangan memakai `--tanpa-grafik`; `--tanpa-tampilan` menyimpan gambar tanpa membuka jendela. |
 | Target tidak memiliki akar | Periksa target, interval, turunan, dan tebakan; lihat status tiap metode. |
