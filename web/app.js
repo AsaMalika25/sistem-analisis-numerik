@@ -4,7 +4,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const fields = ['target','evaluasi','batas_bawah','batas_atas','tebakan_awal','toleransi','maksimum_iterasi','pias','derajat','derajat_model'];
 const identityFields = ['label_x','satuan_x','label_y','satuan_y','satuan_integral'];
 const state = {
-  result:null,dirty:true,busy:false,request:0,abort:null,charts:[],progress:0,playing:false,raf:0,last:0,source:'Data contoh bawaan',activeRevision:null,pendingStudy:null,pollBusy:false,pollRequest:0
+  result:null,dirty:true,busy:false,request:0,abort:null,charts:[],progress:0,playing:false,raf:0,last:0,source:'Belum ada studi',activeRevision:null,pendingStudy:null,pollBusy:false,pollRequest:0
 }
 ;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -56,30 +56,26 @@ function observations(){
   ));
 }
 function identity(data=null){
-  const umum=data?data.mode==='umum':$('study-mode').value==='umum';
-  return umum?(data?data.identitas:Object.fromEntries(identityFields.map(k=>[k,$(k).value]))):{
-    label_x:'Waktu',satuan_x:'menit',label_y:'Debit',satuan_y:'L/menit',satuan_integral:'liter'
-  };
+  return data?data.identitas:Object.fromEntries(identityFields.map(k=>[k,$(k).value]));
 }
 function syncLabels(){
-  const umum=$('study-mode').value==='umum',m=identity();
-  $('identity-fields').hidden=!umum;
-  $('model-degree-label').hidden=!umum;
+  const m=identity();
+  $('identity-fields').hidden=false;
+  $('model-degree-label').hidden=false;
   $('column-x').textContent=`${m.label_x} (${m.satuan_x})`;
   $('column-y').textContent=`${m.label_y} (${m.satuan_y})`;
   $('target-label').textContent=`Target ${m.label_y} (${m.satuan_y})`;
   $('evaluation-label').textContent=`${m.label_x} evaluasi (${m.satuan_x})`;
   $('lower-label').textContent=`Batas bawah akar (${m.satuan_x})`;
   $('upper-label').textContent=`Batas atas akar (${m.satuan_x})`;
-  $('input-description').textContent=umum?'Masukkan 3–30 titik x unik. Nilai x/y dapat negatif. Model polinomial dibentuk dari titik kalibrasi pilihan Anda.':'Waktu dalam menit, debit dalam liter/menit. Gunakan 3–30 waktu unik; debit tidak negatif.';
-  $('calibration-help').textContent=umum?'Jumlah titik kalibrasi = derajat model + 1. Interpolasi/regresi memakai seluruh data.':'Model debit kuadratik dihitung dari tiga titik. Interpolasi dan regresi memakai seluruh data.';
+  $('input-description').textContent='Masukkan 3–30 titik x unik. Nilai x/y dapat negatif. Model polinomial dibentuk dari titik kalibrasi pilihan Anda.';
+  $('calibration-help').textContent='Jumlah titik kalibrasi = derajat model + 1. Interpolasi/regresi memakai seluruh data.';
   $('observation-rows').querySelectorAll('input').forEach(inp=>inp.setAttribute('aria-label',inp.dataset.field==='waktu'?m.label_x:m.label_y));
 }
 function calibration(reset=false){
   const rows=observations();
-  const umum=$('study-mode').value==='umum';
   const degree=num($('derajat_model').value);
-  const count=umum&&Number.isInteger(degree)&&degree>=0&&degree<=5?degree+1:3;
+  const count=Number.isInteger(degree)&&degree>=0&&degree<=5?degree+1:3;
   const oldValues=Array.from($('calibration-fields').querySelectorAll('select')).map(s=>s.value);
   $('calibration-fields').replaceChildren();
   for(let k=0;
@@ -154,7 +150,7 @@ function autoParameters(){
   markDirty();
 }
 function populate(data,source){
-  $('study-mode').value=data.mode==='umum'?'umum':'tangki';
+  $('study-mode').value='umum';
   identityFields.forEach(k=>{if(data.identitas?.[k]!==undefined)$(k).value=data.identitas[k];});
   $('derajat_model').value=data.parameter?.derajat_model??2;
   $('analysis-title').value=data.judul||'Hasil dan Analisis Numerik';
@@ -170,6 +166,31 @@ function populate(data,source){
   markDirty();
   state.source=source;
   $('source-hint').textContent=source;
+}
+function blankStudy(){
+  setPlaying(false);
+  state.result=null;
+  state.charts=[];
+  state.pendingStudy=null;
+  $('study-update').hidden=true;
+  $('chart-grid').replaceChildren();
+  $('results').hidden=true;
+  $('empty-message').hidden=false;
+  $('empty-message').textContent='Isi studi kasus dan data Anda, lalu klik Hitung dan perbarui hasil.';
+  $('analysis-title').value='';
+  identityFields.forEach(k=>$(k).value='');
+  ['target','evaluasi','batas_bawah','batas_atas','tebakan_awal'].forEach(k=>$(k).value='');
+  Object.entries({toleransi:1e-6,maksimum_iterasi:100,pias:10,derajat:2,derajat_model:2}).forEach(([k,v])=>$(k).value=v);
+  drawRows(Array.from({length:3},()=>({waktu:'',debit:''})));
+  $('page-title').textContent='Hasil dan Analisis Numerik';
+  document.title='Hasil dan Analisis Numerik';
+  $('page-subtitle').textContent='Masukkan studi kasus, nama besaran, satuan, dan pengamatan Anda.';
+  $('summary-chips').replaceChildren();
+  $('warnings').replaceChildren();
+  markDirty();
+  state.source='Belum ada studi';
+  $('source-hint').textContent=state.source;
+  error('');
 }
 function payload(){
   return {
@@ -278,7 +299,7 @@ function render(r){
   $('empty-message').hidden=true;
   $('page-title').textContent=r.judul;
   document.title=r.judul;
-  $('page-category').textContent=r.mode==='umum'?'KOMPUTASI NUMERIK · STUDI KASUS':'KOMPUTASI NUMERIK · ANALISIS TANGKI AIR';
+  $('page-category').textContent='KOMPUTASI NUMERIK · STUDI KASUS';
   $('page-subtitle').textContent=`Analisis ${m.label_y} terhadap ${m.label_x}: ${r.pengamatan.length} pengamatan pada rentang ${fmt(r.rentang[0])}–${fmt(r.rentang[1])} ${sx}, berdasarkan data dan parameter aktif Anda.`;
   $('summary-chips').replaceChildren(...[`${r.pengamatan.length} titik pengamatan`,`Target ${fmt(r.parameter.target)} ${sy}`,`Integral model ${fmt(r.volume)} ${si}`].map(t=>node('span',t)));
   $('result-intro').textContent=r.sumber;
@@ -592,16 +613,7 @@ $('add-row').addEventListener('click',()=>{
 }
 );
 $('auto-parameters').addEventListener('click',autoParameters);
-$('load-demo').addEventListener('click',async()=>{
-  try{
-    populate(await jsonFetch('/api/defaults'),'Data contoh bawaan');
-    error('');
-  }
-  catch(e){
-    error(e.message);
-  }
-}
-);
+$('new-study').addEventListener('click',()=>{try{localStorage.removeItem('tangki-input-v1');}catch{}blankStudy();});
 $('csv-file').addEventListener('change',async e=>{
   const file=e.target.files[0];
   if(!file)return;
@@ -740,18 +752,19 @@ async function initialize(){
     }
     let active;
     try{active=await jsonFetch('/api/study');}catch{}
-    const validStored=stored&&Array.isArray(stored.pengamatan);
+    const validStored=stored?.mode==='umum'&&stored.identitas&&Array.isArray(stored.pengamatan);
     if(active?.payload){
       state.activeRevision=active.versi;
       populate(validStored&&storedRevision===active.versi?stored:active.payload,
         validStored&&storedRevision===active.versi?'Input terakhir untuk studi terminal ini':'Studi aktif dari terminal');
-    }else populate(validStored?stored:await jsonFetch('/api/defaults'),validStored?'Input terakhir di perangkat ini':'Data contoh bawaan');
-    await calculate();
+    }else if(validStored)populate(stored,'Input terakhir di perangkat ini');
+    else blankStudy();
+    if(active?.payload||validStored)await calculate();
     await linuxProof();
   }
   catch(e){
     error(e.message);
-    $('empty-message').textContent='Data awal tidak dapat dimuat. Periksa terminal Python atau impor CSV Anda.';
+    $('empty-message').textContent='Studi belum dapat dimuat. Isi data sendiri atau muat studi.json Anda.';
   }
   finally{setInterval(()=>pollStudy(),3000);}
 }

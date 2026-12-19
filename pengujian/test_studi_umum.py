@@ -130,7 +130,7 @@ class StudiUmumTest(unittest.TestCase):
             p = subprocess.run(command+["--studi",str(cfg),"--semua"],text=True,capture_output=True,timeout=30)
             self.assertEqual(p.returncode,0,p.stderr)
             self.assertIn("HASIL: Perubahan suhu",p.stdout)
-            p = subprocess.run(command,input=f"11\n{cfg}\n9\n0\n0\n",text=True,capture_output=True,timeout=30)
+            p = subprocess.run(command+["--studi",str(cfg)],input=f"11\n{cfg}\n9\n0\n",text=True,capture_output=True,timeout=30)
             self.assertEqual(p.returncode,0,p.stderr)
             self.assertIn("Suhu (°C)",p.stdout)
 

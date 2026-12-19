@@ -2,25 +2,25 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hasil dan Analisis Numerik</title><link rel="stylesheet" href="/style.css"><script src="/ekspor.js" defer></script><script src="/app.js" defer></script></head>
 <body><header><small id="page-category">KOMPUTASI NUMERIK · STUDI KASUS</small><h1 id="page-title">Hasil dan Analisis Numerik</h1>
-<p id="page-subtitle">Masukkan waktu dan debit pengamatan Anda. Bandingkan model, prediksi, volume, serta perkembangan galat dari hasil perhitungan aktual.</p>
+<p id="page-subtitle">Masukkan studi kasus dan data Anda untuk menghitung metode numerik serta melihat grafik hasilnya.</p>
 <div class="chips" id="summary-chips"><span>Data dan parameter dapat diubah</span><span>CSV sesuai hasil aktif</span><span>Grafik pertumbuhan interaktif</span></div></header>
 <nav aria-label="Navigasi analisis"><a href="#input">Input data</a><a href="#hasil">Input dan hasil</a><a href="#grafik">Grafik dan pembahasan</a><a href="#pengujian">Pengujian program</a><a href="#akurasi">Akurasi dan konvergensi</a><a href="#perbandingan">Perbandingan metode</a></nav>
 <main><section id="input"><div class="section-heading"><div><span class="eyebrow">DATA ANDA</span><h2>Masukkan data pengamatan</h2></div><span id="source-hint" class="tag">Memuat data awal…</span></div>
 <p id="input-description">Gunakan 3–30 titik x yang berbeda. Data dan satuan mengikuti studi aktif.</p>
 <div id="study-update" class="note no-print" hidden><span id="study-update-text"></span> <button type="button" id="apply-study">Terapkan studi baru</button></div>
-<form id="data-form" novalidate><label class="title-label">Judul analisis<input id="analysis-title" maxlength="120" value="Hasil dan Analisis Numerik" autocomplete="off"></label>
-<label class="title-label">Jenis studi<select id="study-mode"><option value="tangki">Tangki air</option><option value="umum">Studi kasus umum (x/y)</option></select></label>
-<div id="identity-fields" class="parameter-grid" hidden><label>Nama variabel x<input id="label_x" maxlength="120" value="Waktu"></label><label>Satuan x<input id="satuan_x" maxlength="120" value="menit"></label><label>Nama variabel y<input id="label_y" maxlength="120" value="Nilai"></label><label>Satuan y<input id="satuan_y" maxlength="120" value="unit"></label><label>Satuan integral (y × x)<input id="satuan_integral" maxlength="120" value="unit × menit"></label></div>
-<div class="columns"><div><div class="toolbar"><button type="button" id="add-row" class="secondary">+ Tambah baris</button><label class="button secondary file-label">Impor CSV<input id="csv-file" type="file" accept=".csv,text/csv" hidden></label><label class="button secondary file-label">Muat studi JSON<input id="study-file" type="file" accept=".json,application/json" hidden></label><button type="button" id="load-active" class="secondary">Studi terakhir dari terminal</button><button type="button" id="load-demo" class="text-button">Muat contoh tangki</button></div>
-<div class="table-wrap"><table id="observation-table"><thead><tr><th scope="col">No.</th><th scope="col" id="column-x">Waktu (menit)</th><th scope="col" id="column-y">Debit (L/menit)</th><th scope="col">Aksi</th></tr></thead><tbody id="observation-rows"></tbody></table></div>
-<p class="help" id="csv-help">Header CSV: x,y atau waktu_menit,debit_liter_per_menit. Pemisah koma, titik koma, atau tab didukung. Berkas contoh proyek tetap tersimpan.</p>
+<form id="data-form" novalidate><label class="title-label">Nama studi kasus<input id="analysis-title" maxlength="120" autocomplete="off" required></label>
+<input type="hidden" id="study-mode" value="umum">
+<div id="identity-fields" class="parameter-grid"><label>Nama variabel x<input id="label_x" maxlength="120" required></label><label>Satuan x<input id="satuan_x" maxlength="120" required></label><label>Nama variabel y<input id="label_y" maxlength="120" required></label><label>Satuan y<input id="satuan_y" maxlength="120" required></label><label>Satuan integral (y × x)<input id="satuan_integral" maxlength="120" required></label></div>
+<div class="columns"><div><div class="toolbar"><button type="button" id="add-row" class="secondary">+ Tambah baris</button><label class="button secondary file-label">Impor CSV<input id="csv-file" type="file" accept=".csv,text/csv" hidden></label><label class="button secondary file-label">Muat studi JSON<input id="study-file" type="file" accept=".json,application/json" hidden></label><button type="button" id="load-active" class="secondary">Studi terakhir dari terminal</button><button type="button" id="new-study" class="secondary">Studi baru (kosong)</button></div>
+<div class="table-wrap"><table id="observation-table"><thead><tr><th scope="col">No.</th><th scope="col" id="column-x">x</th><th scope="col" id="column-y">y</th><th scope="col">Aksi</th></tr></thead><tbody id="observation-rows"></tbody></table></div>
+<p class="help" id="csv-help">Header CSV: x,y. Pemisah koma, titik koma, atau tab didukung. Nama besaran dan satuan diisi sesuai studi Anda.</p>
 <details><summary>Pilih titik kalibrasi model</summary><p class="help" id="calibration-help">Pilih titik kalibrasi; interpolasi dan regresi memakai seluruh data.</p><label id="model-degree-label" hidden>Derajat model (0–5)<input id="derajat_model" inputmode="numeric" value="2"></label><div class="calibration" id="calibration-fields"></div></details></div>
 <div><h3>Parameter perhitungan</h3><div class="parameter-grid">
-<label><span id="target-label">Target debit (L/menit)</span><input id="target" inputmode="decimal" value="20"></label>
-<label><span id="evaluation-label">Waktu evaluasi (menit)</span><input id="evaluasi" inputmode="decimal" value="2.5"></label>
-<label><span id="lower-label">Batas bawah akar (menit)</span><input id="batas_bawah" inputmode="decimal" value="3"></label>
-<label><span id="upper-label">Batas atas akar (menit)</span><input id="batas_atas" inputmode="decimal" value="4"></label>
-<label>Tebakan awal Newton<input id="tebakan_awal" inputmode="decimal" value="3"></label>
+<label><span id="target-label">Target y</span><input id="target" inputmode="decimal"></label>
+<label><span id="evaluation-label">x evaluasi</span><input id="evaluasi" inputmode="decimal"></label>
+<label><span id="lower-label">Batas bawah akar</span><input id="batas_bawah" inputmode="decimal"></label>
+<label><span id="upper-label">Batas atas akar</span><input id="batas_atas" inputmode="decimal"></label>
+<label>Tebakan awal Newton<input id="tebakan_awal" inputmode="decimal"></label>
 <label>Toleransi akar<input id="toleransi" inputmode="decimal" value="0.000001"></label>
 <label>Maksimum iterasi<input id="maksimum_iterasi" inputmode="numeric" value="100"></label>
 <label>Jumlah pias (genap)<input id="pias" inputmode="numeric" value="10"></label>
@@ -38,6 +38,6 @@
 <section id="pengujian"><h2>Pengujian Data dan Hasil Perhitungan</h2><p>Pemeriksaan berikut memakai data yang baru Anda hitung. Pemeriksaan yang perlu ditinjau tidak dinyatakan lulus secara otomatis.</p><div id="validation-table"></div><details><summary>Bukti pengujian eksekusi Linux</summary><div id="linux-proof"></div></details></section>
 <section id="akurasi"><h2>Perbandingan Akurasi dan Kecepatan Konvergensi</h2><p id="accuracy-narrative"></p><h3>Perubahan toleransi</h3><div class="actions no-print"><button type="button" data-csv="eksperimen_toleransi" data-export>Eksperimen toleransi CSV</button></div><div id="tolerance-table"></div><h3>Pengaruh batas iterasi</h3><div class="actions no-print"><button type="button" data-csv="eksperimen_iterasi" data-export>Eksperimen iterasi CSV</button></div><div id="iteration-table"></div><h3>Perubahan jumlah pias</h3><div class="actions no-print"><button type="button" data-csv="variasi_pias" data-export>Variasi pias CSV</button></div><div id="integration-table"></div><p class="note">Galat dibandingkan dalam kelompok masalah dan satuan yang sama. Kecepatan dibahas melalui jumlah iterasi, bukan pengukuran waktu CPU.</p></section>
 <section id="perbandingan"><h2>Kelebihan dan Keterbatasan Tiap Metode</h2><div id="comparison-table"></div></section>
-</div><p id="empty-message" class="empty">Memuat contoh awal. Anda dapat menggantinya dengan data pengamatan sendiri.</p></main>
+</div><p id="empty-message" class="empty">Masukkan studi kasus Anda untuk menampilkan hasil dan grafik.</p></main>
 <footer>Hasil dan Analisis Numerik · Data input dan hasil perhitungan aktif · Berjalan lokal di perangkat Anda</footer>
 </body></html>

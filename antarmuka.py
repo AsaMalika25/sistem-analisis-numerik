@@ -64,12 +64,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = self.path.split('?',1)[0]
-        if path == '/api/defaults':
-            try:
-                self.json(200, data_awal(self.server.root))
-            except (OSError, ValueError, KeyError, StopIteration) as exc:
-                self.json(422, {'error': f'Data awal tidak dapat dibaca: {exc}'})
-        elif path == '/api/study':
+        if path == '/api/study':
             try:
                 if not self.server.studi_path.exists():
                     self.json(200,{'versi':None,'payload':None})

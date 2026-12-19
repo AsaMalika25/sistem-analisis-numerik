@@ -1,68 +1,46 @@
-# Studi kasus aktif dan grafik animasi
+# Web untuk studi pengguna
 
-Jalankan dari akar repositori:
+Mode web bersifat opsional. Alur standar `python main.py` meminta studi lalu membuka menu metode dan jendela grafik Matplotlib.
 
 ```bash
 .venv/bin/python main.py --web
-```
-
-Windows menggunakan `.venv\Scripts\python.exe main.py --web`. Browser membuka `http://127.0.0.1:8765`; terminal harus tetap berjalan. Ctrl+C menghentikan server. Port dapat dipilih dengan `--port 8766`; `--tanpa-tampilan` menjalankan server tanpa membuka browser otomatis.
-
-## Studi baru dari terminal
-
-```bash
 .venv/bin/python main.py --studi-baru --web
-.venv/bin/python main.py --studi data/studi_suhu.json --web
+.venv/bin/python main.py --studi LOKASI/studi.json --web
 ```
 
-Pada Windows, ganti `.venv/bin/python` dengan `.\.venv\Scripts\python.exe`.
+Windows memakai `.\.venv\Scripts\python.exe`. Browser membuka `http://127.0.0.1:8765`; terminal server perlu tetap berjalan. Ctrl+C menghentikan server, `--port` mengganti port, dan `--tanpa-tampilan` mencegah browser dibuka otomatis.
 
-`--web` memuat `hasil/studi_kasus/aktif.json` jika tersedia. Menu terminal 10/11 dan eksekusi studi umum memperbarui snapshot atomik ini. Jika memakai folder `--output` lain, gunakan lokasi yang sama pada server web.
+## Input tanpa contoh bawaan
 
-Web memeriksa revisi snapshot setiap sekitar 3 detik. Studi baru langsung dimuat dan dihitung jika tidak ada suntingan/perhitungan tertunda. Jika ada, tombol **Terapkan studi baru** ditampilkan tanpa menimpa input. **Studi terakhir dari terminal** memuat kasus secara manual.
+Jika belum ada studi pengguna atau input tersimpan yang valid, form kosong ditampilkan. Tidak ada pilihan studi tangki maupun tombol contoh. Isi nama studi, nama/satuan x/y, satuan integral, 3–30 titik unik, derajat kalibrasi dan parameter. Nilai negatif didukung.
 
-Pilih **Studi kasus umum (x/y)** untuk nama variabel/satuan sendiri, data negatif, model derajat 0–5, dan sebanyak derajat + 1 titik kalibrasi. Semua label hasil, narasi, grafik, dan CSV memakai studi itu. Integral memakai satuan y × x dan tidak otomatis bermakna volume air.
+Klik **Hitung dan perbarui hasil**. Seluruh label, hasil, narasi, grafik dan ekspor mengikuti respons perhitungan aktif. **Studi baru (kosong)** membersihkan form. **Muat studi JSON** menerima konfigurasi pengguna; **Impor CSV** menerima `x,y`, pemisah koma/titik koma/tab, dan ukuran maksimal 256 KB.
 
-**Muat studi JSON** menerima konfigurasi CLI yang sudah divalidasi; impor CSV `x,y` mengganti pengamatan pada studi aktif. Nama dan satuan CSV mengikuti form yang sedang dipakai. Mode **Tangki air** tetap menyediakan validasi debit/waktu nonnegatif dan model kuadratik tiga titik.
+Kalibrasi memakai derajat model + 1 titik. Model berderajat 0–5; regresi sampai min(8,n−1). Interpolasi dan regresi memakai seluruh pengamatan. Integral bertanda bersatuan y × x, bukan otomatis volume air.
 
-## Alur penggunaan mode tangki
+## Studi dari terminal
 
-1. Edit 3–30 baris waktu/debit atau impor CSV. Data contoh dapat dimuat kembali melalui tombol yang diberi label khusus.
-2. Pilih tiga titik kalibrasi. Tombol penyesuaian mengisi interval, titik kalibrasi, target tengah debit dan waktu evaluasi berdasarkan data baru; parameter tetap dapat disunting.
-3. Klik Hitung dan perbarui hasil. Seluruh hasil, perbandingan, pemeriksaan data, narasi, grafik dan ekspor berasal dari respons perhitungan aktif.
-4. Unduh CSV tiap tabel atau semua tabel, unduh SVG tiap grafik, atau cetak/simpan PDF melalui browser.
+Menu input dan perhitungan memperbarui `hasil/studi_kasus/aktif.json` secara atomik. Endpoint `/api/study` memberi konfigurasi valid dan revisinya. Web memeriksa perubahan sekitar setiap 3 detik. Gunakan `--output` yang sama pada terminal dan server.
 
-Nilai yang gagal dihitung tidak diubah menjadi nol. Target tanpa akar dapat membuat metode akar tidak tersedia, sementara regresi, interpolasi dan integral tetap disajikan. Model yang menjadi negatif di antara pengamatan diberi catatan bahwa integral matematis belum merupakan volume pengisian fisik tervalidasi. R² konstan/galat relatif dengan pembanding nol ditampilkan tidak terdefinisi.
+Studi baru diterapkan otomatis jika form bersih. Jika ada suntingan atau perhitungan tertunda, pilih **Terapkan studi baru**. **Studi terakhir dari terminal** dapat dipakai secara manual. Respons lama tidak mengganti input baru.
 
-## CSV
+Input berhasil disimpan pada localStorage bersama revisi terminal. Muat ulang memakai input tersebut jika revisi sama; snapshot terminal baru mendapat prioritas. Data lama dari mode contoh tangki tidak dipulihkan otomatis.
 
-Header yang dianjurkan:
+## Grafik dan ekspor
 
-```csv
-waktu_menit,debit_liter_per_menit
-0,3
-1,5
-2,7
-3,9
-4,11
-```
+Web menampilkan hingga sepuluh grafik SVG animasi: model, integral kumulatif, konvergensi, Gauss, interpolasi, regresi, pias, toleransi, batas iterasi dan area integral. Tersedia putar/jeda, ulang, kecepatan, penggeser, nilai titik dan unduhan SVG. Pengaturan pengurangan gerak dihormati; saat cetak kurva ditampilkan lengkap.
 
-Pemisah koma, titik koma, tab dan BOM UTF-8 didukung. Angka desimal koma dapat dipakai pada berkas dengan pemisah titik koma. CSV hasil memakai angka mentah (titik desimal), pengutipan RFC-style dan BOM agar mudah dibuka di Excel. Semua tabel merupakan satu CSV persegi panjang dengan kolom `tabel` untuk menandai asal baris. Baris yang tidak memiliki hasil numerik mempunyai sel kosong dan status/penjelasan, bukan angka nol.
+PNG Matplotlib dan jendela desktop dibuat pada mode terminal. Web menyediakan SVG serta CSV/PDF melalui browser. Suntingan web belum menimpa snapshot terminal; hasil perhitungan web tetap tersimpan di memori/browser.
 
-## Animasi dan keadaan hasil
+CSV memakai angka mentah, pengutipan sel dan BOM UTF-8. Semua tabel menambahkan kolom `tabel`. Hasil numerik tak tersedia diekspor kosong dengan status; pembanding nol tidak mempunyai galat relatif. Input berubah menonaktifkan ekspor sampai dihitung ulang.
 
-Sepuluh grafik SVG menampilkan pertumbuhan debit, perkembangan volume, konvergensi, kalibrasi Gauss, interpolasi, regresi, galat pias, toleransi, batas iterasi dan area integral. Data kurva dihitung Python; JavaScript mengatur penggambaran bertahap dengan requestAnimationFrame. Tersedia putar/jeda, ulang, kecepatan, penggeser perkembangan, nilai titik saat pointer bergerak dan unduhan SVG.
+## Implementasi dan verifikasi
 
-Animasi menghormati prefers-reduced-motion; cetak menampilkan kurva lengkap. Input yang berubah menandai hasil lama dan menonaktifkan ekspor sampai perhitungan berhasil diperbarui. Respons permintaan lama diabaikan jika input sudah berubah. Input terakhir yang berhasil dihitung disimpan pada localStorage bersama revisi studi terminal. Input itu dipertahankan saat halaman dimuat ulang apabila revisi terminal sama; snapshot terminal yang lebih baru mengalahkan input lama. Berkas contoh proyek tidak ditimpa.
+- `antarmuka.py`: server lokal stdlib, endpoint studi/impor/analisis/bukti Linux.
+- `analisis.py` dan `studi.py`: validasi dan adapter algoritma inti.
+- `app.js`, `index.html`, `style.css`: form kosong, tabel, sinkronisasi dan SVG.
+- `ekspor.js`: CSV, juga diuji dengan Node bila tersedia.
 
-## Struktur dan pengujian
+Server loopback membatasi ukuran permintaan 256 KB, iterasi 1000 dan pias 10000. Satu perhitungan dijalankan setiap saat; origin asing ditolak. Ekspresi kode pengguna tidak dievaluasi.
 
-- `antarmuka.py`: HTTP server lokal stdlib, aset yang diizinkan, endpoint default/study/import/import-study/analyze dan bukti Linux.
-- `studi.py`: adapter studi umum, satuan, tabel, eksperimen, dan grafik yang memakai model CLI yang sama.
-- `analisis.py`: validasi payload serta orkestrasi tujuh metode dari modul Python inti.
-- `index.html`, `style.css`, `app.js`: form, tabel/narasi dan penggambaran SVG.
-- `ekspor.js`: utilitas CSV yang juga diuji melalui Node bila tersedia. Node tidak diperlukan untuk menjalankan aplikasi.
-
-Server hanya mendengarkan loopback. Ukuran permintaan maksimal 256 KB, jumlah pias maksimal 10.000, iterasi maksimal 1.000 dan derajat regresi maksimal min(8,n−1). Satu perhitungan dilayani pada satu waktu; endpoint menolak origin asing dan tidak mengevaluasi ekspresi kode pengguna. Hasil dihitung di memori; ekspor dilakukan dari snapshot respons aktif.
-
-Pengujian mencakup nilai acuan, data linear/menurun/rentang waktu lain, dua akar, target nol/tidak tercapai, data konstan, CSV, validasi, endpoint, isolasi data contoh dan ekspor CSV aktual. Sintaks JavaScript dan logika aplikasi produksi diuji dengan Node, DOM simulasi, serta endpoint HTTP nyata. Uji mencakup snapshot CLI, pergantian kasus, perlindungan draft, respons lama, muat ulang, impor JSON, perkembangan animasi, dan CSV. Ini bukan uji render browser. Browser pengujian jarak jauh tidak dapat mengakses server loopback lingkungan kerja, sehingga interaksi visual/animasi desktop belum diverifikasi secara end-to-end di browser.
+Endpoint, data, CSV dan logika JS produksi diuji dengan HTTP nyata dan DOM simulasi. Ini bukan verifikasi render/interaksi desktop browser end-to-end.

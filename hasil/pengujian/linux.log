@@ -7,7 +7,7 @@
   "python": "3.12.16",
   "numpy": "2.3.5",
   "matplotlib": "3.10.8",
-  "waktu_wib": "2026-12-18T00:02:13+07:00",
+  "waktu_wib": "2026-12-19T09:57:37+07:00",
   "headless": true,
   "normalisasi_baris": "LF",
   "lulus": 5,
@@ -16,135 +16,146 @@
 }
 
 === LINUX-01 CLI lengkap dari folder lain dengan spasi ===
-Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-tampilan --output '/tmp/uji linux tangki tj6bu4gk/hasil lengkap'
-CWD: /tmp/uji linux tangki tj6bu4gk/direktori kerja dengan spasi
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --studi '/tmp/uji linux tangki 092z8bop/direktori kerja dengan spasi/studi.json' --semua --tanpa-tampilan --output '/tmp/uji linux tangki 092z8bop/hasil lengkap'
+CWD: /tmp/uji linux tangki 092z8bop/direktori kerja dengan spasi
 Input: ''
 Exit harapan/aktual: 0/0
 Status: LULUS
-Hasil dan analisis lengkap, tujuh metode, 22 skenario numerik serta ringkasan tersedia; 10 PNG sesuai mode.
+Studi input sendiri, tujuh metode, CSV/JSON dan 9 PNG sesuai mode; integral 28.
 STDOUT:
 
-HASIL STUDI KASUS TANGKI AIR
-Metode                              Hasil    Galat mutlak  Satuan
-Bisection                     3.123105049     5.76484e-07  menit
-Newton-Raphson                3.123105626     2.26485e-14  menit
-Gauss (norma residual)        0.000000000               0  liter/menit
-Lagrange                     15.125000000           0.125  liter/menit
-Regresi polinomial           15.230000000            0.02  liter/menit
-Trapezoidal                  53.440000000        0.106667  liter
-Simpson 1/3                  53.333333333     7.10543e-15  liter
-Koefisien model [a, b, c]: [1.0, 2.0, 4.0]
-Koefisien regresi: [1.0000000000000007, 1.9599999999999955, 4.079999999999999]
-R² regresi: 0.99982669
-Iterasi: Bisection 20; Newton-Raphson 3.
-Pembanding interpolasi/regresi: model simulasi, bukan pengukuran independen.
-Galat relatif residual Gauss dengan pembanding nol ditulis nan (tidak terdefinisi).
-Tabel tersimpan: /tmp/uji linux tangki tj6bu4gk/hasil lengkap/hasil/perhitungan
-Tampilan hasil dan analisis: /tmp/uji linux tangki tj6bu4gk/hasil lengkap/grafik/index.html
-Pengujian numerik: 22/22 lulus; 0 gagal.
+HASIL: Studi Linux
+Bisection: 3.0 unit x | Konvergen
+  Pembanding: 3.0; galat mutlak: 0.0. Toleransi interval atau akar tepat tercapai. Pembanding: akar model dari NumPy, bukan pengukuran independen.
+Newton-Raphson: 3.0 unit x | Konvergen
+  Pembanding: 3.0; galat mutlak: 0.0. Toleransi langkah dan residual tercapai. Pembanding: akar model dari NumPy, bukan pengukuran independen.
+Eliminasi Gauss: [0.0, 4.0, 7.0] koefisien dalam z | Selesai
+  Pembanding: [0.0, 4.0, 7.0]; galat mutlak: 0.0. Residual ||Ax−b||₂=0 unit y; z=(x−2)/2.
+Interpolasi Lagrange: 6.0 unit y | Selesai
+  Pembanding: 6.0; galat mutlak: 0.0. Pembanding: model kalibrasi, bukan pengukuran independen.
+Regresi polinomial: 5.999999999999998 unit y | Selesai
+  Pembanding: 6.0; galat mutlak: 1.7763568394002505e-15. R²=1; pembanding model kalibrasi, bukan pengukuran independen.
+Trapezoidal: 28.0 unit y × unit x | Selesai
+  Pembanding: 28.0; galat mutlak: 0.0. Integral bertanda model kalibrasi; makna fisik bergantung pada besaran kasus.
+Simpson 1/3: 28.0 unit y × unit x | Selesai
+  Pembanding: 28.0; galat mutlak: 0.0. Integral bertanda model kalibrasi; makna fisik bergantung pada besaran kasus.
+Tujuh metode menjawab pertanyaan berbeda. Pembanding berasal dari model, bukan kebenaran data lapangan.
+CSV, JSON, dan data input tersimpan: /tmp/uji linux tangki 092z8bop/hasil lengkap/hasil/studi_kasus/Studi-Linux-0f2e04b58b69
+Tampilan grafik: /tmp/uji linux tangki 092z8bop/hasil lengkap/hasil/studi_kasus/Studi-Linux-0f2e04b58b69/grafik/index.html
 
 STDERR:
 
 
 
 === LINUX-02 Mode tanpa grafik/headless ===
-Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --semua --tanpa-grafik --output '/tmp/uji linux tangki tj6bu4gk/hasil tanpa grafik'
-CWD: /tmp/uji linux tangki tj6bu4gk/direktori kerja dengan spasi
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --studi '/tmp/uji linux tangki 092z8bop/direktori kerja dengan spasi/studi.json' --semua --tanpa-grafik --output '/tmp/uji linux tangki 092z8bop/hasil tanpa grafik'
+CWD: /tmp/uji linux tangki 092z8bop/direktori kerja dengan spasi
 Input: ''
 Exit harapan/aktual: 0/0
 Status: LULUS
-Hasil dan analisis lengkap, tujuh metode, 22 skenario numerik serta ringkasan tersedia; 0 PNG sesuai mode.
+Studi input sendiri, tujuh metode, CSV/JSON dan 0 PNG sesuai mode; integral 28.
 STDOUT:
 
-HASIL STUDI KASUS TANGKI AIR
-Metode                              Hasil    Galat mutlak  Satuan
-Bisection                     3.123105049     5.76484e-07  menit
-Newton-Raphson                3.123105626     2.26485e-14  menit
-Gauss (norma residual)        0.000000000               0  liter/menit
-Lagrange                     15.125000000           0.125  liter/menit
-Regresi polinomial           15.230000000            0.02  liter/menit
-Trapezoidal                  53.440000000        0.106667  liter
-Simpson 1/3                  53.333333333     7.10543e-15  liter
-Koefisien model [a, b, c]: [1.0, 2.0, 4.0]
-Koefisien regresi: [1.0000000000000007, 1.9599999999999955, 4.079999999999999]
-R² regresi: 0.99982669
-Iterasi: Bisection 20; Newton-Raphson 3.
-Pembanding interpolasi/regresi: model simulasi, bukan pengukuran independen.
-Galat relatif residual Gauss dengan pembanding nol ditulis nan (tidak terdefinisi).
-Tabel tersimpan: /tmp/uji linux tangki tj6bu4gk/hasil tanpa grafik/hasil/perhitungan
-Tampilan hasil dan analisis: /tmp/uji linux tangki tj6bu4gk/hasil tanpa grafik/hasil/bab3/index.html
-Pengujian numerik: 22/22 lulus; 0 gagal.
+HASIL: Studi Linux
+Bisection: 3.0 unit x | Konvergen
+  Pembanding: 3.0; galat mutlak: 0.0. Toleransi interval atau akar tepat tercapai. Pembanding: akar model dari NumPy, bukan pengukuran independen.
+Newton-Raphson: 3.0 unit x | Konvergen
+  Pembanding: 3.0; galat mutlak: 0.0. Toleransi langkah dan residual tercapai. Pembanding: akar model dari NumPy, bukan pengukuran independen.
+Eliminasi Gauss: [0.0, 4.0, 7.0] koefisien dalam z | Selesai
+  Pembanding: [0.0, 4.0, 7.0]; galat mutlak: 0.0. Residual ||Ax−b||₂=0 unit y; z=(x−2)/2.
+Interpolasi Lagrange: 6.0 unit y | Selesai
+  Pembanding: 6.0; galat mutlak: 0.0. Pembanding: model kalibrasi, bukan pengukuran independen.
+Regresi polinomial: 5.999999999999998 unit y | Selesai
+  Pembanding: 6.0; galat mutlak: 1.7763568394002505e-15. R²=1; pembanding model kalibrasi, bukan pengukuran independen.
+Trapezoidal: 28.0 unit y × unit x | Selesai
+  Pembanding: 28.0; galat mutlak: 0.0. Integral bertanda model kalibrasi; makna fisik bergantung pada besaran kasus.
+Simpson 1/3: 28.0 unit y × unit x | Selesai
+  Pembanding: 28.0; galat mutlak: 0.0. Integral bertanda model kalibrasi; makna fisik bergantung pada besaran kasus.
+Tujuh metode menjawab pertanyaan berbeda. Pembanding berasal dari model, bukan kebenaran data lapangan.
+CSV, JSON, dan data input tersimpan: /tmp/uji linux tangki 092z8bop/hasil tanpa grafik/hasil/studi_kasus/Studi-Linux-4ae861602764
 
 STDERR:
 
 
 
 === LINUX-03 Menu interaktif data dan laporan ===
-Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-tampilan --output '/tmp/uji linux tangki tj6bu4gk/hasil menu'
-CWD: /tmp/uji linux tangki tj6bu4gk/direktori kerja dengan spasi
-Input: '9\n8\n0\n'
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-tampilan --output '/tmp/uji linux tangki 092z8bop/hasil menu'
+CWD: /tmp/uji linux tangki 092z8bop/direktori kerja dengan spasi
+Input: 'Studi Linux\nWaktu\nhari\nNilai\nunit\nunit × hari\n5\n0 3\n1 5\n2 7\n3 9\n4 11\n\n\n9\n1.5\n\n\n2\n\n\n\n\n9\n8\n0\n'
 Exit harapan/aktual: 0/0
 Status: LULUS
-Hasil dan analisis lengkap, tujuh metode, 22 skenario numerik serta ringkasan tersedia; 10 PNG sesuai mode.
+Studi input sendiri, tujuh metode, CSV/JSON dan 9 PNG sesuai mode; integral 28.
 STDOUT:
 
-SISTEM ANALISIS TANGKI AIR
-1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss
-4. Lagrange           5. Regresi polinomial  6. Trapezoidal
-7. Simpson 1/3        8. Semua hasil: grafik, pengujian dan analisis
-9. Lihat data         10. Masukkan studi kasus baru (berbagai bidang)
-11. Muat studi kasus JSON        0. Keluar
-Pilih menu: Waktu (menit) | Debit (liter/menit)
-            0 | 4
-            1 | 7.2
-            2 | 12
-            3 | 18.8
-            4 | 28
-Model kalibrasi:
-    2
-1 x + 2 x + 4
-Asumsi: Data simulasi akademik; Kapasitas tangki memadai; Tidak ada aliran keluar; Model hanya pada 0–4 menit
+STUDI KASUS BARU — tabel x/y
+Masukkan nama, besaran, satuan, dan data studi Anda. Gunakan titik desimal.
+Model polinomial dari data; ketik batal pada isian mana pun untuk kembali.
+Nama studi kasus: Nama variabel bebas: Satuan variabel bebas: Nama variabel terikat: Satuan variabel terikat: Satuan integral (y × x) [unit × hari]: Jumlah pengamatan [5]: Titik 1, masukkan x y (dipisahkan spasi): Titik 2, masukkan x y (dipisahkan spasi): Titik 3, masukkan x y (dipisahkan spasi): Titik 4, masukkan x y (dipisahkan spasi): Titik 5, masukkan x y (dipisahkan spasi): 
+Data diurutkan menurut x:
+1. 0 → 3
+2. 1 → 5
+3. 2 → 7
+4. 3 → 9
+5. 4 → 11
+Derajat model kalibrasi [2]: Nomor 3 titik kalibrasi (spasi) [1 3 5]: Target y untuk pencarian akar [7]: x evaluasi interpolasi/regresi [2]: Batas bawah Bisection [0]: Batas atas Bisection [4]: Tebakan awal Newton-Raphson [2]: Toleransi [1e-06]: Maksimum iterasi [100]: Jumlah pias (genap) [10]: Derajat regresi [2]: Pilih metode untuk data yang baru dimasukkan. Grafik dibuka pada jendela Matplotlib.
 
-SISTEM ANALISIS TANGKI AIR
+STUDI AKTIF: Studi Linux
 1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss
 4. Lagrange           5. Regresi polinomial  6. Trapezoidal
-7. Simpson 1/3        8. Semua hasil: grafik, pengujian dan analisis
-9. Lihat data         10. Masukkan studi kasus baru (berbagai bidang)
-11. Muat studi kasus JSON        0. Keluar
+7. Simpson 1/3        8. Jalankan semua metode
+9. Lihat data/parameter  10. Masukkan studi baru  11. Muat studi JSON  0. Kembali/keluar
 Pilih menu: 
-HASIL STUDI KASUS TANGKI AIR
-Metode                              Hasil    Galat mutlak  Satuan
-Bisection                     3.123105049     5.76484e-07  menit
-Newton-Raphson                3.123105626     2.26485e-14  menit
-Gauss (norma residual)        0.000000000               0  liter/menit
-Lagrange                     15.125000000           0.125  liter/menit
-Regresi polinomial           15.230000000            0.02  liter/menit
-Trapezoidal                  53.440000000        0.106667  liter
-Simpson 1/3                  53.333333333     7.10543e-15  liter
-Koefisien model [a, b, c]: [1.0, 2.0, 4.0]
-Koefisien regresi: [1.0000000000000007, 1.9599999999999955, 4.079999999999999]
-R² regresi: 0.99982669
-Iterasi: Bisection 20; Newton-Raphson 3.
-Pembanding interpolasi/regresi: model simulasi, bukan pengukuran independen.
-Galat relatif residual Gauss dengan pembanding nol ditulis nan (tidak terdefinisi).
-Tabel tersimpan: /tmp/uji linux tangki tj6bu4gk/hasil menu/hasil/perhitungan
-Tampilan hasil dan analisis: /tmp/uji linux tangki tj6bu4gk/hasil menu/grafik/index.html
-Pengujian numerik: 22/22 lulus; 0 gagal.
+STUDI AKTIF: Studi Linux
+Waktu (hari) | Nilai (unit)
+0 | 3
+1 | 5
+2 | 7
+3 | 9
+4 | 11
+Model y(z), z=(x−2)/2:
+ 
+4 x + 7
+Target y=9; x evaluasi=1.5; pias=10; toleransi=1e-06.
+Integral adalah integral bertanda model; suhu × waktu, misalnya, bukan jumlah kalor.
 
-SISTEM ANALISIS TANGKI AIR
+STUDI AKTIF: Studi Linux
 1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss
 4. Lagrange           5. Regresi polinomial  6. Trapezoidal
-7. Simpson 1/3        8. Semua hasil: grafik, pengujian dan analisis
-9. Lihat data         10. Masukkan studi kasus baru (berbagai bidang)
-11. Muat studi kasus JSON        0. Keluar
+7. Simpson 1/3        8. Jalankan semua metode
+9. Lihat data/parameter  10. Masukkan studi baru  11. Muat studi JSON  0. Kembali/keluar
+Pilih menu: 
+HASIL: Studi Linux
+Bisection: 3.0 hari | Konvergen
+  Pembanding: 3.0; galat mutlak: 0.0. Toleransi interval atau akar tepat tercapai. Pembanding: akar model dari NumPy, bukan pengukuran independen.
+Newton-Raphson: 3.0 hari | Konvergen
+  Pembanding: 3.0; galat mutlak: 0.0. Toleransi langkah dan residual tercapai. Pembanding: akar model dari NumPy, bukan pengukuran independen.
+Eliminasi Gauss: [0.0, 4.0, 7.0] koefisien dalam z | Selesai
+  Pembanding: [0.0, 4.0, 7.0]; galat mutlak: 0.0. Residual ||Ax−b||₂=0 unit; z=(x−2)/2.
+Interpolasi Lagrange: 6.0 unit | Selesai
+  Pembanding: 6.0; galat mutlak: 0.0. Pembanding: model kalibrasi, bukan pengukuran independen.
+Regresi polinomial: 5.999999999999998 unit | Selesai
+  Pembanding: 6.0; galat mutlak: 1.7763568394002505e-15. R²=1; pembanding model kalibrasi, bukan pengukuran independen.
+Trapezoidal: 28.0 unit × hari | Selesai
+  Pembanding: 28.0; galat mutlak: 0.0. Integral bertanda model kalibrasi; makna fisik bergantung pada besaran kasus.
+Simpson 1/3: 28.0 unit × hari | Selesai
+  Pembanding: 28.0; galat mutlak: 0.0. Integral bertanda model kalibrasi; makna fisik bergantung pada besaran kasus.
+Tujuh metode menjawab pertanyaan berbeda. Pembanding berasal dari model, bukan kebenaran data lapangan.
+CSV, JSON, dan data input tersimpan: /tmp/uji linux tangki 092z8bop/hasil menu/hasil/studi_kasus/Studi-Linux-ce117a2525a2
+Tampilan grafik: /tmp/uji linux tangki 092z8bop/hasil menu/hasil/studi_kasus/Studi-Linux-ce117a2525a2/grafik/index.html
+
+STUDI AKTIF: Studi Linux
+1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss
+4. Lagrange           5. Regresi polinomial  6. Trapezoidal
+7. Simpson 1/3        8. Jalankan semua metode
+9. Lihat data/parameter  10. Masukkan studi baru  11. Muat studi JSON  0. Kembali/keluar
 Pilih menu: 
 STDERR:
 
 
 
 === LINUX-04 Data tidak ditemukan ===
-Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --bab4 --tanpa-grafik --data '/tmp/uji linux tangki tj6bu4gk/direktori kerja dengan spasi/data hilang'
-CWD: /tmp/uji linux tangki tj6bu4gk/direktori kerja dengan spasi
+Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --semua --tanpa-grafik --studi '/tmp/uji linux tangki 092z8bop/direktori kerja dengan spasi/data hilang.json'
+CWD: /tmp/uji linux tangki 092z8bop/direktori kerja dengan spasi
 Input: ''
 Exit harapan/aktual: 1/1
 Status: LULUS
@@ -152,26 +163,23 @@ Data tidak ditemukan ditolak dengan exit 1 dan pesan Kesalahan, tanpa traceback.
 STDOUT:
 
 STDERR:
-Kesalahan: [Errno 2] No such file or directory: '/tmp/uji linux tangki tj6bu4gk/direktori kerja dengan spasi/data hilang/pengamatan.csv'
+Kesalahan: [Errno 2] No such file or directory: '/tmp/uji linux tangki 092z8bop/direktori kerja dengan spasi/data hilang.json'
 
 
 
 === LINUX-05 Penutupan stdin/EOF ===
 Perintah: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-grafik
-CWD: /tmp/uji linux tangki tj6bu4gk/direktori kerja dengan spasi
+CWD: /tmp/uji linux tangki 092z8bop/direktori kerja dengan spasi
 Input: ''
 Exit harapan/aktual: 0/0
 Status: LULUS
 Menu menerima EOF tanpa hang atau traceback; exit 0.
 STDOUT:
 
-SISTEM ANALISIS TANGKI AIR
-1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss
-4. Lagrange           5. Regresi polinomial  6. Trapezoidal
-7. Simpson 1/3        8. Semua hasil: grafik, pengujian dan analisis
-9. Lihat data         10. Masukkan studi kasus baru (berbagai bidang)
-11. Muat studi kasus JSON        0. Keluar
-Pilih menu: 
+STUDI KASUS BARU — tabel x/y
+Masukkan nama, besaran, satuan, dan data studi Anda. Gunakan titik desimal.
+Model polinomial dari data; ketik batal pada isian mana pun untuk kembali.
+Nama studi kasus: 
 Program ditutup.
 
 STDERR:
