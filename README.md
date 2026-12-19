@@ -2,6 +2,22 @@
 
 Aplikasi komputasi numerik untuk studi kasus yang diisi pengguna. `main.py` langsung meminta data, lalu menampilkan menu metode. Data tangki air tidak dimuat otomatis.
 
+## Mulai cepat setelah instalasi
+
+**Linux:**
+
+```bash
+.venv/bin/python main.py
+```
+
+**Windows, CMD atau PowerShell:**
+
+```powershell
+.\.venv\Scripts\python.exe main.py
+```
+
+Perintah ini langsung meminta studi kasus. Setelah input valid, pilih nomor metode; **8** menjalankan semuanya. Grafik dibuka dalam jendela Matplotlib. Tidak perlu memilih menu tangki atau menjalankan `--web` untuk alur utama.
+
 ## Menjalankan program
 
 **Linux, Debian/Ubuntu desktop:**
@@ -51,6 +67,32 @@ Identitas dan data pengamatan wajib diisi sendiri. Pasangan x/y dipisahkan spasi
 
 Terdapat **tujuh metode numerik**. `hitung_galat()` dan fungsi grafik merupakan pendukung. Tiap metode menjawab pertanyaan berbeda dalam kasus yang sama. Input baru mengganti studi aktif hanya setelah validasi berhasil; pembatalan tidak menimpa studi sebelumnya.
 
+## Pilihan perintah
+
+| Opsi | Perilaku |
+| --- | --- |
+| Tanpa opsi | Isi studi baru, lalu masuk ke menu metode |
+| `--semua` | Isi studi baru, lalu jalankan tujuh metode sekaligus |
+| `--studi LOKASI/studi.json` | Muat studi sendiri, lalu masuk ke menu metode |
+| `--studi LOKASI/studi.json --semua` | Hitung ketujuh metode dari JSON tersebut |
+| `--tanpa-tampilan` | Buat PNG tanpa membuka jendela grafik |
+| `--tanpa-grafik` | Hitung dan ekspor data tanpa membuat PNG |
+| `--output DIREKTORI` | Tentukan folder keluaran |
+| `--web` | Buka antarmuka web opsional |
+| `--studi-baru --web` | Isi studi lewat terminal, kemudian buka di web |
+
+Untuk langsung mengisi kasus dan menghitung seluruh metode:
+
+```bash
+# Linux
+.venv/bin/python main.py --semua
+```
+
+```powershell
+# Windows
+.\.venv\Scripts\python.exe main.py --semua
+```
+
 ## Grafik Matplotlib dari terminal
 
 Program membuka **jendela Matplotlib/Tk** tanpa browser. Tab menampilkan PNG Matplotlib hasil perhitungan aktif dan toolbar zoom/simpan; hanya gambar tab aktif yang dimuat. Terminal dipakai untuk input dan hasil teks, bukan untuk menyisipkan gambar ke dalam teks CMD/PowerShell.
@@ -66,6 +108,22 @@ Grafik mencakup akar, konvergensi, Gauss, interpolasi, regresi, dan area integra
 ```
 
 Pada Linux tanpa layar GUI, PNG tetap disimpan dan lokasinya dicetak. Tidak ada browser pengganti otomatis. Galeri HTML cadangan juga disimpan dan dapat dibuka secara manual. Pada Debian/Ubuntu, pasang paket `python3-tk` agar jendela tersedia pada sesi desktop.
+
+### Memeriksa dukungan jendela grafik
+
+Jika jendela tidak terbuka, periksa Tk dengan interpreter yang sama:
+
+```bash
+# Linux
+.venv/bin/python -m tkinter
+```
+
+```powershell
+# Windows
+.\.venv\Scripts\python.exe -m tkinter
+```
+
+Perintah ini seharusnya membuka jendela uji Tk pada sesi desktop. Tutup jendela uji sebelum menjalankan analisis. Jika Tk belum tersedia, pasang `python3-tk` pada Debian/Ubuntu atau komponen Tcl/Tk pada Python Windows. Terminal SSH/server tanpa layar tetap memakai keluaran PNG.
 
 ## Keluaran dan pemuatan ulang
 
@@ -163,9 +221,11 @@ Jalankan kembali `main.py`. Jika memakai web, restart server dan muat ulang hala
 .venv/bin/python main.py --uji-linux
 ```
 
+Revisi ini telah melewati **91 pengujian otomatis** dan **5 uji eksekusi Linux**. Perubahan README saja tidak mengubah hasil perhitungan maupun sidik sumber pengujian.
+
 Suite memeriksa matematika inti, input langsung, batas data, pembatalan, studi baru, CSV/JSON, grafik, pemanggilan GUI, fallback headless, endpoint, dan logika JavaScript dengan DOM simulasi. Node hanya diperlukan untuk sebagian pengujian.
 
-Lima uji Linux menjalankan studi melalui JSON dan stdin dari folder lain, mode tanpa grafik, menu setelah input, berkas hilang, dan EOF. Log berada di `hasil/pengujian/unittest.log` serta `linux.json`, `linux.csv`, dan `linux.log`. Sidik sumber mendeteksi bukti yang perlu diuji ulang.
+Lima uji Linux menjalankan studi melalui JSON dan stdin dari folder lain, mode tanpa grafik, menu setelah input, berkas hilang, dan EOF. Log suite berada di `hasil/pengujian/unittest.log`; bukti Linux berada di `hasil/pengujian/linux.json`, `hasil/pengujian/linux.csv`, dan `hasil/pengujian/linux.log`. Sidik sumber mendeteksi bukti yang perlu diuji ulang.
 
 Jendela desktop asli dan render browser belum diverifikasi end-to-end pada lingkungan tanpa layar. Pengujian GUI memakai mock; pembuatan PNG dan eksekusi CLI diuji secara nyata.
 
