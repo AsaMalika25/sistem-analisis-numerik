@@ -22,7 +22,7 @@ class LinuxTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         for nama in ['main.py', 'akar_spl.py', 'kurva_visual.py', 'integrasi_galat.py', 'requirements.txt',
-                     'data/pengamatan.csv', 'data/parameter.json', 'pengujian/uji_linux.py']:
+                     'pengujian/fixtures/tangki/pengamatan.csv', 'pengujian/fixtures/tangki/parameter.json', 'pengujian/uji_linux.py']:
             p = self.root / nama
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text('# fixture pengujian loader\n', encoding='utf-8')

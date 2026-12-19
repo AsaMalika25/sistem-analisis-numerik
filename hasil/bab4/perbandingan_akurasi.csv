@@ -1,8 +1,0 @@
-kelompok,metode,galat_mutlak,galat_persen,satuan,ukuran
-Akar,Bisection,5.764843598043967e-07,1.8458689167465627e-05,menit,Selisih terhadap pembanding pada Bab III
-Akar,Newton-Raphson,2.2648549702353193e-14,7.251932024512927e-13,menit,Selisih terhadap pembanding pada Bab III
-SPL,Gauss (norma residual),0.0,,liter/menit,Norma residual ||Ax−b||₂
-Debit antara data,Lagrange,0.125,0.819672131147541,liter/menit,Selisih terhadap pembanding pada Bab III
-Debit antara data,Regresi polinomial,0.02000000000000668,0.13114754098365036,liter/menit,Selisih terhadap pembanding pada Bab III
-Volume,Trapezoidal,0.10666666666668334,0.20000000000003126,liter,Selisih terhadap pembanding pada Bab III
-Volume,Simpson 1/3,7.105427357601002e-15,1.332267629550188e-14,liter,Selisih terhadap pembanding pada Bab III

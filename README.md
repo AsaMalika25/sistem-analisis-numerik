@@ -148,7 +148,7 @@ Setiap eksekusi metode membuat folder `hasil/studi_kasus/<nama>-<id>/`:
 
 `--semua` tanpa `--studi` tetap meminta input terlebih dahulu. `--studi-baru` masih diterima sebagai alias alur standar. `--output DIREKTORI` mengatur folder keluaran. Pada Windows, ganti `.venv/bin/python` dengan `.\.venv\Scripts\python.exe`.
 
-Snapshot `hasil/studi_kasus/aktif.json` berisi studi terakhir dari terminal. Data contoh dalam `data/` dan laporan lama dipertahankan untuk pengujian/arsip; alur standar tidak membacanya otomatis.
+Snapshot `hasil/studi_kasus/aktif.json` berisi studi terakhir dari terminal. Berkas contoh dan keluaran lama pada `data/`, `grafik/`, `hasil/`, serta templat `laporan/` telah dibersihkan dari repositori. Data acuan pengujian ditempatkan di `pengujian/fixtures/` dan tidak dimuat otomatis oleh aplikasi. Empat log/bukti pengujian terbaru tetap tersedia di `hasil/pengujian/`.
 
 ## Web opsional tanpa data contoh
 

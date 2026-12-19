@@ -157,11 +157,11 @@ class EndpointWebTest(unittest.TestCase):
         self.assertEqual(self.request('/../main.py')[0],404)
 
     def test_analyze_json_dan_data_contoh_tidak_berubah(self) -> None:
-        asal=(ROOT/'data/pengamatan.csv').read_bytes()
+        asal=(ROOT/'pengujian/fixtures/tangki/pengamatan.csv').read_bytes()
         status,body,_=self.request('/api/analyze',linear())
         self.assertEqual(status,200,body)
         self.assertEqual(json.loads(body)['volume'],28)
-        self.assertEqual((ROOT/'data/pengamatan.csv').read_bytes(),asal)
+        self.assertEqual((ROOT/'pengujian/fixtures/tangki/pengamatan.csv').read_bytes(),asal)
         status,body,_=self.request('/api/defaults')
         self.assertEqual(status,404)
 

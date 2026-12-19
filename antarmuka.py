@@ -20,9 +20,9 @@ ROOT = Path(__file__).resolve().parent
 
 
 def data_awal(root: Path = ROOT) -> dict[str, Any]:
-    with (root / 'data/pengamatan.csv').open(encoding='utf-8-sig', newline='') as f:
+    with (root / 'pengujian/fixtures/tangki/pengamatan.csv').open(encoding='utf-8-sig', newline='') as f:
         rows = [{'waktu': float(r['waktu_menit']), 'debit': float(r['debit_liter_per_menit'])} for r in csv.DictReader(f)]
-    p = json.loads((root / 'data/parameter.json').read_text(encoding='utf-8'))
+    p = json.loads((root / 'pengujian/fixtures/tangki/parameter.json').read_text(encoding='utf-8'))
     kalibrasi = [next(i for i,r in enumerate(rows) if r['waktu']==t) for t in p['titik_kalibrasi_menit']]
     return {'judul': 'Hasil dan Analisis Numerik', 'pengamatan': rows, 'parameter': {
         'kalibrasi': kalibrasi, 'target':p['target_debit_liter_per_menit'], 'evaluasi':p['waktu_evaluasi_menit'],

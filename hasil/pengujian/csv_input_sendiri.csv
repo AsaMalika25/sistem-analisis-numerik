@@ -1,8 +1,0 @@
-﻿"metode","input","hasil","pembanding","satuan","iterasi","pias","status","pesan","galat_mutlak","galat_persen"
-"Bisection","Target 9 L/menit; interval [0,4]; x0=2; tol=1e-06","3","3","menit","2","","Konvergen","Toleransi interval atau akar tepat tercapai.","0","0"
-"Newton-Raphson","Target 9 L/menit; interval [0,4]; x0=2; tol=1e-06","3","3","menit","1","","Konvergen","Toleransi langkah dan residual tercapai.","0","0"
-"Eliminasi Gauss","Kalibrasi pada t=[0.0, 2.0, 4.0]","[0,2,3]","[0,2,3]","koefisien [a,b,c]","","","Selesai","Galat yang ditampilkan adalah norma residual ||Ax−b||₂ (L/menit).","0",""
-"Interpolasi Lagrange","5 titik; t=1.5 menit","6","6","L/menit","","","Selesai","Pembanding: model kalibrasi, bukan pengukuran independen.","0","0"
-"Regresi polinomial","Derajat 2; t=1.5 menit","5.9999999999999964","6","L/menit","","","Selesai","R² mengukur kecocokan data, bukan validasi prediksi di luar sampel.","3.552713678800501e-15","5.921189464667501e-14"
-"Trapezoidal","Integral [0,4] menit","28","28","liter","","10","Selesai","","0","0"
-"Simpson 1/3","Integral [0,4] menit","28","28","liter","","10","Selesai","","0","0"
