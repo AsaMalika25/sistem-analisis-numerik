@@ -7,13 +7,13 @@
   "python": "3.12.16",
   "numpy": "2.3.5",
   "matplotlib": "3.10.8",
-  "waktu_wib": "2026-12-19T10:12:20+07:00",
+  "waktu_wib": "2026-12-19T10:55:03+07:00",
   "headless": true,
   "normalisasi_baris": "LF",
   "sidik_sumber": {
     "main.py": "bba0b27e4d5035cd6d2ff538abe49b5e51830cb5cfcf4fa949bdf11c207f37d2",
     "akar_spl.py": "e268d902f35a8facb4219763ccd40f2bbd10bcb706bb9f7e5c249a13e34d88dc",
-    "kurva_visual.py": "7433aa656bc5d84a6642298912199494e162f014b396af3e80bec80beeb83ebb",
+    "kurva_visual.py": "3b45f5766366b7f548be72d3d0a2ed21b61362a87c4c0c47b972d7cce59d24f6",
     "integrasi_galat.py": "e2b506e2e8c3c16ba5d09df26968175561977db2aecae404d228d0f73561aaec",
     "requirements.txt": "a5b743f043931b9c946aa9a447166b78b228430d9d9a1fb1c91758b2755cfda3",
     "pengujian/fixtures/tangki/pengamatan.csv": "03af28369b8b72b4984f96fedaab2b0a7b77beac886c3b10099b459e18f97a01",
@@ -27,6 +27,7 @@
     "pengujian/test_linux.py": "632513d69e90a42a47d666ae00a169103bd5e5445e0c1d69fa32ad2a11187dd4",
     "pengujian/test_numerik.py": "07fe616ed6f6fa984cd8bae5a15b71cef14a7db262c2ebe07182501dacf1045a",
     "pengujian/test_studi_umum.py": "f4038090cdbda1d99d8790fdb1f58695191810954055c7c0b6374e24974b2ad8",
+    "pengujian/test_tk_grafik.py": "f06729c1f8a34627b7205180b19339519261cc6d048fd834b0f75ef62bdea125",
     "pengujian/test_web.py": "5a42e066efc0714c851c082ffa4703da8c512787b8663922c059049bea982575",
     "pengujian/test_web_studi.py": "2e7157bd9757aa229dbac3187e2aa1335b6443bb84abfd920ee274da9f48f089",
     "pengujian/uji_linux.py": "df850034a38f21d6b96f408e32580b06980e5551ab31c677b6a25c7d845bd845",
@@ -46,38 +47,38 @@
   "kasus": [
     {
       "skenario": "LINUX-01 CLI lengkap dari folder lain dengan spasi",
-      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --studi '/tmp/uji linux tangki 1evxekkb/direktori kerja dengan spasi/studi.json' --semua --tanpa-tampilan --output '/tmp/uji linux tangki 1evxekkb/hasil lengkap'",
+      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --studi '/tmp/uji linux tangki c3gp6ete/direktori kerja dengan spasi/studi.json' --semua --tanpa-tampilan --output '/tmp/uji linux tangki c3gp6ete/hasil lengkap'",
       "exit_diharapkan": 0,
       "exit_aktual": 0,
       "status": "LULUS",
-      "durasi_detik": 2.419393,
+      "durasi_detik": 2.617715,
       "aktual": "Studi input sendiri, tujuh metode, CSV/JSON dan 9 PNG sesuai mode; integral 28."
     },
     {
       "skenario": "LINUX-02 Mode tanpa grafik/headless",
-      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --studi '/tmp/uji linux tangki 1evxekkb/direktori kerja dengan spasi/studi.json' --semua --tanpa-grafik --output '/tmp/uji linux tangki 1evxekkb/hasil tanpa grafik'",
+      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --studi '/tmp/uji linux tangki c3gp6ete/direktori kerja dengan spasi/studi.json' --semua --tanpa-grafik --output '/tmp/uji linux tangki c3gp6ete/hasil tanpa grafik'",
       "exit_diharapkan": 0,
       "exit_aktual": 0,
       "status": "LULUS",
-      "durasi_detik": 0.418497,
+      "durasi_detik": 0.440778,
       "aktual": "Studi input sendiri, tujuh metode, CSV/JSON dan 0 PNG sesuai mode; integral 28."
     },
     {
       "skenario": "LINUX-03 Menu interaktif data dan laporan",
-      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-tampilan --output '/tmp/uji linux tangki 1evxekkb/hasil menu'",
+      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --tanpa-tampilan --output '/tmp/uji linux tangki c3gp6ete/hasil menu'",
       "exit_diharapkan": 0,
       "exit_aktual": 0,
       "status": "LULUS",
-      "durasi_detik": 2.541515,
+      "durasi_detik": 2.580129,
       "aktual": "Studi input sendiri, tujuh metode, CSV/JSON dan 9 PNG sesuai mode; integral 28."
     },
     {
       "skenario": "LINUX-04 Data tidak ditemukan",
-      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --semua --tanpa-grafik --studi '/tmp/uji linux tangki 1evxekkb/direktori kerja dengan spasi/data hilang.json'",
+      "perintah": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/scratch/bd9eb730d81d/sistem-analisis-tangki-air/main.py --semua --tanpa-grafik --studi '/tmp/uji linux tangki c3gp6ete/direktori kerja dengan spasi/data hilang.json'",
       "exit_diharapkan": 1,
       "exit_aktual": 1,
       "status": "LULUS",
-      "durasi_detik": 0.539104,
+      "durasi_detik": 0.424149,
       "aktual": "Data tidak ditemukan ditolak dengan exit 1 dan pesan Kesalahan, tanpa traceback."
     },
     {
@@ -86,7 +87,7 @@
       "exit_diharapkan": 0,
       "exit_aktual": 0,
       "status": "LULUS",
-      "durasi_detik": 0.446958,
+      "durasi_detik": 0.411233,
       "aktual": "Menu menerima EOF tanpa hang atau traceback; exit 0."
     }
   ],

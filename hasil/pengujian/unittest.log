@@ -1,4 +1,4 @@
-Waktu WIB: 2026-12-19T10:12:19+07:00
+Waktu WIB: 2026-12-19T10:54:53+07:00
 Python: 3.12.16
 Sistem: Linux
 NumPy: 2.3.5
@@ -75,6 +75,10 @@ test_konstan_target_tidak_tercapai (test_studi_umum.StudiUmumTest.test_konstan_t
 test_normalisasi_x_besar_dan_urutan_input (test_studi_umum.StudiUmumTest.test_normalisasi_x_besar_dan_urutan_input) ... ok
 test_pertumbuhan_dan_model_derajat_tiga (test_studi_umum.StudiUmumTest.test_pertumbuhan_dan_model_derajat_tiga) ... ok
 test_suhu_negatif_tujuh_metode_dan_satuan (test_studi_umum.StudiUmumTest.test_suhu_negatif_tujuh_metode_dan_satuan) ... ok
+test_callback_canvas_lama_dibatalkan_sebelum_widget_dihapus (test_tk_grafik.TkGrafikTest.test_callback_canvas_lama_dibatalkan_sebelum_widget_dihapus) ... ok
+test_menutup_jendela_melepas_canvas_dan_toolbar (test_tk_grafik.TkGrafikTest.test_menutup_jendela_melepas_canvas_dan_toolbar) ... ok
+test_pindah_tab_berulang_tidak_mengakses_toolbar_yang_dihapus (test_tk_grafik.TkGrafikTest.test_pindah_tab_berulang_tidak_mengakses_toolbar_yang_dihapus) ... ok
+test_png_rusak_tidak_menghalangi_kembali_ke_tab_valid (test_tk_grafik.TkGrafikTest.test_png_rusak_tidak_menghalangi_kembali_ke_tab_valid) ... ok
 test_acuan_bawaan_dan_seluruh_grafik (test_web.DataWebTest.test_acuan_bawaan_dan_seluruh_grafik) ... ok
 test_csv_browser_menggunakan_nilai_input_sendiri (test_web.DataWebTest.test_csv_browser_menggunakan_nilai_input_sendiri) ... ok
 test_dua_akar_dan_data_diurutkan (test_web.DataWebTest.test_dua_akar_dan_data_diurutkan) ... ok
@@ -98,6 +102,6 @@ test_main_web_dengan_studi_json_yang_dipilih (test_web_studi.StudiWebEndpointTes
 test_studi_terminal_terbaru_mengubah_versi_dan_hasil_endpoint (test_web_studi.StudiWebEndpointTest.test_studi_terminal_terbaru_mengubah_versi_dan_hasil_endpoint) ... ok
 
 ----------------------------------------------------------------------
-Ran 91 tests in 27.076s
+Ran 95 tests in 27.649s
 
 OK
