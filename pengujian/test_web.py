@@ -163,8 +163,7 @@ class EndpointWebTest(unittest.TestCase):
         self.assertEqual(json.loads(body)['volume'],28)
         self.assertEqual((ROOT/'data/pengamatan.csv').read_bytes(),asal)
         status,body,_=self.request('/api/defaults')
-        self.assertEqual(status,200)
-        self.assertEqual(json.loads(body)['pengamatan'][0]['debit'],4)
+        self.assertEqual(status,404)
 
     def test_error_terstruktur_dan_origin_asing_ditolak(self) -> None:
         data=linear();data['parameter']['pias']=5

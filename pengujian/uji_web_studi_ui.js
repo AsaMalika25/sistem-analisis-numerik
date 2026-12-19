@@ -110,5 +110,21 @@ function publish(name,change){const config=JSON.parse(fs.readFileSync(path.join(
   // Derajat baru memperbarui jumlah pilihan kalibrasi.
   get('derajat_model').value='3';await get('derajat_model').dispatch('input');
   assert.equal(get('calibration-fields').querySelectorAll('select').length,4);
+  run('blankStudy()');
+  assert.equal(get('analysis-title').value,'');
+  assert.equal(get('label_y').value,'');
+  assert.equal(get('results').hidden,true);
+  assert.equal(run('state.result'),null);
+  assert.equal(get('observation-rows').rows[0].querySelector('[data-field="waktu"]').value,'');
+  assert.equal(document.getElementById('load-demo'),null);
+  fs.unlinkSync(path.join(output,'hasil/studi_kasus/aktif.json'));
+  storage.clear();
+  const requested=[];
+  context.fetch=(route,options)=>{requested.push(route);return originalFetch(route,options);};
+  await run('initialize()');
+  assert.equal(run('state.result'),null);
+  assert.equal(get('analysis-title').value,'');
+  assert(!requested.includes('/api/defaults'));
+  assert(!requested.includes('/api/analyze'));
   console.log('UI state, polling, draft protection, animation, CSV: OK');
 })().catch(e=>{console.error(e);process.exitCode=1;});

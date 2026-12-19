@@ -1,7 +1,7 @@
 # Studi kasus umum pada main.py
 
-`main.py` menyediakan input terminal untuk berbagai data x/y. Pilih menu 10
-atau jalankan `python main.py --studi-baru`. Algoritma tetap berada pada modul
+`main.py` menyediakan input terminal untuk berbagai data x/y. Jalankan `python main.py` untuk langsung mengisi studi. Menu 10
+digunakan untuk mengganti studi aktif setelah masuk ke menu metode. Algoritma tetap berada pada modul
 anggota: akar/Gauss di `akar_spl.py`, interpolasi/regresi/grafik di
 `kurva_visual.py`, dan integral/galat di `integrasi_galat.py`.
 `studi_kasus.py` memvalidasi dan menghubungkan data umum dengan algoritma itu.
@@ -105,8 +105,8 @@ O((d+1)³) waktu dan O((d+1)²) ruang secara umum.
   pembatalan, label grafik bertanda, serta CSV per run yang sesuai data.
 
 Jalankan `python -m unittest pengujian.test_studi_umum -v` atau suite lengkap
-`python pengujian/jalankan_uji.py`. Grafik studi umum memakai PNG/HTML statis;
-animasi browser `--web` juga dapat memakai studi umum.
+`python pengujian/jalankan_uji.py`. Grafik studi umum memakai PNG Matplotlib dengan jendela desktop/Tk dari terminal; HTML disimpan sebagai galeri cadangan;
+animasi browser `--web` juga dapat memakai studi umum. Tanpa studi pengguna, web dimulai dengan form kosong, tanpa data contoh.
 
 ## Penghubung dengan web
 

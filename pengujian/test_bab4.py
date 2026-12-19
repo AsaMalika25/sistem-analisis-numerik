@@ -106,7 +106,7 @@ class Bab4Test(unittest.TestCase):
 
     def test_alias_tanpa_grafik_memuat_bab4_tanpa_tautan_rusak(self) -> None:
         with redirect_stdout(io.StringIO()), patch('kurva_visual.webbrowser.open') as browser:
-            status = main(['--bab4', '--tanpa-grafik', '--output', str(self.root)])
+            status = main(['--data', str(Path(__file__).resolve().parents[1] / 'data'), '--bab4', '--tanpa-grafik', '--output', str(self.root)])
         self.assertEqual(status, 0)
         browser.assert_not_called()
         teks = (self.root / 'hasil/bab3/index.html').read_text(encoding='utf-8')

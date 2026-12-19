@@ -134,6 +134,30 @@ def _periksa_laporan(tujuan: Path, grafik: bool) -> str:
     return f'Hasil dan analisis lengkap, tujuh metode, 22 skenario numerik serta ringkasan tersedia; {10 if grafik else 0} PNG sesuai mode.'
 
 
+def _periksa_studi(tujuan: Path, grafik: bool) -> str:
+    reports = list((tujuan/'hasil/studi_kasus').glob('*/hasil.json'))
+    if len(reports) != 1:
+        raise ValueError('Satu hasil studi input diperlukan.')
+    folder = reports[0].parent
+    report = json.loads(reports[0].read_text())
+    if report['studi']['nama'] != 'Studi Linux' or len(report['hasil']) != 7:
+        raise ValueError('Hasil tidak sesuai studi input subprocess.')
+    if abs(report['hasil'][-1]['hasil']-28) > 1e-8:
+        raise ValueError('Integral kasus input harus 28.')
+    with (folder/'hasil_metode.csv').open(newline='',encoding='utf-8') as f:
+        if len(list(csv.DictReader(f))) != 7:
+            raise ValueError('CSV harus memuat tujuh metode.')
+    if grafik:
+        images = list((folder/'grafik').glob('*.png'))
+        if len(images) != 9:
+            raise ValueError('Diperlukan tujuh grafik metode dan dua grafik konvergensi.')
+        if not (folder/'grafik/index.html').is_file():
+            raise ValueError('Galeri cadangan tidak tersedia.')
+    elif (folder/'grafik').exists():
+        raise ValueError('Mode tanpa grafik membuat gambar.')
+    return f'Studi input sendiri, tujuh metode, CSV/JSON dan {9 if grafik else 0} PNG sesuai mode; integral 28.'
+
+
 def jalankan_linux(root: Path = ROOT, tujuan: Path | None = None) -> int:
     """Lima smoke test Linux nyata; hasil tetap disimpan bila ada yang gagal."""
     if platform.system() != 'Linux':
@@ -152,11 +176,16 @@ def jalankan_linux(root: Path = ROOT, tujuan: Path | None = None) -> int:
         kerja.mkdir()
         lengkap, tanpa, menu = (Path(tmp) / nama for nama in ['hasil lengkap', 'hasil tanpa grafik', 'hasil menu'])
         python, aplikasi = sys.executable, str(root / 'main.py')
+        studi_path = kerja/'studi.json'
+        studi_path.write_text(json.dumps({'nama':'Studi Linux','x':[0,1,2,3,4],
+            'y':[3,5,7,9,11],'target':9,'evaluasi':1.5,'tebakan_awal':2}),encoding='utf-8')
+        input_studi = '\n'.join(['Studi Linux','Waktu','hari','Nilai','unit','unit × hari','5',
+            '0 3','1 5','2 7','3 9','4 11','','','9','1.5','','','2','','','','','9','8','0'])+'\n'
 
         def menu_valid(p: subprocess.CompletedProcess) -> str:
-            if 'Waktu (menit)' not in p.stdout or 'Traceback' in p.stderr:
+            if 'STUDI AKTIF: Studi Linux' not in p.stdout or 'Traceback' in p.stderr:
                 raise ValueError('Menu data tidak berjalan normal.')
-            return _periksa_laporan(menu, True)
+            return _periksa_studi(menu, True)
 
         def data_salah(p: subprocess.CompletedProcess) -> str:
             if 'Kesalahan:' not in p.stderr or 'Traceback' in p.stderr:
@@ -170,13 +199,13 @@ def jalankan_linux(root: Path = ROOT, tujuan: Path | None = None) -> int:
 
         spesifikasi = [
             ('LINUX-01 CLI lengkap dari folder lain dengan spasi',
-             [python, aplikasi, '--bab4', '--tanpa-tampilan', '--output', str(lengkap)], '', 0, lambda p: _periksa_laporan(lengkap, True)),
+             [python, aplikasi, '--studi',str(studi_path),'--semua','--tanpa-tampilan', '--output', str(lengkap)], '', 0, lambda p: _periksa_studi(lengkap, True)),
             ('LINUX-02 Mode tanpa grafik/headless',
-             [python, aplikasi, '--semua', '--tanpa-grafik', '--output', str(tanpa)], '', 0, lambda p: _periksa_laporan(tanpa, False)),
+             [python, aplikasi, '--studi',str(studi_path),'--semua', '--tanpa-grafik', '--output', str(tanpa)], '', 0, lambda p: _periksa_studi(tanpa, False)),
             ('LINUX-03 Menu interaktif data dan laporan',
-             [python, aplikasi, '--tanpa-tampilan', '--output', str(menu)], '9\n8\n0\n', 0, menu_valid),
+             [python, aplikasi, '--tanpa-tampilan', '--output', str(menu)], input_studi, 0, menu_valid),
             ('LINUX-04 Data tidak ditemukan',
-             [python, aplikasi, '--bab4', '--tanpa-grafik', '--data', str(kerja / 'data hilang')], '', 1, data_salah),
+             [python, aplikasi, '--semua', '--tanpa-grafik', '--studi', str(kerja / 'data hilang.json')], '', 1, data_salah),
             ('LINUX-05 Penutupan stdin/EOF', [python, aplikasi, '--tanpa-grafik'], '', 0, eof_valid),
         ]
         for nama, perintah, input_teks, exit_code, validasi in spesifikasi:

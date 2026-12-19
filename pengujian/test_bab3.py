@@ -110,7 +110,7 @@ class Bab3Test(unittest.TestCase):
 
     def test_mode_tanpa_grafik_tidak_membuat_rujukan_gambar_rusak(self) -> None:
         with tempfile.TemporaryDirectory() as tmp, patch('kurva_visual.webbrowser.open') as browser, redirect_stdout(io.StringIO()):
-            status = main(['--bab3', '--tanpa-grafik', '--output', tmp])
+            status = main(['--data', str(Path(__file__).resolve().parents[1] / 'data'), '--bab3', '--tanpa-grafik', '--output', tmp])
             self.assertEqual(status, 0)
             struktur = Struktur()
             struktur.feed((Path(tmp) / 'hasil/bab3/index.html').read_text(encoding='utf-8'))
@@ -135,7 +135,7 @@ class Bab3Test(unittest.TestCase):
         bukti.update({'lulus': 21, 'gagal': 1})
         with tempfile.TemporaryDirectory() as tmp, \
              patch('pengujian.skenario_bab3.jalankan_skenario_bab3', return_value=bukti), redirect_stdout(io.StringIO()):
-            status = main(['--bab3', '--tanpa-grafik', '--output', tmp])
+            status = main(['--data', str(Path(__file__).resolve().parents[1] / 'data'), '--bab3', '--tanpa-grafik', '--output', tmp])
             teks = (Path(tmp) / 'hasil/bab3/index.html').read_text(encoding='utf-8')
         self.assertEqual(status, 1)
         self.assertIn('21 dari 22 skenario lulus; 1 gagal', teks)

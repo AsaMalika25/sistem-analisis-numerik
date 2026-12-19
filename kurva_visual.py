@@ -4,13 +4,14 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from html import escape
 import os
+import sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 import webbrowser
 
 import matplotlib
-matplotlib.use("Agg")  # Render PNG; galeri lokal dibuka memakai browser bawaan.
+matplotlib.use("Agg")  # Render PNG stabil; jendela Tk memakai canvas terpisah.
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -175,6 +176,82 @@ def plot_solusi_gauss(A: np.ndarray, b: np.ndarray, solusi: np.ndarray, nama_fil
     ax.bar(baris + 0.18, A @ solusi, 0.36, label="Hasil Ax")
     ax.set_xticks(baris)
     _simpan(fig, ax, nama_file)
+
+
+def _buka_jendela_grafik(berkas: Sequence[Path], judul: str) -> None:
+    """Canvas Matplotlib dalam satu jendela Tk; hanya gambar tab aktif dimuat."""
+    import tkinter as tk
+    from tkinter import ttk
+    from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+    from matplotlib.figure import Figure
+    from matplotlib.image import imread
+
+    root = tk.Tk()
+    try:
+        root.title(f"Grafik — {judul}")
+        root.geometry("1100x760")
+        root.protocol("WM_DELETE_WINDOW",root.quit)
+        tabs = ttk.Notebook(root)
+        tabs.pack(fill="both",expand=True)
+        frames = []
+        for path in berkas:
+            frame = ttk.Frame(tabs)
+            tabs.add(frame,text=path.stem.replace("_"," ").title())
+            frames.append(frame)
+        aktif: dict[str, Any] = {}
+
+        def pilih(event: Any = None) -> None:
+            indeks = tabs.index(tabs.select())
+            if aktif.get("indeks") == indeks:
+                return
+            if "canvas" in aktif:
+                aktif["toolbar"].destroy()
+                aktif["canvas"].get_tk_widget().destroy()
+                aktif["figure"].clear()
+                aktif.clear()
+            fig = Figure(figsize=(10,6),dpi=100)
+            ax = fig.add_axes((0,0,1,1))
+            ax.imshow(imread(berkas[indeks]))
+            ax.set_axis_off()
+            canvas = FigureCanvasTkAgg(fig,master=frames[indeks])
+            toolbar = NavigationToolbar2Tk(canvas,frames[indeks],pack_toolbar=False)
+            toolbar.update()
+            toolbar.pack(side="bottom",fill="x")
+            canvas.get_tk_widget().pack(fill="both",expand=True)
+            canvas.draw()
+            aktif.update(indeks=indeks,figure=fig,canvas=canvas,toolbar=toolbar)
+
+        tabs.bind("<<NotebookTabChanged>>",pilih)
+        pilih()
+        print("Jendela Matplotlib dibuka. Pilih tab grafik; tutup jendela untuk kembali ke menu.")
+        root.mainloop()
+    finally:
+        if "aktif" in locals() and "figure" in aktif:
+            aktif["figure"].clear()
+        root.destroy()
+
+
+def tampilkan_jendela_grafik(berkas: Sequence[Path], judul: str) -> bool:
+    """Buka grafik dari terminal tanpa browser; PNG tetap ada jika GUI tidak tersedia."""
+    paths = [Path(p).resolve() for p in berkas]
+    if not paths or any(not p.is_file() for p in paths):
+        raise ValueError("Berkas grafik yang akan ditampilkan harus tersedia.")
+    if sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        print(f"Lingkungan tanpa layar GUI. Grafik PNG tersimpan di {paths[0].parent}.")
+        return False
+    try:
+        _buka_jendela_grafik(paths,judul)
+        return True
+    except (ImportError,RuntimeError,OSError) as exc:
+        print(f"Jendela grafik belum tersedia: {exc}. PNG tetap tersimpan di {paths[0].parent}.")
+        print("Pada Debian/Ubuntu desktop, pasang python3-tk. Pada Windows, aktifkan komponen Tcl/Tk pada instalasi Python.")
+        return False
+    except Exception as exc:
+        # TclError berbeda antar instalasi Tk; jangan menyembunyikan exception lain.
+        if type(exc).__name__ != "TclError":
+            raise
+        print(f"Layar/Tk tidak dapat dibuka: {exc}. PNG tersimpan di {paths[0].parent}.")
+        return False
 
 
 def tampilkan_grafik(

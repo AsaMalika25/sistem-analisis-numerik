@@ -1,10 +1,16 @@
-Waktu WIB: 2026-12-18T00:01:12+07:00
+Waktu WIB: 2026-12-19T09:57:30+07:00
 Python: 3.12.16
 Sistem: Linux
 NumPy: 2.3.5
 Matplotlib: 3.10.8
 Perintah: python pengujian/jalankan_uji.py
 
+test_grafik_membuka_matplotlib_tanpa_browser (test_alur_langsung.AlurLangsungTest.test_grafik_membuka_matplotlib_tanpa_browser) ... ok
+test_headless_tetap_menyimpan_dan_tidak_mencoba_gui (test_alur_langsung.AlurLangsungTest.test_headless_tetap_menyimpan_dan_tidak_mencoba_gui) ... ok
+test_identitas_wajib_dan_batal_tidak_membuat_studi (test_alur_langsung.AlurLangsungTest.test_identitas_wajib_dan_batal_tidak_membuat_studi) ... ok
+test_kegagalan_dependensi_gui_ditangani (test_alur_langsung.AlurLangsungTest.test_kegagalan_dependensi_gui_ditangani) ... ok
+test_main_tanpa_opsi_langsung_input_dan_menu_metode (test_alur_langsung.AlurLangsungTest.test_main_tanpa_opsi_langsung_input_dan_menu_metode) ... ok
+test_subprocess_default_semua_memakai_input_sendiri (test_alur_langsung.AlurLangsungTest.test_subprocess_default_semua_memakai_input_sendiri) ... ok
 test_html_csv_json_markdown_konsisten (test_bab3.Bab3Test.test_html_csv_json_markdown_konsisten) ... ok
 test_html_mengamankan_teks_masukan (test_bab3.Bab3Test.test_html_mengamankan_teks_masukan) ... ok
 test_kegagalan_uji_terlihat_di_laporan_dan_exit_code (test_bab3.Bab3Test.test_kegagalan_uji_terlihat_di_laporan_dan_exit_code) ... ok
@@ -92,6 +98,6 @@ test_main_web_dengan_studi_json_yang_dipilih (test_web_studi.StudiWebEndpointTes
 test_studi_terminal_terbaru_mengubah_versi_dan_hasil_endpoint (test_web_studi.StudiWebEndpointTest.test_studi_terminal_terbaru_mengubah_versi_dan_hasil_endpoint) ... ok
 
 ----------------------------------------------------------------------
-Ran 85 tests in 27.367s
+Ran 91 tests in 26.323s
 
 OK

@@ -214,7 +214,7 @@ class AplikasiTest(unittest.TestCase):
 
     def test_cli_di_luar_folder_proyek(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            proses = subprocess.run([sys.executable, str(ROOT / 'main.py'), '--semua', '--tanpa-grafik', '--output', tmp],
+            proses = subprocess.run([sys.executable, str(ROOT / 'main.py'), '--semua', '--data', str(ROOT / 'data'), '--tanpa-grafik', '--output', tmp],
                                     cwd=tmp, capture_output=True, text=True, timeout=30)
             self.assertEqual(proses.returncode, 0, proses.stderr)
             self.assertIn('53.333333333', proses.stdout)
@@ -224,7 +224,7 @@ class AplikasiTest(unittest.TestCase):
             self.assertIn('Kesalahan:', salah.stderr)
 
     def test_menu_pulih_dari_masukan_salah(self) -> None:
-        proses = subprocess.run([sys.executable, str(ROOT / 'main.py'), '--tanpa-grafik'],
+        proses = subprocess.run([sys.executable, str(ROOT / 'main.py'), '--data', str(ROOT / 'data'), '--tanpa-grafik'],
                                 input='7\n\n\n5\n9\n0\n', capture_output=True, text=True, timeout=30)
         self.assertEqual(proses.returncode, 0, proses.stderr)
         self.assertIn('harus bilangan bulat genap', proses.stdout)
@@ -235,7 +235,7 @@ class AplikasiTest(unittest.TestCase):
                              '3', '', '4', '', '5', '', '', '6', '', '', '',
                              '7', '', '', '', '3', 'n', '2', '0 1', '1 1', '2 3', '0']) + '\n'
         with tempfile.TemporaryDirectory() as tmp:
-            proses = subprocess.run([sys.executable, str(ROOT / 'main.py'), '--tanpa-tampilan', '--output', tmp], input=masukan,
+            proses = subprocess.run([sys.executable, str(ROOT / 'main.py'), '--data', str(ROOT / 'data'), '--tanpa-tampilan', '--output', tmp], input=masukan,
                                     capture_output=True, text=True, timeout=30)
             for nama in ['bisection_akar.png', 'newton-raphson_akar.png', 'solusi_gauss.png',
                          'interpolasi.png', 'regresi.png', 'trapezoidal.png', 'simpson.png', 'index.html']:
@@ -300,7 +300,7 @@ class TampilanTest(unittest.TestCase):
 
     def test_cli_semua_membuka_galeri_tujuh_gambar(self) -> None:
         with patch('kurva_visual.webbrowser.open', return_value=True) as browser, redirect_stdout(io.StringIO()):
-            status = main(['--semua', '--output', str(self.folder)])
+            status = main(['--data', str(ROOT / 'data'), '--semua', '--output', str(self.folder)])
         self.assertEqual(status, 0)
         browser.assert_called_once()
         halaman = self.folder / 'grafik/index.html'
@@ -316,7 +316,7 @@ class TampilanTest(unittest.TestCase):
 
     def test_cli_tanpa_grafik_tidak_membuka_browser(self) -> None:
         with patch('kurva_visual.webbrowser.open') as browser, redirect_stdout(io.StringIO()):
-            status = main(['--semua', '--tanpa-grafik', '--output', str(self.folder)])
+            status = main(['--data', str(ROOT / 'data'), '--semua', '--tanpa-grafik', '--output', str(self.folder)])
         self.assertEqual(status, 0)
         browser.assert_not_called()
         self.assertFalse((self.folder / 'grafik').exists())

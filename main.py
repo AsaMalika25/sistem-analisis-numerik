@@ -1,4 +1,4 @@
-"""Menu CLI dan studi kasus terpadu pengisian tangki air — Anggota 1."""
+"""Input studi kasus dan menu metode numerik — Anggota 1."""
 from __future__ import annotations
 
 import argparse
@@ -19,6 +19,7 @@ from kurva_visual import (
     interpolasi_lagrange, plot_akar_fungsi, plot_area_integral,
     plot_galat, plot_konvergensi, plot_kurva_data, plot_solusi_gauss,
     regresi_polinomial, tampilkan_grafik, tampilkan_bab3, plot_eksperimen_akar,
+    tampilkan_jendela_grafik,
 )
 from studi_kasus import METODE, StudiUmum, buat_studi_umum, hitung_studi_umum, simpan_studi_aktif
 
@@ -584,7 +585,7 @@ class BatalStudi(Exception):
 
 def _teks_studi(label: str, default: str = "") -> str:
     while True:
-        teks = input(f"{label} [{default}]: ").strip()
+        teks = input(f"{label}{' ['+default+']' if default else ''}: ").strip()
         if teks.lower() == "batal":
             raise BatalStudi
         teks = teks or default
@@ -611,14 +612,14 @@ def _angka_studi(label: str, default: float | int, minimum: float, maksimum: flo
 def masukkan_studi_umum() -> StudiUmum:
     """Antarmuka Anggota 1: nama kasus, pasangan x/y, model, dan parameter."""
     print("\nSTUDI KASUS BARU — tabel x/y")
-    print("Contoh: suhu, pertumbuhan, jarak, penjualan, atau debit. Gunakan titik desimal.")
+    print("Masukkan nama, besaran, satuan, dan data studi Anda. Gunakan titik desimal.")
     print("Model polinomial dari data; ketik batal pada isian mana pun untuk kembali.")
     p: dict[str, Any] = {"versi": 1}
-    for nama, label, default in [("nama", "Nama studi kasus", "Studi kasus saya"),
-                                  ("label_x", "Nama variabel bebas", "Waktu"),
-                                  ("satuan_x", "Satuan variabel bebas", "menit"),
-                                  ("label_y", "Nama variabel terikat", "Nilai"),
-                                  ("satuan_y", "Satuan variabel terikat", "unit")]:
+    for nama, label, default in [("nama", "Nama studi kasus", ""),
+                                  ("label_x", "Nama variabel bebas", ""),
+                                  ("satuan_x", "Satuan variabel bebas", ""),
+                                  ("label_y", "Nama variabel terikat", ""),
+                                  ("satuan_y", "Satuan variabel terikat", "")]:
         p[nama] = _teks_studi(label, default)
     p["satuan_integral"] = _teks_studi("Satuan integral (y × x)", f"{p['satuan_y']} × {p['satuan_x']}")
     n = _angka_studi("Jumlah pengamatan", 5, 3, 30, int)
@@ -759,15 +760,17 @@ def jalankan_studi_umum(studi: StudiUmum, tujuan: Path, pilihan: str = "8", *,
         except (ValueError, OSError, OverflowError, FloatingPointError) as exc:
             print(f"Grafik {nama} tidak tersedia: {exc}. Hasil perhitungan tetap tersimpan.")
     if gambar:
-        tampilkan_grafik(gambar,judul=studi.nama,buka=buka_grafik,
+        tampilkan_grafik(gambar,judul=studi.nama,buka=False,
                           deskripsi=f"Analisis {p['label_y']} terhadap {p['label_x']}; data input pengguna.",
                           catatan="Pembanding berasal dari model kalibrasi.")
+        if buka_grafik:
+            tampilkan_jendela_grafik(gambar,studi.nama)
     return folder
 
 
 def menu_studi_umum(studi: StudiUmum, tujuan: Path, buat_grafik: bool, buka_grafik: bool) -> None:
     simpan_studi_aktif(studi,tujuan)
-    print("Studi aktif tersedia di web. Jalankan main.py --web pada terminal lain untuk membukanya.")
+    print("Pilih metode untuk data yang baru dimasukkan. Grafik dibuka pada jendela Matplotlib.")
     while True:
         print(f"\nSTUDI AKTIF: {studi.nama}")
         print("1. Bisection          2. Newton-Raphson      3. Eliminasi Gauss")
@@ -922,17 +925,17 @@ def menu(studi: StudiKasus, tujuan: Path, buat_grafik: bool, buka_grafik: bool =
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Analisis numerik debit dan volume pengisian tangki air.")
+    parser = argparse.ArgumentParser(description="Masukkan studi kasus, pilih metode numerik, dan tampilkan grafik Matplotlib.")
     parser.add_argument("--semua", "--bab3", "--bab4", dest="semua", action="store_true", help="Jalankan semua metode dan susun hasil analisis tanpa menu interaktif.")
     sumber = parser.add_mutually_exclusive_group()
     parser.add_argument("--web", action="store_true", help="Buka form studi aktif dan grafik animasi di browser lokal; dapat digabung --studi.")
-    sumber.add_argument("--studi-baru", action="store_true", help="Masukkan studi kasus umum melalui terminal, tanpa data contoh tangki.")
+    sumber.add_argument("--studi-baru", action="store_true", help="Alias alur standar: langsung masukkan studi kasus baru.")
     sumber.add_argument("--studi", type=Path, help="Muat studi.json umum; dapat digabung dengan --semua.")
     parser.add_argument("--port", type=int, default=8765, help="Port server lokal untuk --web (default 8765).")
     parser.add_argument("--uji-linux", action="store_true", help="Jalankan lima pengujian eksekusi Linux dan simpan bukti/log aktual.")
     parser.add_argument("--tanpa-grafik", action="store_true", help="Hitung dan ekspor tabel tanpa membuat PNG.")
-    parser.add_argument("--tanpa-tampilan", action="store_true", help="Simpan PNG dan galeri HTML tanpa membuka browser.")
-    parser.add_argument("--data", type=Path, default=ROOT / "data", help="Folder CSV pengamatan dan JSON parameter.")
+    parser.add_argument("--tanpa-tampilan", action="store_true", help="Simpan grafik tanpa membuka jendela; pada --web, jangan buka browser otomatis.")
+    parser.add_argument("--data", type=Path, default=None, help=argparse.SUPPRESS)
     parser.add_argument("--output", type=Path, default=ROOT, help="Folder induk hasil/ dan grafik/.")
     args = parser.parse_args(argv)
     if args.uji_linux:
@@ -946,9 +949,9 @@ def main(argv: list[str] | None = None) -> int:
                 simpan_studi_aktif(awal,args.output.resolve())
             return jalankan_web(args.port, not args.tanpa_tampilan,
                                 studi_path=args.output.resolve()/"hasil/studi_kasus/aktif.json")
-        if args.studi_baru or args.studi:
+        if args.data is None or args.studi_baru or args.studi:
             try:
-                umum = masukkan_studi_umum() if args.studi_baru else muat_studi_umum(args.studi)
+                umum = muat_studi_umum(args.studi) if args.studi else masukkan_studi_umum()
             except BatalStudi:
                 print("Input studi dibatalkan.")
                 return 0
